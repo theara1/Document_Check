@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ប្រព័ន្ធគ្រប់គ្រងតាមដានឯកសារចេញ</title>
 
-  <!-- Google Fonts: Kantumruy Pro (Khmer) + Plus Jakarta Sans (Geometric Latin/Numbers) -->
+  <!-- Google Fonts: Kantumruy Pro (Khmer) + Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,6 +15,9 @@
 
   <!-- Phosphor Icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- Tesseract.js v5 for Fast Client-Side Khmer + English OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -66,14 +69,14 @@
 
     /* Tilted Lime Hero Card */
     .tilted-hero {
-      transform: rotate(-2.2deg);
+      transform: rotate(-2deg);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tilted-hero:hover {
-      transform: rotate(-1deg);
+      transform: rotate(-0.8deg);
     }
 
-    /* Fused Double-Circle Arrow Pill & Metaball Pod connectors */
+    /* Fused Double-Circle Arrow Pill */
     .fused-pod-bridge {
       position: relative;
     }
@@ -144,14 +147,35 @@
   <!-- Mobile-First App Shell -->
   <div id="app-shell" class="relative w-full max-w-[460px] min-h-screen bg-canvas text-white mx-auto flex flex-col">
 
-    <!-- ==================== TAB 1: HOME (SCREEN 1 STYLE) ==================== -->
-    <main id="tab-home" class="tab-view flex-1 px-5 pt-6 pb-28 animate-fade-in">
+    <!-- ==================== COMPACT TOP REAL-TIME SYNC BAR ==================== -->
+    <div class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md px-5 pt-3.5 pb-2 flex items-center justify-between border-b border-surfaceBorder/60">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-7 h-7 rounded-full bg-lime text-canvas flex items-center justify-center shrink-0">
+          <i class="ph-bold ph-paper-plane-tilt text-sm"></i>
+        </span>
+        <span class="text-xs font-extrabold tracking-tight truncate">តាមដានឯកសារចេញ</span>
+      </div>
+
+      <!-- Real-Time Sync Status Pill -->
+      <div class="flex items-center gap-1.5">
+        <button id="sync-status-pill" onclick="handleSyncPillClick()" title="ចុចដើម្បី Sync ឥឡូវ" class="px-3 py-1.5 rounded-full bg-surface border border-surfaceBorder flex items-center gap-1.5 text-[11px] font-extrabold active:scale-95 transition">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-muted"></span>
+          <span id="sync-label" class="text-muted">ក្រៅបណ្តាញ</span>
+        </button>
+        <button onclick="switchTab('webhook')" title="ការកំណត់ Webhook" class="w-8 h-8 rounded-full bg-surface border border-surfaceBorder text-white/80 hover:text-lime flex items-center justify-center active:scale-95 transition">
+          <i class="ph-bold ph-sliders-horizontal text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: HOME DASHBOARD ==================== -->
+    <main id="tab-home" class="tab-view flex-1 px-5 pt-4 pb-28 animate-fade-in">
 
       <!-- Top Header: Month/Year + Fused Double-Circle Arrow Pill -->
-      <header class="flex items-center justify-between mb-5">
+      <header class="flex items-center justify-between mb-4">
         <div>
-          <h1 id="calendar-month-title" class="text-[32px] font-extrabold tracking-tight leading-none text-white">ធ្នូ ២០២៦</h1>
-          <p class="text-[11px] font-medium text-muted mt-1">ប្រព័ន្ធគ្រប់គ្រងតាមដានឯកសារចេញ</p>
+          <h1 id="calendar-month-title" class="text-[30px] font-extrabold tracking-tight leading-none text-white">ធ្នូ ២០២៦</h1>
+          <p id="last-sync-subtitle" class="text-[11px] font-medium text-muted mt-1">ទិន្នន័យក្នុងម៉ាស៊ីន • រួចរាល់</p>
         </div>
 
         <!-- Fused Double-Circle Arrow Pill (← →) -->
@@ -165,21 +189,19 @@
         </div>
       </header>
 
-      <!-- 7-Day Calendar Strip (Active day in Lime pill connecting into Tilted Hero Card) -->
+      <!-- 7-Day Calendar Strip -->
       <section class="mb-2">
-        <div id="week-calendar-strip" class="grid grid-cols-7 gap-1 text-center">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="week-calendar-strip" class="grid grid-cols-7 gap-1 text-center"></div>
       </section>
 
       <!-- Tilted Lime Hero Card ("សង្ខេបប្រចាំថ្ងៃ") -->
-      <section class="relative z-10 mt-1 mb-7 px-0.5">
+      <section class="relative z-10 mt-1 mb-6 px-0.5">
         <div class="tilted-hero bg-lime text-canvas rounded-[28px] p-5 shadow-xl">
           <div class="flex items-start justify-between gap-3 mb-2">
             <div>
               <h2 class="text-xl font-extrabold leading-tight">សង្ខេបប្រចាំថ្ងៃ</h2>
               <p id="hero-summary-text" class="text-xs font-semibold text-canvas/80 mt-1">
-                មានឯកសារកំពុងដំណើរការ 0 ឯកសារ
+                កំពុងដំណើរការ 0 ឯកសារ • រួចរាល់ 0 ឯកសារ
               </p>
             </div>
             <button onclick="switchTab('ocr')" class="shrink-0 px-3.5 py-2 rounded-full bg-canvas text-lime text-[11px] font-extrabold flex items-center gap-1.5 active:scale-95 transition">
@@ -188,8 +210,8 @@
           </div>
 
           <div class="flex items-center justify-between mt-4 pt-1">
-            <p id="hero-sub-note" class="text-[11px] font-semibold text-canvas/75 max-w-[155px] leading-snug">
-              តាមដានលំហូរ 13F → 14F → រួចរាល់ ដោយរហ័ស
+            <p class="text-[11px] font-semibold text-canvas/75 max-w-[160px] leading-snug">
+              តាមដានលំហូរ 13F → 14F → រួចរាល់ និង Sync ផ្ទាល់
             </p>
 
             <!-- Overlapping Circular Department Badges -->
@@ -211,7 +233,7 @@
           <button onclick="toggleHomeSearch()" title="ស្វែងរក" class="w-9 h-9 rounded-full bg-surface border border-surfaceBorder text-white flex items-center justify-center active:scale-95 transition">
             <i class="ph-bold ph-magnifying-glass text-sm"></i>
           </button>
-          <button onclick="openManualModal()" title="បន្ថែមឯកសារ" class="px-3.5 h-9 rounded-full bg-lavender text-canvas text-xs font-extrabold flex items-center gap-1 active:scale-95 transition">
+          <button onclick="openEditModal()" title="បន្ថែមឯកសារ" class="px-3.5 h-9 rounded-full bg-lavender text-canvas text-xs font-extrabold flex items-center gap-1 active:scale-95 transition">
             <i class="ph-bold ph-plus text-sm"></i> បន្ថែម
           </button>
         </div>
@@ -225,7 +247,7 @@
             id="home-search-input"
             type="text"
             oninput="renderHomeDocuments()"
-            placeholder="ស្វែងរកលេខលិខិត កម្មវត្ថុ ឬនាយកដ្ឋាន..."
+            placeholder="ស្វែងរកលេខលិខិត កម្មវត្ថុ នាយកដ្ឋាន ឬកំណត់ចំណាំ..."
             class="w-full pl-10 pr-9 py-2.5 rounded-full bg-surface border border-surfaceBorder text-xs font-medium text-white placeholder-muted focus:outline-none focus:border-lavender"
           />
           <button onclick="clearHomeSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-white">
@@ -235,41 +257,34 @@
       </div>
 
       <!-- Horizontal Scrollable Department Filter Pills -->
-      <div id="home-dept-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-5 pb-1">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="home-dept-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-4 pb-1"></div>
 
-      <!-- Active Date Filter Chip (only shown if filtering by specific date) -->
+      <!-- Active Date Filter Chip -->
       <div id="date-filter-banner" class="hidden flex items-center justify-between bg-surface border border-surfaceBorder rounded-full px-4 py-2 mb-4">
         <span id="date-filter-label" class="text-xs font-semibold text-lime"></span>
         <button onclick="clearDateFilter()" class="text-[11px] font-bold text-white/80 hover:text-white underline">បង្ហាញគ្រប់ថ្ងៃ</button>
       </div>
 
-      <!-- Stacked & Notched Document Cards (Lavender=13F, White=14F, Lime=DONE) -->
-      <div id="home-doc-list" class="space-y-4">
-        <!-- Rendered by JS -->
-      </div>
+      <!-- Color-Coded Document Cards -->
+      <div id="home-doc-list" class="space-y-4"></div>
     </main>
 
-    <!-- ==================== TAB 2: WORKFLOW STACKED VIEW (SCREEN 3 STYLE) ==================== -->
-    <main id="tab-workflow" class="tab-view hidden flex-1 px-5 pt-6 pb-28 animate-fade-in">
-      <!-- Top Header -->
+    <!-- ==================== TAB 2: WORKFLOW STACKED VIEW ==================== -->
+    <main id="tab-workflow" class="tab-view hidden flex-1 px-5 pt-4 pb-28 animate-fade-in">
       <header class="flex items-center justify-between mb-5">
         <button onclick="switchTab('home')" class="w-10 h-10 rounded-full bg-white text-canvas flex items-center justify-center active:scale-90 transition">
           <i class="ph-bold ph-arrow-left text-lg"></i>
         </button>
         <h1 class="text-base font-extrabold text-white">លំហូរឯកសារ</h1>
-        <button onclick="openManualModal()" class="w-10 h-10 rounded-full bg-surface border border-surfaceBorder text-lime flex items-center justify-center active:scale-90 transition">
+        <button onclick="openEditModal()" class="w-10 h-10 rounded-full bg-surface border border-surfaceBorder text-lime flex items-center justify-center active:scale-90 transition">
           <i class="ph-bold ph-plus text-lg"></i>
         </button>
       </header>
 
       <!-- Fused White Metaball Metric Strip (3 Connected White Pods) -->
       <section class="relative flex items-center justify-between mb-6">
-        <!-- Connecting white horizontal bar behind the 3 pods -->
         <div class="absolute left-12 right-12 top-1/2 -translate-y-1/2 h-5 bg-white z-0"></div>
 
-        <!-- Pod 1: Total Docs -->
         <div class="relative z-10 flex-1 bg-white text-canvas rounded-full py-3 px-4 text-center">
           <div class="text-[10px] font-bold text-canvas/60">សរុប</div>
           <div id="wf-total-count" class="text-base font-extrabold leading-tight mt-0.5">0 ឯកសារ</div>
@@ -277,7 +292,6 @@
 
         <div class="w-2.5 shrink-0"></div>
 
-        <!-- Pod 2: Active 13F/14F -->
         <div class="relative z-10 flex-1 bg-white text-canvas rounded-full py-3 px-4 text-center">
           <div class="text-[10px] font-bold text-canvas/60">កំពុងដំណើរការ</div>
           <div id="wf-active-count" class="text-base font-extrabold leading-tight mt-0.5">0 ឯកសារ</div>
@@ -285,7 +299,6 @@
 
         <div class="w-2.5 shrink-0"></div>
 
-        <!-- Pod 3: Export CSV Button -->
         <button onclick="exportCSV()" title="នាំចេញ CSV" class="relative z-10 w-14 h-14 rounded-full bg-white text-canvas flex flex-col items-center justify-center shrink-0 active:scale-95 transition">
           <i class="ph-bold ph-download-simple text-lg"></i>
           <span class="text-[9px] font-extrabold leading-none mt-0.5">CSV</span>
@@ -294,7 +307,7 @@
 
       <!-- 3 Overlapping Stacked Folder Cards -->
       <section class="relative">
-        <!-- Sheet 1: Top Sheet (Lavender #B6A8F8) -> 13F -->
+        <!-- Sheet 1: Lavender -> 13F -->
         <div class="bg-lavender text-canvas rounded-[30px] pt-3 pb-10 px-5 shadow-sheet relative z-10">
           <div class="w-8 h-1 rounded-full bg-canvas/25 mx-auto mb-3"></div>
           <div onclick="toggleWorkflowStage('13F')" class="flex items-center justify-between cursor-pointer">
@@ -302,7 +315,6 @@
               <h2 class="text-xl font-extrabold leading-tight">កំពុងត្រួតពិនិត្យ (13F)</h2>
               <p class="text-xs font-semibold text-canvas/75 mt-1">ចុចដើម្បីមើលបញ្ជីឯកសារជាន់ទី 13F</p>
             </div>
-            <!-- Clean Circular Ring Count Badge (NO %) -->
             <div class="w-14 h-14 rounded-full border-[5px] border-white/80 bg-white/30 flex items-center justify-center shrink-0">
               <span id="wf-count-13f" class="text-lg font-extrabold text-canvas">0</span>
             </div>
@@ -310,7 +322,7 @@
           <div id="wf-list-13f" class="hidden mt-4 space-y-2.5"></div>
         </div>
 
-        <!-- Sheet 2: Middle Sheet (Pure White #FFFFFF) -> 14F -->
+        <!-- Sheet 2: White -> 14F -->
         <div class="bg-white text-canvas rounded-[30px] pt-3 pb-10 px-5 shadow-sheet relative z-20 -mt-6">
           <div class="w-8 h-1 rounded-full bg-canvas/20 mx-auto mb-3"></div>
           <div onclick="toggleWorkflowStage('14F')" class="flex items-center justify-between cursor-pointer">
@@ -318,7 +330,6 @@
               <h2 class="text-xl font-extrabold leading-tight">ត្រួតពិនិត្យរួចរាល់ (14F)</h2>
               <p class="text-xs font-semibold text-canvas/65 mt-1">ចុចដើម្បីមើលបញ្ជីឯកសារជាន់ទី 14F</p>
             </div>
-            <!-- Lavender-tinted Circular Ring Badge -->
             <div class="w-14 h-14 rounded-full border-[5px] border-lavender bg-lavender/15 flex items-center justify-center shrink-0">
               <span id="wf-count-14f" class="text-lg font-extrabold text-canvas">0</span>
             </div>
@@ -326,7 +337,7 @@
           <div id="wf-list-14f" class="hidden mt-4 space-y-2.5"></div>
         </div>
 
-        <!-- Sheet 3: Bottom Sheet (Lime #E3F565) -> DONE + Dark Pill CTA -->
+        <!-- Sheet 3: Lime -> DONE + Dark Pill CTA -->
         <div class="bg-lime text-canvas rounded-[30px] pt-3 pb-5 px-5 shadow-sheet relative z-30 -mt-6">
           <div class="w-8 h-1 rounded-full bg-canvas/20 mx-auto mb-3"></div>
           <div onclick="toggleWorkflowStage('DONE')" class="flex items-center justify-between cursor-pointer">
@@ -334,14 +345,12 @@
               <h2 class="text-xl font-extrabold leading-tight">រួចរាល់</h2>
               <p class="text-xs font-semibold text-canvas/75 mt-1">ឯកសារដែលបានបញ្ចប់លំហូរជាស្ថាពរ</p>
             </div>
-            <!-- Subtle Ring Badge -->
             <div class="w-14 h-14 rounded-full border-[5px] border-white/75 bg-white/30 flex items-center justify-center shrink-0">
               <span id="wf-count-done" class="text-lg font-extrabold text-canvas">0</span>
             </div>
           </div>
           <div id="wf-list-done" class="hidden mt-4 space-y-2.5"></div>
 
-          <!-- Full-Width Dark Pill CTA Button (#161618) -->
           <button onclick="switchTab('ocr')" class="mt-6 w-full bg-canvas text-white rounded-full p-2 pr-5 flex items-center justify-between active:scale-[0.98] transition">
             <span class="w-11 h-11 rounded-full bg-lavender text-canvas flex items-center justify-center shrink-0">
               <i class="ph-bold ph-arrow-right text-lg"></i>
@@ -353,14 +362,11 @@
       </section>
     </main>
 
-    <!-- ==================== TAB 3: OCR CAMERA & EXTRACTION (SCREEN 2 STYLE) ==================== -->
+    <!-- ==================== TAB 3: FAST OCR CAMERA & UPLOAD ==================== -->
     <main id="tab-ocr" class="tab-view hidden flex-1 flex flex-col bg-canvas animate-fade-in">
       <!-- Top Dark Full-Bleed Camera Viewfinder -->
-      <div class="relative w-full h-[300px] bg-[#0D0D0F] overflow-hidden shrink-0">
-        <!-- Live Video -->
+      <div class="relative w-full h-[290px] bg-[#0D0D0F] overflow-hidden shrink-0">
         <video id="camera-video" autoplay playsinline class="hidden w-full h-full object-cover"></video>
-
-        <!-- Uploaded/Captured Preview Image -->
         <img id="ocr-preview-img" src="" alt="OCR Preview" class="hidden w-full h-full object-contain bg-[#0D0D0F]" />
 
         <!-- Idle Viewfinder Placeholder -->
@@ -369,8 +375,8 @@
             <i class="ph-bold ph-camera text-3xl"></i>
           </div>
           <p class="text-sm font-extrabold text-white mb-1">ថតរូប OCR បញ្ជីកម្មវត្ថុ ឬលិខិត</p>
-          <p class="text-[11px] text-muted mb-4">ល្បឿនលឿន និងសុក្រឹត (គាំទ្រទាំងលិខិតទោល និងបញ្ជីច្រើនជួរ)</p>
-          <div class="flex items-center gap-2">
+          <p class="text-[11px] text-muted mb-4">គាំទ្រភាសាខ្មែរ + អង់គ្លេស (Tesseract OCR ក្នុងម៉ាស៊ីន)</p>
+          <div class="flex items-center gap-2 flex-wrap justify-center">
             <button onclick="startLiveCamera()" class="px-4 py-2 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
               <i class="ph-bold ph-camera"></i> បើកកាមេរ៉ា
             </button>
@@ -380,7 +386,7 @@
           </div>
         </div>
 
-        <!-- Camera Frame Guide & Shutter (when live camera active) -->
+        <!-- Camera Frame Guide & Shutter -->
         <div id="camera-active-overlay" class="hidden absolute inset-0 pointer-events-none">
           <div class="absolute inset-x-6 top-14 bottom-16 border-2 border-lime/80 rounded-2xl"></div>
           <div class="absolute bottom-4 inset-x-0 flex items-center justify-center gap-4 pointer-events-auto">
@@ -393,15 +399,15 @@
           </div>
         </div>
 
-        <!-- Scanning Laser Overlay -->
-        <div id="ocr-scanning-overlay" class="hidden absolute inset-0 bg-canvas/75 backdrop-blur-[2px] flex flex-col items-center justify-center z-20">
+        <!-- Scanning Laser Overlay (NO %) -->
+        <div id="ocr-scanning-overlay" class="hidden absolute inset-0 bg-canvas/80 backdrop-blur-[2px] flex flex-col items-center justify-center z-20 px-6 text-center">
           <div class="ocr-laser absolute left-5 right-5 h-0.5 bg-lime shadow-[0_0_14px_#E3F565]"></div>
           <div class="w-10 h-10 rounded-full border-4 border-lime border-t-transparent animate-spin mb-2"></div>
-          <span class="text-xs font-extrabold text-lime">កំពុងវិភាគអក្សរខ្មែរ OCR...</span>
+          <span id="ocr-scan-status" class="text-xs font-extrabold text-lime">កំពុងវិភាគអក្សរខ្មែរ OCR...</span>
         </div>
 
-        <!-- Floating Top White Circular Back (←) and Upload/Sample Buttons -->
-        <div class="absolute top-5 left-5 right-5 flex items-center justify-between z-30">
+        <!-- Floating Top White Circular Buttons -->
+        <div class="absolute top-4 left-5 right-5 flex items-center justify-between z-30">
           <button onclick="switchTab('home')" class="w-10 h-10 rounded-full bg-white text-canvas flex items-center justify-center shadow-lg active:scale-90 transition">
             <i class="ph-bold ph-arrow-left text-lg"></i>
           </button>
@@ -418,13 +424,12 @@
         </div>
       </div>
 
-      <!-- Clean White Rounded Bottom Sheet (Screen 2 Style) -->
+      <!-- Clean White Rounded Bottom Sheet -->
       <div class="flex-1 bg-white text-canvas rounded-t-[34px] -mt-6 relative z-30 px-5 pt-3 pb-28 shadow-sheet">
         <div class="w-10 h-1 rounded-full bg-canvas/20 mx-auto mb-4"></div>
 
         <!-- Center Readout flanked by Department (Left) and Stage (Right) -->
         <div class="grid grid-cols-3 items-center text-center mb-5 gap-2">
-          <!-- Left: Department Selector -->
           <div class="text-left">
             <div class="text-[10px] font-bold text-canvas/55 mb-1">នាយកដ្ឋាន</div>
             <select id="ocr-dept-select" onchange="syncBatchDefaultDept(this.value)" class="w-full bg-[#F2F2F5] text-canvas text-xs font-extrabold px-2.5 py-2 rounded-2xl focus:outline-none focus:ring-2 focus:ring-lavender">
@@ -437,13 +442,11 @@
             </select>
           </div>
 
-          <!-- Center: Big Crisp Count / Status -->
           <div>
             <div id="ocr-big-readout" class="text-4xl font-extrabold tracking-tight text-canvas leading-none">0</div>
             <div id="ocr-sub-readout" class="text-[10px] font-bold text-canvas/55 mt-1">រង់ចាំស្កែន</div>
           </div>
 
-          <!-- Right: Workflow Stage Selector -->
           <div class="text-right">
             <div class="text-[10px] font-bold text-canvas/55 mb-1">លំហូរឯកសារ</div>
             <select id="ocr-status-select" onchange="syncBatchDefaultStatus(this.value)" class="w-full bg-[#F2F2F5] text-canvas text-xs font-extrabold px-2.5 py-2 rounded-2xl focus:outline-none focus:ring-2 focus:ring-lavender">
@@ -454,11 +457,11 @@
           </div>
         </div>
 
-        <!-- Lime Result Preview Pill (#E3F565) -->
-        <div id="ocr-lime-preview" class="bg-lime rounded-[24px] p-4 mb-4">
+        <!-- Lime Result Preview Pill -->
+        <div class="bg-lime rounded-[24px] p-4 mb-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-[11px] font-extrabold text-canvas/75">លទ្ធផល OCR (អាចកែសម្រួលមុនរក្សាទុក)</span>
-            <button onclick="openManualModal()" class="text-[11px] font-extrabold text-canvas underline">បញ្ចូលដោយដៃ</button>
+            <button onclick="openEditModal()" class="text-[11px] font-extrabold text-canvas underline">បញ្ចូលដោយដៃ</button>
           </div>
           <div id="ocr-result-container" class="space-y-2.5">
             <p class="text-xs font-semibold text-canvas/70">
@@ -469,25 +472,24 @@
 
         <!-- Save OCR Results Button -->
         <button id="ocr-save-btn" onclick="saveOCRResults()" class="hidden w-full py-3.5 rounded-full bg-canvas text-lime text-sm font-extrabold shadow-lg active:scale-[0.98] transition">
-          រក្សាទុកឯកសារទាំងអស់
+          រក្សាទុក និងបញ្ជូនទៅ Webhook
         </button>
       </div>
     </main>
 
-    <!-- ==================== TAB 4: WEBHOOK & CONNECTION GUIDE ==================== -->
-    <main id="tab-webhook" class="tab-view hidden flex-1 px-5 pt-6 pb-28 animate-fade-in">
-      <!-- Header -->
+    <!-- ==================== TAB 4: WEBHOOK CRUD & REAL-TIME SYNC ==================== -->
+    <main id="tab-webhook" class="tab-view hidden flex-1 px-5 pt-4 pb-28 animate-fade-in">
       <header class="flex items-center justify-between mb-5">
         <button onclick="switchTab('home')" class="w-10 h-10 rounded-full bg-white text-canvas flex items-center justify-center active:scale-90 transition">
           <i class="ph-bold ph-arrow-left text-lg"></i>
         </button>
-        <h1 class="text-base font-extrabold text-white">Webhook &amp; ការណែនាំភ្ជាប់</h1>
-        <div class="w-10 h-10 rounded-full bg-lavender text-canvas flex items-center justify-center">
-          <i class="ph-bold ph-webhooks-logo text-lg"></i>
-        </div>
+        <h1 class="text-base font-extrabold text-white">Webhook CRUD &amp; Sync</h1>
+        <button onclick="syncFromWebhook(true)" title="ទាញទិន្នន័យឥឡូវ" class="w-10 h-10 rounded-full bg-lime text-canvas flex items-center justify-center active:scale-90 transition">
+          <i class="ph-bold ph-arrows-clockwise text-lg"></i>
+        </button>
       </header>
 
-      <!-- Webhook Settings Card (White Card on Charcoal Canvas) -->
+      <!-- Card 1: Webhook Endpoint & Real-Time Sync Settings (Crisp White Card) -->
       <section class="bg-white text-canvas rounded-[28px] p-5 mb-4">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2.5">
@@ -495,8 +497,8 @@
               <i class="ph-bold ph-plugs-connected text-lg"></i>
             </div>
             <div>
-              <h2 class="text-sm font-extrabold">ការភ្ជាប់ Webhook</h2>
-              <p class="text-[11px] text-canvas/60">ផ្ញើស្វ័យប្រវត្តិពេលបង្កើត ឬប្តូរលំហូរ</p>
+              <h2 class="text-sm font-extrabold">ការភ្ជាប់ Webhook CRUD</h2>
+              <p class="text-[11px] text-canvas/60">Read • Write • Update • Delete</p>
             </div>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
@@ -505,123 +507,238 @@
           </label>
         </div>
 
-        <!-- Mode Toggle -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#F2F2F5] rounded-full mb-4">
-          <button id="wh-mode-custom" onclick="setWebhookMode('custom')" class="py-2 rounded-full text-xs font-extrabold bg-lavender text-canvas transition">
-            Google Sheets / URL
-          </button>
-          <button id="wh-mode-telegram" onclick="setWebhookMode('telegram')" class="py-2 rounded-full text-xs font-bold text-canvas/60 transition">
-            Telegram Bot
-          </button>
-        </div>
-
-        <!-- Custom URL Fields -->
-        <div id="wh-custom-fields" class="space-y-3 mb-4">
+        <!-- Webhook URL -->
+        <div class="space-y-3 mb-4">
           <div>
-            <label class="block text-xs font-bold mb-1">Webhook URL (POST)</label>
+            <label class="block text-xs font-bold mb-1">Webhook URL (Google Apps Script / REST API)</label>
             <input id="wh-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F5] text-xs font-medium text-canvas focus:outline-none focus:ring-2 focus:ring-lavender" />
           </div>
+
+          <!-- Request Mode Selector (CORS-Safe) -->
           <div>
-            <label class="block text-xs font-bold mb-1">Secret / Auth Header (ស្រេចចិត្ត)</label>
-            <input id="wh-secret" type="text" placeholder="Bearer your_secret_token" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F5] text-xs font-medium text-canvas focus:outline-none focus:ring-2 focus:ring-lavender" />
+            <label class="block text-xs font-bold mb-1">ទម្រង់សំណើ (CORS-Safe Mode)</label>
+            <select id="wh-req-mode" onchange="saveWebhookSettings(false)" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F5] text-xs font-bold text-canvas focus:outline-none focus:ring-2 focus:ring-lavender">
+              <option value="gas">Google Apps Script (text/plain - ណែនាំ)</option>
+              <option value="json">Standard REST JSON (application/json)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold mb-1">Secret Token (ស្រេចចិត្ត)</label>
+              <input id="wh-secret" type="text" placeholder="my_secret_123" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F5] text-xs font-medium text-canvas focus:outline-none focus:ring-2 focus:ring-lavender" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">SSE Endpoint (ស្រេចចិត្ត)</label>
+              <input id="wh-sse-url" type="url" placeholder="https://.../events" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F5] text-xs font-medium text-canvas focus:outline-none focus:ring-2 focus:ring-lavender" />
+            </div>
           </div>
         </div>
 
-        <!-- Telegram Fields -->
-        <div id="wh-telegram-fields" class="hidden space-y-3 mb-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">Telegram Bot Token</label>
-            <input id="wh-tg-token" type="text" placeholder="123456789:ABCdefGHIjklMNO..." class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F5] text-xs font-medium text-canvas focus:outline-none focus:ring-2 focus:ring-lavender" />
+        <!-- Real-Time Auto Sync Controls -->
+        <div class="bg-[#F2F2F5] rounded-2xl p-3.5 mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <div class="text-xs font-extrabold">បើកសមកាលកម្មផ្ទាល់ (Real-Time Auto Sync)</div>
+              <div id="pending-queue-badge" class="text-[10px] font-bold text-canvas/60 mt-0.5">ជួររង់ចាំបញ្ជូន៖ 0 ប្រតិបត្តិការ</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="wh-realtime" class="sr-only peer" onchange="saveWebhookSettings(false)" />
+              <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-canvas"></div>
+            </label>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Chat ID ឬ Group ID</label>
-            <input id="wh-tg-chatid" type="text" placeholder="-1001234567890" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F5] text-xs font-medium text-canvas focus:outline-none focus:ring-2 focus:ring-lavender" />
+
+          <!-- Interval Selector Pills -->
+          <div class="grid grid-cols-4 gap-1.5" id="sync-interval-pills">
+            <button type="button" onclick="setSyncInterval(3000)" data-ms="3000" class="sync-int-btn py-1.5 rounded-full text-[11px] font-extrabold transition">3 វិនាទី</button>
+            <button type="button" onclick="setSyncInterval(5000)" data-ms="5000" class="sync-int-btn py-1.5 rounded-full text-[11px] font-extrabold transition">5 វិនាទី</button>
+            <button type="button" onclick="setSyncInterval(10000)" data-ms="10000" class="sync-int-btn py-1.5 rounded-full text-[11px] font-extrabold transition">10 វិនាទី</button>
+            <button type="button" onclick="setSyncInterval(30000)" data-ms="30000" class="sync-int-btn py-1.5 rounded-full text-[11px] font-extrabold transition">30 វិនាទី</button>
           </div>
         </div>
 
-        <!-- Trigger Checkboxes -->
-        <div class="space-y-2 mb-4">
-          <label class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-[#F2F2F5] cursor-pointer">
-            <input id="wh-ev-created" type="checkbox" checked class="w-4 h-4 accent-canvas rounded" />
-            <span class="text-xs font-semibold">ពេលបង្កើតឯកសារថ្មី (<code class="font-extrabold">document.created</code>)</span>
-          </label>
-          <label class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-[#F2F2F5] cursor-pointer">
-            <input id="wh-ev-status" type="checkbox" checked class="w-4 h-4 accent-canvas rounded" />
-            <span class="text-xs font-semibold">ពេលប្តូរលំហូរ 13F → 14F → រួចរាល់</span>
-          </label>
-        </div>
+        <!-- Optional Telegram Bot Notifications -->
+        <details class="bg-[#F2F2F5] rounded-2xl p-3.5 mb-4">
+          <summary class="text-xs font-extrabold cursor-pointer flex items-center justify-between list-none">
+            <span class="flex items-center gap-1.5"><i class="ph-bold ph-telegram-logo text-base"></i> ជូនដំណឹង Telegram Bot (ស្រេចចិត្ត)</span>
+            <i class="ph-bold ph-caret-down text-sm"></i>
+          </summary>
+          <div class="mt-3 space-y-2.5">
+            <input id="wh-tg-token" type="text" placeholder="Bot Token (123456:ABC...)" class="w-full px-3.5 py-2 rounded-xl bg-white text-xs font-medium text-canvas focus:outline-none" />
+            <input id="wh-tg-chatid" type="text" placeholder="Chat ID ឬ Group ID (-100...)" class="w-full px-3.5 py-2 rounded-xl bg-white text-xs font-medium text-canvas focus:outline-none" />
+          </div>
+        </details>
 
+        <!-- Save & Manual Read Sync Buttons -->
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="saveWebhookSettings(true)" class="py-3 rounded-full bg-canvas text-white text-xs font-extrabold active:scale-95 transition">
             រក្សាទុកការកំណត់
           </button>
-          <button onclick="testLiveWebhook()" class="py-3 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
-            <i class="ph-bold ph-paper-plane-tilt"></i> សាកល្បងផ្ញើ
+          <button onclick="syncFromWebhook(true)" class="py-3 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="ph-bold ph-cloud-arrow-down text-sm"></i> ទាញទិន្នន័យឥឡូវ (Read)
           </button>
         </div>
       </section>
 
-      <!-- Collapsible Step-by-Step Khmer Guide (Lavender Card) -->
+      <!-- Card 2: 4 Interactive CRUD Live Tester Buttons (Surface Card) -->
+      <section class="bg-surface border border-surfaceBorder rounded-[28px] p-5 mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-extrabold text-white">សាកល្បង CRUD ផ្ទាល់ (Live Tester)</h2>
+          <span class="text-[10px] font-bold text-lime">GET / POST</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="runCrudTest('read')" class="py-2.5 px-3 rounded-2xl bg-lavender text-canvas text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="ph-bold ph-download-simple"></i> TEST READ (GET)
+          </button>
+          <button onclick="runCrudTest('create')" class="py-2.5 px-3 rounded-2xl bg-lime text-canvas text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="ph-bold ph-plus-circle"></i> TEST WRITE (POST)
+          </button>
+          <button onclick="runCrudTest('update')" class="py-2.5 px-3 rounded-2xl bg-white text-canvas text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="ph-bold ph-pencil-simple"></i> TEST UPDATE (POST)
+          </button>
+          <button onclick="runCrudTest('delete')" class="py-2.5 px-3 rounded-2xl bg-rose-400 text-canvas text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="ph-bold ph-trash"></i> TEST DELETE (POST)
+          </button>
+        </div>
+      </section>
+
+      <!-- Card 3: Production-Ready Google Apps Script (code.gs) + Setup Guide (Lavender Card) -->
       <details class="bg-lavender text-canvas rounded-[28px] p-5 mb-4 group">
         <summary class="flex items-center justify-between cursor-pointer list-none">
           <div class="flex items-center gap-2">
-            <i class="ph-bold ph-book-open-text text-xl"></i>
-            <span class="text-sm font-extrabold">ការណែនាំភ្ជាប់ (Google Sheets / Telegram)</span>
+            <i class="ph-bold ph-code text-xl"></i>
+            <span class="text-sm font-extrabold">កូដ Google Apps Script (code.gs) &amp; ការណែនាំ</span>
           </div>
           <i class="ph-bold ph-caret-down text-lg transition-transform group-open:rotate-180"></i>
         </summary>
 
         <div class="mt-4 space-y-3 text-xs leading-relaxed">
-          <div class="bg-white/60 rounded-2xl p-3">
-            <div class="font-extrabold mb-1">១. ភ្ជាប់ជាមួយ Google Sheets (Apps Script)</div>
-            <ol class="list-decimal pl-4 space-y-1 font-medium">
-              <li>បើក Google Sheets &rarr; <strong>Extensions &rarr; Apps Script</strong>។</li>
-              <li>ចម្លងកូដ <code>code.gs</code> ខាងក្រោមទៅបិទភ្ជាប់ រួចចុច <strong>Save</strong>។</li>
-              <li>ចុច <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Who has access: <strong>Anyone</strong>)។</li>
-              <li>ចម្លង URL មកដាក់ក្នុងប្រអប់ Webhook URL ខាងលើ រួចចុច <strong>សាកល្បងផ្ញើ</strong>។</li>
+          <div class="bg-white/65 rounded-2xl p-3.5">
+            <div class="font-extrabold mb-1.5">ជំហានដំឡើង Google Sheets Real-Time CRUD៖</div>
+            <ol class="list-decimal pl-4 space-y-1 font-semibold">
+              <li>បើក Google Sheets ថ្មី &rarr; ចុច <strong>Extensions &rarr; Apps Script</strong>។</li>
+              <li>លុបកូដចាស់ រួចចម្លងកូដ <code>code.gs</code> ខាងក្រោមទៅបិទភ្ជាប់ និងចុច <strong>Save</strong>។</li>
+              <li>ចុច <strong>Deploy &rarr; New deployment &rarr; Web app</strong>។</li>
+              <li>ជ្រើសរើស Execute as: <strong>Me</strong> និង Who has access: <strong>Anyone</strong> &rarr; ចុច <strong>Deploy</strong>។</li>
+              <li>ចម្លង <code>/exec</code> URL មកដាក់ក្នុងប្រអប់ Webhook URL ខាងលើ រួចបើក <strong>Real-Time Auto Sync</strong>។</li>
             </ol>
           </div>
 
-          <div class="relative bg-canvas text-lime rounded-2xl p-3 font-mono text-[11px] overflow-x-auto">
-            <button onclick="copyCodeBlock('code-sheets')" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-lime text-canvas text-[10px] font-sans font-extrabold">
+          <div class="relative bg-canvas text-lime rounded-2xl p-3.5 font-mono text-[10.5px] overflow-x-auto">
+            <button onclick="copyCodeBlock('code-gas-crud')" class="sticky top-0 float-right px-3 py-1 rounded-full bg-lime text-canvas text-[10px] font-sans font-extrabold active:scale-95 transition">
               ចម្លងកូដ
             </button>
-<pre id="code-sheets" class="pr-16">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["កាលបរិច្ឆេទ", "ព្រឹត្តិការណ៍", "លេខលិខិត", "កម្មវត្ថុ", "នាយកដ្ឋាន", "លំហូរឯកសារ"]);
-  }
-  var data = JSON.parse(e.postData.contents);
-  var d = data.document || {};
-  sheet.appendRow([
-    new Date().toLocaleString("km-KH"),
-    data.event || "update",
-    d.docNumber || "",
-    d.subject || "",
-    d.department || "",
-    d.statusLabel || ""
-  ]);
-  return ContentService.createTextOutput(JSON.stringify({ok: true}))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-          </div>
+<pre id="code-gas-crud" class="clear-both pt-1">const SHEET_NAME = 'OutgoingDocs';
+const SECRET_TOKEN = ''; // ដាក់ Secret Token បើចង់ការពារសុវត្ថិភាព
 
-          <div class="bg-white/60 rounded-2xl p-3">
-            <div class="font-extrabold mb-1">២. ភ្ជាប់ជាមួយ Telegram Bot</div>
-            <p class="font-medium">បង្កើត Bot តាម <strong>@BotFather</strong> ដើម្បីយក Bot Token និងបញ្ចូល Bot ទៅក្នុង Group រដ្ឋបាល រួចប្រើ <strong>@userinfobot</strong> ដើម្បីយក Chat ID។</p>
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(['id', 'docNumber', 'subject', 'department', 'status', 'date', 'notes', 'updatedAt']);
+  }
+  return sheet;
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) || {};
+    if (SECRET_TOKEN && params.token !== SECRET_TOKEN) {
+      return jsonOut({ status: 'error', message: 'Unauthorized token' });
+    }
+    const sheet = getOrCreateSheet();
+    const rows = sheet.getDataRange().getValues();
+    const headers = rows[0] || [];
+    const data = [];
+    for (let i = 1; i &lt; rows.length; i++) {
+      if (!rows[i][0]) continue;
+      const item = {};
+      headers.forEach((h, idx) =&gt; item[h] = rows[i][idx] !== undefined ? String(rows[i][idx]) : '');
+      data.push(item);
+    }
+    return jsonOut({ status: 'ok', data: data, serverTime: new Date().toISOString() });
+  } catch (err) {
+    return jsonOut({ status: 'error', message: err.toString() });
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    if (SECRET_TOKEN && body.token !== SECRET_TOKEN) {
+      return jsonOut({ status: 'error', message: 'Unauthorized token' });
+    }
+    const sheet = getOrCreateSheet();
+    const action = body.action || 'create';
+    const now = new Date().toISOString();
+
+    if (action === 'create' && body.record) {
+      const r = body.record;
+      sheet.appendRow([r.id, r.docNumber, r.subject, r.department, r.status, r.date, r.notes || '', r.updatedAt || now]);
+      return jsonOut({ status: 'ok', action: 'create', id: r.id, serverTime: now });
+    }
+
+    if (action === 'bulk_create' && Array.isArray(body.records)) {
+      body.records.forEach(r =&gt; {
+        sheet.appendRow([r.id, r.docNumber, r.subject, r.department, r.status, r.date, r.notes || '', r.updatedAt || now]);
+      });
+      return jsonOut({ status: 'ok', action: 'bulk_create', count: body.records.length, serverTime: now });
+    }
+
+    if (action === 'update' && body.id && body.record) {
+      const r = body.record;
+      const rows = sheet.getDataRange().getValues();
+      for (let i = 1; i &lt; rows.length; i++) {
+        if (String(rows[i][0]) === String(body.id)) {
+          sheet.getRange(i + 1, 1, 1, 8).setValues([[
+            r.id, r.docNumber, r.subject, r.department, r.status, r.date, r.notes || '', r.updatedAt || now
+          ]]);
+          return jsonOut({ status: 'ok', action: 'update', id: body.id, serverTime: now });
+        }
+      }
+      // If not found, insert it
+      sheet.appendRow([r.id, r.docNumber, r.subject, r.department, r.status, r.date, r.notes || '', r.updatedAt || now]);
+      return jsonOut({ status: 'ok', action: 'upsert', id: body.id, serverTime: now });
+    }
+
+    if (action === 'delete' && body.id) {
+      const rows = sheet.getDataRange().getValues();
+      for (let i = rows.length - 1; i &gt;= 1; i--) {
+        if (String(rows[i][0]) === String(body.id)) {
+          sheet.deleteRow(i + 1);
+          return jsonOut({ status: 'ok', action: 'delete', id: body.id, serverTime: now });
+        }
+      }
+      return jsonOut({ status: 'ok', action: 'delete', message: 'Not found', serverTime: now });
+    }
+
+    return jsonOut({ status: 'error', message: 'Unknown action: ' + action });
+  } catch (err) {
+    return jsonOut({ status: 'error', message: err.toString() });
+  } finally {
+    lock.releaseLock();
+  }
+}</pre>
           </div>
         </div>
       </details>
 
-      <!-- Delivery Log (Dark Surface Card) -->
+      <!-- Card 4: Live Sync & Delivery Log (Surface Card) -->
       <section class="bg-surface border border-surfaceBorder rounded-[28px] p-5">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-extrabold text-white">កំណត់ត្រាការផ្ញើ (Delivery Log)</h2>
+          <h2 class="text-sm font-extrabold text-white">កំណត់ត្រា Sync &amp; Delivery Log</h2>
           <button onclick="clearWebhookLogs()" class="text-[11px] font-bold text-muted hover:text-lime">សម្អាត</button>
         </div>
-        <div id="wh-log-list" class="space-y-2.5">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="wh-log-list" class="space-y-2.5"></div>
       </section>
     </main>
 
@@ -630,95 +747,98 @@
       <button onclick="switchTab('home')" id="nav-home" title="ទំព័រដើម" class="nav-btn w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 bg-lavender text-canvas">
         <i class="ph-bold ph-house text-xl"></i>
       </button>
-      <button onclick="switchTab('workflow')" id="nav-workflow" title="លំហូរឯកសារ" class="nav-btn w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 text-canvas/70 hover:text-canvas">
+      <button onclick="switchTab('workflow')" id="nav-workflow" title="លំហូរឯកសារ" class="nav-btn w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 text-canvas/65 hover:text-canvas">
         <i class="ph-bold ph-stack text-xl"></i>
       </button>
-      <button onclick="switchTab('ocr')" id="nav-ocr" title="ស្កែន OCR" class="nav-btn w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 text-canvas/70 hover:text-canvas">
+      <button onclick="switchTab('ocr')" id="nav-ocr" title="ស្កែន OCR" class="nav-btn w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 text-canvas/65 hover:text-canvas">
         <i class="ph-bold ph-scan text-xl"></i>
       </button>
-      <button onclick="switchTab('webhook')" id="nav-webhook" title="Webhook" class="nav-btn w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 text-canvas/70 hover:text-canvas">
+      <button onclick="switchTab('webhook')" id="nav-webhook" title="Webhook & Sync" class="nav-btn w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 text-canvas/65 hover:text-canvas">
         <i class="ph-bold ph-webhooks-logo text-xl"></i>
       </button>
     </nav>
 
-    <!-- ==================== MODAL: MANUAL ADD / EDIT DOCUMENT ==================== -->
-    <div id="manual-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <!-- ==================== MODAL: CREATE / EDIT / DELETE DOCUMENT ==================== -->
+    <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
       <div class="w-full max-w-[460px] bg-white text-canvas rounded-t-[34px] sm:rounded-[34px] p-5 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between mb-4">
-          <h2 id="manual-modal-title" class="text-base font-extrabold">បន្ថែមឯកសារចេញថ្មី</h2>
-          <button onclick="closeManualModal()" class="w-9 h-9 rounded-full bg-[#F2F2F5] flex items-center justify-center text-canvas">
-            <i class="ph-bold ph-x text-base"></i>
-          </button>
+          <h2 id="edit-modal-title" class="text-base font-extrabold">បន្ថែមឯកសារចេញថ្មី</h2>
+          <div class="flex items-center gap-2">
+            <button id="modal-delete-btn" type="button" onclick="promptDeleteCurrentDoc()" class="hidden w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center active:scale-90 transition" title="លុបឯកសារ">
+              <i class="ph-bold ph-trash text-base"></i>
+            </button>
+            <button type="button" onclick="closeEditModal()" class="w-9 h-9 rounded-full bg-[#F2F2F5] flex items-center justify-center text-canvas active:scale-90 transition">
+              <i class="ph-bold ph-x text-base"></i>
+            </button>
+          </div>
         </div>
 
-        <form onsubmit="handleManualSave(event)" class="space-y-4">
+        <form onsubmit="handleEditSave(event)" class="space-y-3.5">
           <input type="hidden" id="edit-doc-id" value="" />
 
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-bold">លេខលិខិត</label>
-              <button type="button" onclick="generateAutoDocNumber()" class="text-[11px] font-extrabold bg-lime px-2.5 py-0.5 rounded-full">+ បង្កើតស្វ័យប្រវត្តិ</button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold">លេខលិខិត</label>
+                <button type="button" onclick="generateAutoDocNumber()" class="text-[10px] font-extrabold bg-lime px-2 py-0.5 rounded-full">+ ស្វ័យប្រវត្តិ</button>
+              </div>
+              <input id="edit-doc-number" type="text" required placeholder="ឧ. ០៤៦/២៦" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F5] text-sm font-bold focus:outline-none focus:ring-2 focus:ring-lavender" />
             </div>
-            <input id="manual-doc-number" type="text" required placeholder="ឧ. ០៤៦/២៦" class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F5] text-sm font-bold focus:outline-none focus:ring-2 focus:ring-lavender" />
+
+            <div>
+              <label class="block text-xs font-bold mb-1">កាលបរិច្ឆេទ</label>
+              <input id="edit-doc-date" type="date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F5] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-lavender" />
+            </div>
           </div>
 
           <div>
             <label class="block text-xs font-bold mb-1">កម្មវត្ថុ</label>
-            <textarea id="manual-doc-subject" rows="3" required placeholder="បញ្ចូលកម្មវត្ថុឯកសារ..." class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F5] text-sm focus:outline-none focus:ring-2 focus:ring-lavender resize-none"></textarea>
+            <textarea id="edit-doc-subject" rows="3" required placeholder="បញ្ចូលកម្មវត្ថុឯកសារ..." class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F5] text-sm focus:outline-none focus:ring-2 focus:ring-lavender resize-none"></textarea>
           </div>
 
           <div>
             <label class="block text-xs font-bold mb-1.5">នាយកដ្ឋាន</label>
-            <div id="manual-dept-pills" class="flex flex-wrap gap-2"></div>
+            <div id="edit-dept-pills" class="flex flex-wrap gap-2"></div>
           </div>
 
           <div>
             <label class="block text-xs font-bold mb-1.5">លំហូរឯកសារ</label>
             <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="selectManualStatus('13F')" id="m-st-13F" class="py-2.5 rounded-2xl text-xs font-extrabold transition">13F</button>
-              <button type="button" onclick="selectManualStatus('14F')" id="m-st-14F" class="py-2.5 rounded-2xl text-xs font-extrabold transition">14F</button>
-              <button type="button" onclick="selectManualStatus('DONE')" id="m-st-DONE" class="py-2.5 rounded-2xl text-xs font-extrabold transition">រួចរាល់</button>
+              <button type="button" onclick="selectEditStatus('13F')" id="e-st-13F" class="py-2.5 rounded-2xl text-xs font-extrabold transition">13F</button>
+              <button type="button" onclick="selectEditStatus('14F')" id="e-st-14F" class="py-2.5 rounded-2xl text-xs font-extrabold transition">14F</button>
+              <button type="button" onclick="selectEditStatus('DONE')" id="e-st-DONE" class="py-2.5 rounded-2xl text-xs font-extrabold transition">រួចរាល់</button>
             </div>
           </div>
 
+          <div>
+            <label class="block text-xs font-bold mb-1">កំណត់ចំណាំ (ស្រេចចិត្ត)</label>
+            <input id="edit-doc-notes" type="text" placeholder="ឧ. បញ្ជូនបន្ទាន់ ឬឈ្មោះអ្នកទទួល..." class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F5] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-lavender" />
+          </div>
+
           <button type="submit" class="w-full py-3.5 rounded-full bg-canvas text-lime text-sm font-extrabold active:scale-[0.98] transition">
-            រក្សាទុកឯកសារ
+            រក្សាទុក &amp; Sync ឯកសារ
           </button>
         </form>
       </div>
     </div>
 
-    <!-- ==================== MODAL: DOCUMENT DETAIL ==================== -->
-    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
-      <div class="w-full max-w-[460px] bg-canvas text-white rounded-t-[34px] sm:rounded-[34px] p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto border-t border-surfaceBorder">
-        <div class="flex items-center justify-between mb-4">
-          <span id="detail-doc-num" class="px-3.5 py-1.5 rounded-full bg-lime text-canvas text-xs font-extrabold">០៤៥/២៦</span>
-          <div class="flex items-center gap-2">
-            <button id="detail-edit-btn" class="w-9 h-9 rounded-full bg-surface text-white flex items-center justify-center"><i class="ph-bold ph-pencil-simple"></i></button>
-            <button id="detail-delete-btn" class="w-9 h-9 rounded-full bg-surface text-rose-400 flex items-center justify-center"><i class="ph-bold ph-trash"></i></button>
-            <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full bg-white text-canvas flex items-center justify-center"><i class="ph-bold ph-x"></i></button>
-          </div>
+    <!-- ==================== MODAL: CUSTOM DELETE CONFIRMATION (NO window.confirm) ==================== -->
+    <div id="confirm-delete-modal" class="hidden fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
+      <div class="w-full max-w-[360px] bg-canvas border border-surfaceBorder text-white rounded-[30px] p-6 shadow-2xl animate-fade-in text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-3">
+          <i class="ph-bold ph-trash text-2xl"></i>
         </div>
-
-        <p id="detail-subject" class="text-base font-bold text-white leading-relaxed mb-3"></p>
-
-        <div class="flex items-center gap-2 mb-5">
-          <span id="detail-dept" class="px-3 py-1 rounded-full bg-lavender text-canvas text-xs font-extrabold">D2</span>
-          <span id="detail-datetime" class="text-xs text-muted"></span>
-        </div>
-
-        <div class="text-xs font-bold text-muted mb-2">ប្តូរលំហូរឯកសារ</div>
-        <div id="detail-stage-buttons" class="grid grid-cols-3 gap-2 mb-5"></div>
-
-        <div class="bg-surface rounded-[24px] p-4">
-          <div class="text-xs font-extrabold text-white mb-3">ប្រវត្តិលំហូរឯកសារ</div>
-          <div id="detail-history-list" class="space-y-2.5 border-l-2 border-lavender pl-3 ml-1"></div>
+        <h3 class="text-base font-extrabold mb-1">បញ្ជាក់ការលុបឯកសារ</h3>
+        <p id="confirm-delete-text" class="text-xs text-muted mb-5">តើអ្នកពិតជាចង់លុបឯកសារនេះមែនទេ? ការលុបនឹងត្រូវ Sync ទៅ Webhook ផងដែរ។</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeConfirmDeleteModal()" class="py-2.5 rounded-full bg-surface text-white text-xs font-extrabold active:scale-95 transition">បោះបង់</button>
+          <button onclick="executeDeleteConfirmed()" class="py-2.5 rounded-full bg-rose-500 text-white text-xs font-extrabold active:scale-95 transition">លុបចេញ</button>
         </div>
       </div>
     </div>
 
     <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-white text-canvas px-4 py-2.5 rounded-full shadow-dock text-xs font-extrabold flex items-center gap-2 max-w-[90vw]">
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-white text-canvas px-4 py-2.5 rounded-full shadow-dock text-xs font-extrabold flex items-center gap-2 max-w-[90vw]">
       <i id="toast-icon" class="ph-fill ph-check-circle text-base"></i>
       <span id="toast-msg">ជោគជ័យ!</span>
     </div>
@@ -730,194 +850,256 @@
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS & STATE (ZERO PERCENTAGES ANYWHERE)
+    // 1. CONSTANTS & APPLICATION STATE (ZERO PERCENTAGES ANYWHERE)
     // =========================================================================
     const DEPARTMENTS = ['D2', 'D3', 'D4', 'D5', 'DSG', 'Chantha'];
     const KHMER_DAYS = ['ច', 'អ', 'ព', 'ព្រ', 'សុ', 'ស', 'អា'];
     const KHMER_MONTHS = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
 
     const STATUS_MAP = {
-      '13F': {
-        label: 'កំពុងត្រួតពិនិត្យ (13F)',
-        short: '13F',
-        next: '14F',
-        cardBg: 'bg-lavender text-canvas',
-        icon: 'ph-magnifying-glass'
-      },
-      '14F': {
-        label: 'ត្រួតពិនិត្យរួចរាល់ (14F)',
-        short: '14F',
-        next: 'DONE',
-        cardBg: 'bg-white text-canvas',
-        icon: 'ph-seal-check'
-      },
-      'DONE': {
-        label: 'រួចរាល់',
-        short: 'រួចរាល់',
-        next: null,
-        cardBg: 'bg-lime text-canvas',
-        icon: 'ph-check-circle'
-      }
+      '13F': { label: 'កំពុងត្រួតពិនិត្យ (13F)', short: '13F', next: '14F', cardBg: 'bg-lavender text-canvas', icon: 'ph-magnifying-glass' },
+      '14F': { label: 'ត្រួតពិនិត្យរួចរាល់ (14F)', short: '14F', next: 'DONE', cardBg: 'bg-white text-canvas', icon: 'ph-seal-check' },
+      'DONE': { label: 'រួចរាល់', short: 'រួចរាល់', next: null, cardBg: 'bg-lime text-canvas', icon: 'ph-check-circle' }
     };
 
     const STORAGE_KEYS = {
-      DOCS: 'kh_doc_tracker_v3_docs',
-      WEBHOOK: 'kh_doc_tracker_v3_webhook',
-      LOGS: 'kh_doc_tracker_v3_logs'
+      DOCS: 'kh_doc_tracker_v4_docs',
+      WEBHOOK: 'kh_doc_tracker_v4_webhook',
+      LOGS: 'kh_doc_tracker_v4_logs',
+      QUEUE: 'kh_doc_tracker_v4_pending_queue'
     };
 
     let documents = [];
+    let pendingQueue = [];
+    let webhookLogs = [];
     let webhookConfig = {
       enabled: false,
-      mode: 'custom',
       url: '',
+      reqMode: 'gas', // 'gas' (text/plain) or 'json' (application/json)
       secret: '',
+      sseUrl: '',
+      realtime: false,
+      intervalMs: 5000,
       tgToken: '',
-      tgChatId: '',
-      events: { created: true, status_changed: true }
+      tgChatId: ''
     };
-    let webhookLogs = [];
 
-    // UI State
+    // UI & Sync Runtime State
     let activeTab = 'home';
     let weekOffsetDays = 0;
-    let selectedDateFilter = null; // null = show all dates
+    let selectedDateFilter = null;
     let homeDeptFilter = 'ALL';
-    let manualSelectedDept = 'D2';
-    let manualSelectedStatus = '13F';
+    let editSelectedDept = 'D2';
+    let editSelectedStatus = '13F';
+    let pendingDeleteId = null;
     let cameraStream = null;
     let extractedOCRItems = [];
     let expandedWorkflowStage = null;
+    let syncTimerId = null;
+    let sseSource = null;
+    let isSyncing = false;
+    let lastRemoteSignature = '';
+
+    // Multi-Tab BroadcastChannel
+    let bc = null;
+    try {
+      bc = new BroadcastChannel('outgoing_doc_realtime_v1');
+      bc.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'DOCS_UPDATED') {
+          loadDocsFromStorage();
+          renderAllViews();
+          showToast('បានធ្វើបច្ចុប្បន្នភាពពីផ្ទាំងផ្សេងទៀត!');
+        }
+      };
+    } catch (e) { /* Fallback to storage event */ }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEYS.DOCS) {
+        loadDocsFromStorage();
+        renderAllViews();
+      }
+    });
+
+    window.addEventListener('online', () => {
+      updateSyncPill('connected');
+      flushPendingQueue();
+    });
+    window.addEventListener('offline', () => {
+      updateSyncPill('offline');
+    });
 
     // =========================================================================
     // 2. INITIALIZATION
     // =========================================================================
     function initApp() {
-      loadData();
+      loadAllStorage();
       renderWeekCalendar();
       renderHomeDeptPills();
-      renderHomeDocuments();
-      renderWorkflowView();
+      renderAllViews();
       loadWebhookUI();
       renderWebhookLogs();
+      setupRealtimeSync();
+
+      // Initial remote Read if configured
+      if (webhookConfig.enabled && webhookConfig.url) {
+        syncFromWebhook(false);
+      } else {
+        updateSyncPill('offline');
+      }
     }
 
-    function loadData() {
+    function loadDocsFromStorage() {
       try {
-        const savedDocs = localStorage.getItem(STORAGE_KEYS.DOCS);
-        if (savedDocs) {
-          documents = JSON.parse(savedDocs);
+        const raw = localStorage.getItem(STORAGE_KEYS.DOCS);
+        if (raw) {
+          documents = JSON.parse(raw);
         } else {
           documents = getSampleDocuments();
-          saveDocuments();
+          saveDocumentsLocal(false);
         }
-        const savedWh = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
-        if (savedWh) webhookConfig = { ...webhookConfig, ...JSON.parse(savedWh) };
-        const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
-        if (savedLogs) webhookLogs = JSON.parse(savedLogs);
       } catch (e) {
         documents = getSampleDocuments();
       }
     }
 
+    function loadAllStorage() {
+      loadDocsFromStorage();
+      try {
+        const wh = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
+        if (wh) webhookConfig = { ...webhookConfig, ...JSON.parse(wh) };
+        const logs = localStorage.getItem(STORAGE_KEYS.LOGS);
+        if (logs) webhookLogs = JSON.parse(logs);
+        const q = localStorage.getItem(STORAGE_KEYS.QUEUE);
+        if (q) pendingQueue = JSON.parse(q);
+      } catch (e) {}
+    }
+
     function getSampleDocuments() {
       const today = formatDateISO(new Date());
       const yesterday = formatDateISO(new Date(Date.now() - 86400000));
+      const nowIso = new Date().toISOString();
       return [
         {
-          id: 'doc_301',
+          id: 'doc_401',
           docNumber: '០៤៥/២៦',
           subject: 'សំណើសុំគោលការណ៍អនុម័តផែនការថវិកាប្រចាំត្រីមាសទី១ ឆ្នាំ២០២៦',
           department: 'D2',
           status: '13F',
           date: today,
-          time: '08:30',
-          ocrVerified: true,
-          history: [
-            { status: '13F', label: 'កំពុងត្រួតពិនិត្យ (13F)', time: `${today} 08:30`, note: 'បញ្ចូលតាមរយៈ OCR ល្បឿនលឿន' }
-          ]
+          notes: 'បញ្ជូនបន្ទាន់ជាន់ទី 13F',
+          updatedAt: nowIso
         },
         {
-          id: 'doc_302',
+          id: 'doc_402',
           docNumber: '០៤៤/២៦',
           subject: 'របាយការណ៍បូកសរុបលទ្ធផលការងារប្រចាំខែ និងទិសដៅអនុវត្តបន្ត',
           department: 'D3',
           status: '14F',
           date: today,
-          time: '09:15',
-          ocrVerified: true,
-          history: [
-            { status: '13F', label: 'កំពុងត្រួតពិនិត្យ (13F)', time: `${yesterday} 15:20`, note: 'បានបញ្ចូលឯកសារ' },
-            { status: '14F', label: 'ត្រួតពិនិត្យរួចរាល់ (14F)', time: `${today} 09:15`, note: 'បញ្ជូនបន្តទៅជាន់ទី 14F' }
-          ]
+          notes: 'រង់ចាំហត្ថលេខាជាន់ទី 14F',
+          updatedAt: nowIso
         },
         {
-          id: 'doc_303',
+          id: 'doc_403',
           docNumber: '០៤៣/២៦',
           subject: 'លិខិតអញ្ជើញចូលរួមកិច្ចប្រជុំពិនិត្យវឌ្ឍនភាពគម្រោងឌីជីថល',
           department: 'DSG',
           status: 'DONE',
           date: today,
-          time: '10:05',
-          ocrVerified: false,
-          history: [
-            { status: '13F', label: 'កំពុងត្រួតពិនិត្យ (13F)', time: `${yesterday} 10:00`, note: 'បានបញ្ចូលឯកសារ' },
-            { status: '14F', label: 'ត្រួតពិនិត្យរួចរាល់ (14F)', time: `${yesterday} 16:40`, note: 'ត្រួតពិនិត្យរួចរាល់' },
-            { status: 'DONE', label: 'រួចរាល់', time: `${today} 10:05`, note: 'បានចុះហត្ថលេខា និងបញ្ចេញលិខិត' }
-          ]
+          notes: 'បានបញ្ចេញលិខិតរួចរាល់',
+          updatedAt: nowIso
         },
         {
-          id: 'doc_304',
+          id: 'doc_404',
           docNumber: '០៤២/២៦',
           subject: 'សំណើសុំចាត់តាំងមន្ត្រីចូលរួមវគ្គបណ្តុះបណ្តាលសុវត្ថិភាពព័ត៌មាន',
           department: 'D4',
           status: '13F',
           date: today,
-          time: '11:20',
-          ocrVerified: true,
-          history: [
-            { status: '13F', label: 'កំពុងត្រួតពិនិត្យ (13F)', time: `${today} 11:20`, note: 'កំពុងរង់ចាំការត្រួតពិនិត្យនៅ 13F' }
-          ]
+          notes: '',
+          updatedAt: nowIso
         },
         {
-          id: 'doc_305',
+          id: 'doc_405',
           docNumber: '០៤១/២៦',
           subject: 'លិខិតបញ្ជាក់ការងារ និងការសម្របសម្រួលឯកសាររដ្ឋបាលផ្ទៃក្នុង',
           department: 'Chantha',
           status: '14F',
           date: yesterday,
-          time: '14:10',
-          ocrVerified: false,
-          history: [
-            { status: '13F', label: 'កំពុងត្រួតពិនិត្យ (13F)', time: `${yesterday} 09:00`, note: 'បានបញ្ចូលឯកសារ' },
-            { status: '14F', label: 'ត្រួតពិនិត្យរួចរាល់ (14F)', time: `${yesterday} 14:10`, note: 'បានឆ្លង 13F រួចរាល់' }
-          ]
+          notes: '',
+          updatedAt: nowIso
         },
         {
-          id: 'doc_306',
+          id: 'doc_406',
           docNumber: '០៤០/២៦',
           subject: 'សំណើសុំផ្គត់ផ្គង់សម្ភារៈការិយាល័យសម្រាប់នាយកដ្ឋានជំនាញ',
           department: 'D5',
           status: 'DONE',
           date: yesterday,
-          time: '16:30',
-          ocrVerified: true,
-          history: [
-            { status: '13F', label: 'កំពុងត្រួតពិនិត្យ (13F)', time: `${yesterday} 08:45`, note: 'បានបញ្ចូលឯកសារ' },
-            { status: '14F', label: 'ត្រួតពិនិត្យរួចរាល់ (14F)', time: `${yesterday} 13:15`, note: 'ត្រួតពិនិត្យរួចរាល់' },
-            { status: 'DONE', label: 'រួចរាល់', time: `${yesterday} 16:30`, note: 'រួចរាល់ជាស្ថាពរ' }
-          ]
+          notes: '',
+          updatedAt: nowIso
         }
       ];
     }
 
-    function saveDocuments() {
+    function saveDocumentsLocal(broadcast = true) {
       localStorage.setItem(STORAGE_KEYS.DOCS, JSON.stringify(documents));
+      if (broadcast && bc) {
+        bc.postMessage({ type: 'DOCS_UPDATED', time: Date.now() });
+      }
+    }
+
+    function savePendingQueue() {
+      localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(pendingQueue));
+      updatePendingQueueBadge();
+    }
+
+    function updatePendingQueueBadge() {
+      const el = document.getElementById('pending-queue-badge');
+      if (el) el.textContent = `ជួររង់ចាំបញ្ជូន៖ ${pendingQueue.length} ប្រតិបត្តិការ`;
+    }
+
+    function renderAllViews() {
+      renderHomeDocuments();
+      renderWorkflowView();
     }
 
     // =========================================================================
-    // 3. NAVIGATION
+    // 3. TOP SYNC STATUS PILL & NAVIGATION
     // =========================================================================
+    function updateSyncPill(state) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (!dot || !label) return;
+
+      if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-lavender animate-ping';
+        label.className = 'text-lavender';
+        label.textContent = 'កំពុង Sync';
+      } else if (state === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-lime animate-pulse';
+        label.className = 'text-lime';
+        label.textContent = 'ភ្ជាប់ផ្ទាល់';
+      } else if (state === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        label.className = 'text-rose-400';
+        label.textContent = 'កំហុស';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-muted';
+        label.className = 'text-muted';
+        label.textContent = 'ក្រៅបណ្តាញ';
+      }
+    }
+
+    function handleSyncPillClick() {
+      if (!webhookConfig.enabled || !webhookConfig.url) {
+        switchTab('webhook');
+        showToast('សូមបញ្ចូល Webhook URL ដើម្បីភ្ជាប់ផ្ទាល់');
+        return;
+      }
+      syncFromWebhook(true);
+    }
+
     function switchTab(tab) {
       if (activeTab === 'ocr' && tab !== 'ocr') stopLiveCamera();
       activeTab = tab;
@@ -934,13 +1116,13 @@
 
       if (tab === 'home') { renderWeekCalendar(); renderHomeDocuments(); }
       if (tab === 'workflow') renderWorkflowView();
-      if (tab === 'webhook') renderWebhookLogs();
+      if (tab === 'webhook') { renderWebhookLogs(); updatePendingQueueBadge(); }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // =========================================================================
-    // 4. TAB 1: HOME (WEEK CALENDAR + TILTED LIME HERO + STACKED CARDS)
+    // 4. TAB 1: HOME DASHBOARD
     // =========================================================================
     function shiftWeek(days) {
       weekOffsetDays += days;
@@ -950,30 +1132,24 @@
     function renderWeekCalendar() {
       const today = new Date();
       const baseDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + weekOffsetDays);
-      // Monday as first day of week
       const dayOfWeek = (baseDate.getDay() + 6) % 7;
       const monday = new Date(baseDate);
       monday.setDate(baseDate.getDate() - dayOfWeek);
 
-      const monthName = KHMER_MONTHS[baseDate.getMonth()];
-      const khYear = toKhmerDigits(baseDate.getFullYear());
-      document.getElementById('calendar-month-title').textContent = `${monthName} ${khYear}`;
+      document.getElementById('calendar-month-title').textContent =
+        `${KHMER_MONTHS[baseDate.getMonth()]} ${toKhmerDigits(baseDate.getFullYear())}`;
 
       const todayISO = formatDateISO(today);
       const activeISO = selectedDateFilter || todayISO;
 
-      const strip = document.getElementById('week-calendar-strip');
       let html = '';
       for (let i = 0; i < 7; i++) {
         const d = new Date(monday);
         d.setDate(monday.getDate() + i);
         const iso = formatDateISO(d);
         const isActive = iso === activeISO;
-
         html += `
-          <button onclick="selectCalendarDate('${iso}')" class="flex flex-col items-center py-1.5 rounded-t-2xl transition ${
-            isActive ? 'text-white' : 'text-muted hover:text-white'
-          }">
+          <button onclick="selectCalendarDate('${iso}')" class="flex flex-col items-center py-1.5 rounded-t-2xl transition ${isActive ? 'text-white' : 'text-muted hover:text-white'}">
             <span class="text-[11px] font-bold mb-1.5 ${isActive ? 'text-white' : 'text-muted'}">${KHMER_DAYS[i]}</span>
             <span class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold transition ${
               isActive ? 'bg-lime text-canvas shadow-lg ring-4 ring-lime/25' : ''
@@ -981,15 +1157,11 @@
           </button>
         `;
       }
-      strip.innerHTML = html;
+      document.getElementById('week-calendar-strip').innerHTML = html;
     }
 
     function selectCalendarDate(iso) {
-      if (selectedDateFilter === iso) {
-        selectedDateFilter = null;
-      } else {
-        selectedDateFilter = iso;
-      }
+      selectedDateFilter = selectedDateFilter === iso ? null : iso;
       renderWeekCalendar();
       renderHomeDocuments();
     }
@@ -1003,9 +1175,7 @@
     function toggleHomeSearch() {
       const wrap = document.getElementById('home-search-wrap');
       wrap.classList.toggle('hidden');
-      if (!wrap.classList.contains('hidden')) {
-        document.getElementById('home-search-input').focus();
-      }
+      if (!wrap.classList.contains('hidden')) document.getElementById('home-search-input').focus();
     }
 
     function clearHomeSearch() {
@@ -1017,15 +1187,10 @@
       const all = ['ALL', ...DEPARTMENTS];
       document.getElementById('home-dept-pills').innerHTML = all.map(dept => {
         const active = homeDeptFilter === dept;
-        const label = dept === 'ALL' ? 'ទាំងអស់' : dept;
         return `
           <button onclick="setHomeDeptFilter('${dept}')" class="shrink-0 px-4 py-2 rounded-full text-xs font-extrabold transition active:scale-95 ${
-            active
-              ? 'bg-white text-canvas'
-              : 'bg-[#1F1F23] text-muted border border-surfaceBorder hover:text-white'
-          }">
-            ${label}
-          </button>
+            active ? 'bg-white text-canvas' : 'bg-[#1F1F23] text-muted border border-surfaceBorder hover:text-white'
+          }">${dept === 'ALL' ? 'ទាំងអស់' : dept}</button>
         `;
       }).join('');
     }
@@ -1054,7 +1219,11 @@
       const filtered = documents.filter(d => {
         const matchDept = homeDeptFilter === 'ALL' || d.department === homeDeptFilter;
         const matchDate = !selectedDateFilter || d.date === selectedDateFilter;
-        const matchQ = !q || d.docNumber.toLowerCase().includes(q) || d.subject.toLowerCase().includes(q) || d.department.toLowerCase().includes(q);
+        const matchQ = !q ||
+          (d.docNumber || '').toLowerCase().includes(q) ||
+          (d.subject || '').toLowerCase().includes(q) ||
+          (d.department || '').toLowerCase().includes(q) ||
+          (d.notes || '').toLowerCase().includes(q);
         return matchDept && matchDate && matchQ;
       });
 
@@ -1082,36 +1251,33 @@
              </span>`;
 
         return `
-          <article onclick="openDetailModal('${doc.id}')" class="${st.cardBg} rounded-[28px] p-5 relative cursor-pointer transition hover:scale-[1.01] active:scale-[0.99]">
-            <!-- Top Row: Document Number & Distinctive White Circular Action Button -->
+          <article onclick="openEditModal('${doc.id}')" class="${st.cardBg} rounded-[28px] p-5 relative cursor-pointer transition hover:scale-[1.01] active:scale-[0.99]">
             <div class="flex items-start justify-between gap-3 mb-2">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-lg font-extrabold leading-tight">${escapeHtml(doc.docNumber)}</span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-canvas text-white text-[10px] font-extrabold">${doc.department}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-canvas text-white text-[10px] font-extrabold">${escapeHtml(doc.department)}</span>
                 </div>
                 <div class="text-[11px] font-bold opacity-70 mt-0.5">${st.label}</div>
               </div>
 
-              <!-- Nested White Circular Status/Action Button -->
-              <button onclick="event.stopPropagation(); openDetailModal('${doc.id}')" class="w-11 h-11 rounded-full bg-white text-canvas shadow-sm flex items-center justify-center shrink-0 ring-4 ring-canvas/10">
-                <i class="ph-bold ${st.icon} text-lg"></i>
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="event.stopPropagation(); promptDeleteById('${doc.id}')" title="លុបឯកសារ" class="w-9 h-9 rounded-full bg-canvas/10 text-canvas hover:bg-rose-500 hover:text-white flex items-center justify-center transition">
+                  <i class="ph-bold ph-trash text-sm"></i>
+                </button>
+                <div class="w-10 h-10 rounded-full bg-white text-canvas shadow-sm flex items-center justify-center ring-4 ring-canvas/10">
+                  <i class="ph-bold ${st.icon} text-base"></i>
+                </div>
+              </div>
             </div>
 
-            <!-- Subject -->
-            <p class="text-sm font-bold leading-relaxed opacity-90 mb-4 line-clamp-2">
+            <p class="text-sm font-bold leading-relaxed opacity-90 mb-2 line-clamp-2">
               ${escapeHtml(doc.subject)}
             </p>
+            ${doc.notes ? `<p class="text-[11px] font-semibold opacity-70 mb-3 truncate"><i class="ph-bold ph-note"></i> ${escapeHtml(doc.notes)}</p>` : '<div class="mb-2"></div>'}
 
-            <!-- Bottom Row: Timestamp + One-Tap Workflow Advance -->
             <div class="flex items-center justify-between gap-2 pt-1">
-              <div class="flex items-center gap-2 text-[11px] font-bold opacity-70">
-                <span>${doc.date}</span>
-                <span>•</span>
-                <span>${doc.time || ''}</span>
-                ${doc.ocrVerified ? '<span class="px-2 py-0.5 rounded-full bg-canvas/10 text-[10px] font-extrabold">OCR</span>' : ''}
-              </div>
+              <span class="text-[11px] font-bold opacity-70">${escapeHtml(doc.date || '')}</span>
               ${actionBtn}
             </div>
           </article>
@@ -1120,7 +1286,7 @@
     }
 
     // =========================================================================
-    // 5. TAB 2: WORKFLOW STACKED VIEW (SCREEN 3 STYLE)
+    // 5. TAB 2: WORKFLOW STACKED VIEW
     // =========================================================================
     function renderWorkflowView() {
       const c13 = documents.filter(d => d.status === '13F');
@@ -1133,20 +1299,19 @@
       document.getElementById('wf-count-14f').textContent = c14.length;
       document.getElementById('wf-count-done').textContent = cDone.length;
 
-      renderWorkflowStageList('13F', c13, 'wf-list-13f');
-      renderWorkflowStageList('14F', c14, 'wf-list-14f');
-      renderWorkflowStageList('DONE', cDone, 'wf-list-done');
+      renderWorkflowStageList(c13, 'wf-list-13f');
+      renderWorkflowStageList(c14, 'wf-list-14f');
+      renderWorkflowStageList(cDone, 'wf-list-done');
     }
 
     function toggleWorkflowStage(stage) {
       expandedWorkflowStage = expandedWorkflowStage === stage ? null : stage;
       ['13F', '14F', 'DONE'].forEach(st => {
-        const el = document.getElementById(`wf-list-${st.toLowerCase()}`);
-        el.classList.toggle('hidden', expandedWorkflowStage !== st);
+        document.getElementById(`wf-list-${st.toLowerCase()}`).classList.toggle('hidden', expandedWorkflowStage !== st);
       });
     }
 
-    function renderWorkflowStageList(stage, list, containerId) {
+    function renderWorkflowStageList(list, containerId) {
       const el = document.getElementById(containerId);
       if (list.length === 0) {
         el.innerHTML = `<p class="text-xs font-semibold opacity-60 py-2">មិនមានឯកសារក្នុងដំណាក់កាលនេះទេ</p>`;
@@ -1155,11 +1320,11 @@
       el.innerHTML = list.map(doc => {
         const next = STATUS_MAP[doc.status]?.next;
         return `
-          <div onclick="openDetailModal('${doc.id}')" class="bg-canvas/10 rounded-2xl p-3 flex items-center justify-between gap-2 cursor-pointer">
+          <div onclick="openEditModal('${doc.id}')" class="bg-canvas/10 rounded-2xl p-3 flex items-center justify-between gap-2 cursor-pointer">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-extrabold">${escapeHtml(doc.docNumber)}</span>
-                <span class="px-2 py-0.5 rounded-full bg-canvas text-white text-[9px] font-extrabold">${doc.department}</span>
+                <span class="px-2 py-0.5 rounded-full bg-canvas text-white text-[9px] font-extrabold">${escapeHtml(doc.department)}</span>
               </div>
               <p class="text-xs font-semibold opacity-85 truncate mt-0.5">${escapeHtml(doc.subject)}</p>
             </div>
@@ -1174,7 +1339,7 @@
     }
 
     // =========================================================================
-    // 6. TAB 3: OCR CAMERA & GEMINI VISION EXTRACTION (SCREEN 2 STYLE)
+    // 6. TAB 3: CLIENT-SIDE TESSERACT OCR (KHMER + ENGLISH)
     // =========================================================================
     async function startLiveCamera() {
       try {
@@ -1215,9 +1380,9 @@
       canvas.width = (video.videoWidth || 1280) * scale;
       canvas.height = (video.videoHeight || 720) * scale;
       canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
       stopLiveCamera();
-      runFastOCR(dataUrl);
+      runTesseractOCR(dataUrl);
     }
 
     function handleImageUpload(event) {
@@ -1233,7 +1398,7 @@
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          runFastOCR(canvas.toDataURL('image/jpeg', 0.85));
+          runTesseractOCR(canvas.toDataURL('image/jpeg', 0.88));
         };
         img.src = e.target.result;
       };
@@ -1262,101 +1427,84 @@
       showToast('បានផ្ទុកបញ្ជីកម្មវត្ថុគំរូ OCR!');
     }
 
-    async function runFastOCR(dataUrl) {
+    async function runTesseractOCR(dataUrl) {
       const previewImg = document.getElementById('ocr-preview-img');
       previewImg.src = dataUrl;
       previewImg.classList.remove('hidden');
       document.getElementById('ocr-idle-placeholder').classList.add('hidden');
       document.getElementById('ocr-scanning-overlay').classList.remove('hidden');
+      document.getElementById('ocr-scan-status').textContent = 'កំពុងផ្ទុកម៉ាស៊ីន OCR (ខ្មែរ + អង់គ្លេស)...';
 
-      const base64Data = dataUrl.split(',')[1];
       const startTime = performance.now();
-
-      const prompt = `You are a fast, high-accuracy Khmer & English OCR engine for Cambodian administrative outgoing documents (លិខិតរដ្ឋបាលខ្មែរ) and subject lists (បញ្ជីកម្មវត្ថុ).
-Extract ALL document entries visible in this image.
-- If it is a single letter, return 1 item in "items".
-- If it is a list/table of multiple subjects, return every row as a separate item in "items".
-- "docNumber": document number (លេខលិខិត) if visible, else "".
-- "subject": exact Khmer/English subject cleanly without "កម្មវត្ថុ៖" prefix.
-- "department": match one of ["D2", "D3", "D4", "D5", "DSG", "Chantha"] if clearly visible, else "".`;
-
-      const payload = {
-        contents: [{
-          role: 'user',
-          parts: [
-            { text: prompt },
-            { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
-          ]
-        }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              items: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    docNumber: { type: 'STRING' },
-                    subject: { type: 'STRING' },
-                    department: { type: 'STRING' }
-                  },
-                  required: ['subject']
-                }
-              }
-            },
-            required: ['items']
-          }
-        }
-      };
-
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-
       try {
-        const result = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+        const res = await Tesseract.recognize(dataUrl, 'khm+eng', {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              document.getElementById('ocr-scan-status').textContent = 'កំពុងអានអក្សរ និងស្រង់កម្មវត្ថុ...';
+            }
+          }
         });
 
-        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        const parsed = JSON.parse(text || '{"items":[]}');
-        const items = (parsed.items || []).filter(i => i.subject && i.subject.trim());
+        const rawText = (res.data && res.data.text) || '';
         const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
-
         document.getElementById('ocr-scanning-overlay').classList.add('hidden');
 
-        if (items.length === 0) {
-          showToast('រកមិនឃើញអក្សរកម្មវត្ថុក្នុងរូបភាពទេ', true);
+        const parsed = parseKhmerOCRText(rawText);
+        if (parsed.length === 0) {
+          showToast('រកមិនឃើញអក្សរច្បាស់ទេ សូមសាកល្បងថតម្តងទៀត', true);
           return;
         }
-
-        const defDept = document.getElementById('ocr-dept-select').value;
-        const defStatus = document.getElementById('ocr-status-select').value;
-        extractedOCRItems = items.map((it, idx) => ({
-          docNumber: it.docNumber || `${String(documents.length + 40 + idx).padStart(3, '0')}/${String(new Date().getFullYear()).slice(-2)}`,
-          subject: it.subject.trim(),
-          department: DEPARTMENTS.includes(it.department) ? it.department : defDept,
-          status: defStatus
-        }));
-
+        extractedOCRItems = parsed;
         renderOCRResults(`ល្បឿន ${elapsed}s`);
-        showToast(`ស្កែន OCR ជោគជ័យ (${items.length} ឯកសារ)!`);
+        showToast(`ស្កែន OCR ជោគជ័យ (${parsed.length} ឯកសារ)!`);
       } catch (err) {
         document.getElementById('ocr-scanning-overlay').classList.add('hidden');
         showToast('ការស្កែន OCR មានបញ្ហា សូមព្យាយាមម្តងទៀត', true);
       }
     }
 
-    async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
-      for (let i = 0; i < retries; i++) {
-        const res = await fetch(url, options);
-        if (res.ok) return await res.json();
-        if (i < retries - 1) await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+    function parseKhmerOCRText(text) {
+      const defDept = document.getElementById('ocr-dept-select').value;
+      const defStatus = document.getElementById('ocr-status-select').value;
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 3);
+      if (lines.length === 0) return [];
+
+      // Detect document number pattern e.g. 045/26, ០៤៥/២៦, លេខ 123
+      const docNumRegex = /(?:លេខ\s*[:៖]?\s*)?([០-៩0-9]{2,5}\s*\/\s*[០-៩0-9]{2,4})/;
+      const detectedDepts = (str) => DEPARTMENTS.find(d => new RegExp(`\\b${d}\\b`, 'i').test(str)) || defDept;
+
+      // Check if single letter with "កម្មវត្ថុ"
+      const fullText = lines.join(' ');
+      const subjMatch = fullText.match(/កម្មវត្ថុ\s*[:៖]?\s*(.+)/);
+      if (subjMatch && lines.length <= 8) {
+        const numMatch = fullText.match(docNumRegex);
+        return [{
+          docNumber: numMatch ? numMatch[1].replace(/\s+/g, '') : generateNextDocNumStr(0),
+          subject: subjMatch[1].trim().slice(0, 220),
+          department: detectedDepts(fullText),
+          status: defStatus
+        }];
       }
-      throw new Error('API Error');
+
+      // Otherwise parse multi-line subject list
+      const items = [];
+      lines.forEach((line, idx) => {
+        const numMatch = line.match(docNumRegex);
+        const cleanSubj = line
+          .replace(docNumRegex, '')
+          .replace(/^[០-៩0-9]+[.)\-\s]+/, '')
+          .replace(/^កម្មវត្ថុ\s*[:៖]?\s*/, '')
+          .trim();
+        if (cleanSubj.length >= 6) {
+          items.push({
+            docNumber: numMatch ? numMatch[1].replace(/\s+/g, '') : generateNextDocNumStr(idx),
+            subject: cleanSubj,
+            department: detectedDepts(line),
+            status: defStatus
+          });
+        }
+      });
+      return items.slice(0, 15);
     }
 
     function syncBatchDefaultDept(dept) {
@@ -1383,7 +1531,7 @@ Extract ALL document entries visible in this image.
       }
 
       saveBtn.classList.remove('hidden');
-      saveBtn.textContent = `រក្សាទុកទាំងអស់ (${extractedOCRItems.length} ឯកសារ)`;
+      saveBtn.textContent = `រក្សាទុក & បញ្ជូនទៅ Webhook (${extractedOCRItems.length} ឯកសារ)`;
 
       container.innerHTML = extractedOCRItems.map((it, idx) => `
         <div class="bg-white/90 rounded-2xl p-3 space-y-2">
@@ -1404,85 +1552,98 @@ Extract ALL document entries visible in this image.
       renderOCRResults();
     }
 
-    function saveOCRResults() {
+    async function saveOCRResults() {
       const valid = extractedOCRItems.filter(it => it.subject.trim());
       if (valid.length === 0) return;
 
-      const nowDate = formatDateISO(new Date());
-      const nowTime = getCurrentTimeStr();
+      const today = formatDateISO(new Date());
+      const nowIso = new Date().toISOString();
+      const newRecords = valid.map((it, idx) => ({
+        id: 'doc_' + (Date.now() + idx),
+        docNumber: it.docNumber.trim() || generateNextDocNumStr(idx),
+        subject: it.subject.trim(),
+        department: it.department,
+        status: it.status,
+        date: today,
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        updatedAt: nowIso
+      }));
 
-      valid.forEach((it, idx) => {
-        const newDoc = {
-          id: 'doc_' + (Date.now() + idx),
-          docNumber: it.docNumber.trim() || 'N/A',
-          subject: it.subject.trim(),
-          department: it.department,
-          status: it.status,
-          date: nowDate,
-          time: nowTime,
-          ocrVerified: true,
-          history: [{
-            status: it.status,
-            label: STATUS_MAP[it.status].label,
-            time: `${nowDate} ${nowTime}`,
-            note: 'បញ្ចូលតាមរយៈ OCR ល្បឿនលឿន'
-          }]
-        };
-        documents.unshift(newDoc);
-        triggerWebhook('document.created', newDoc);
-      });
+      // Optimistic local update
+      documents = [...newRecords, ...documents];
+      saveDocumentsLocal(true);
+      renderAllViews();
 
-      saveDocuments();
+      // Push to Webhook (create or bulk_create)
+      if (newRecords.length === 1) {
+        enqueueOrSendMutation({ action: 'create', record: newRecords[0] });
+        notifyTelegram('បង្កើតឯកសារថ្មី (OCR)', newRecords[0]);
+      } else {
+        enqueueOrSendMutation({ action: 'bulk_create', records: newRecords });
+        notifyTelegram(`បង្កើតឯកសារថ្មី (${newRecords.length} ឯកសារ OCR)`, newRecords[0]);
+      }
+
       extractedOCRItems = [];
       renderOCRResults('រង់ចាំស្កែន');
-      showToast(`បានរក្សាទុក ${valid.length} ឯកសាររួចរាល់!`);
+      showToast(`បានរក្សាទុក ${newRecords.length} ឯកសាររួចរាល់!`);
       switchTab('home');
     }
 
     // =========================================================================
-    // 7. MANUAL ADD / EDIT MODAL & DETAIL MODAL
+    // 7. CRUD MODALS: CREATE, UPDATE, DELETE (OPTIMISTIC + WEBHOOK SYNC)
     // =========================================================================
-    function openManualModal(editDoc = null) {
-      renderManualDeptPills();
-      if (editDoc) {
-        document.getElementById('manual-modal-title').textContent = 'កែសម្រួលឯកសារ';
-        document.getElementById('edit-doc-id').value = editDoc.id;
-        document.getElementById('manual-doc-number').value = editDoc.docNumber;
-        document.getElementById('manual-doc-subject').value = editDoc.subject;
-        selectManualDept(editDoc.department);
-        selectManualStatus(editDoc.status);
+    function openEditModal(docId = null) {
+      const doc = docId ? documents.find(d => d.id === docId) : null;
+      const deleteBtn = document.getElementById('modal-delete-btn');
+
+      if (doc) {
+        document.getElementById('edit-modal-title').textContent = 'កែសម្រួលឯកសារ';
+        document.getElementById('edit-doc-id').value = doc.id;
+        document.getElementById('edit-doc-number').value = doc.docNumber || '';
+        document.getElementById('edit-doc-date').value = doc.date || formatDateISO(new Date());
+        document.getElementById('edit-doc-subject').value = doc.subject || '';
+        document.getElementById('edit-doc-notes').value = doc.notes || '';
+        editSelectedDept = doc.department || 'D2';
+        editSelectedStatus = doc.status || '13F';
+        deleteBtn.classList.remove('hidden');
       } else {
-        document.getElementById('manual-modal-title').textContent = 'បន្ថែមឯកសារចេញថ្មី';
+        document.getElementById('edit-modal-title').textContent = 'បន្ថែមឯកសារចេញថ្មី';
         document.getElementById('edit-doc-id').value = '';
-        document.getElementById('manual-doc-number').value = '';
-        document.getElementById('manual-doc-subject').value = '';
-        selectManualDept('D2');
-        selectManualStatus('13F');
+        document.getElementById('edit-doc-number').value = '';
+        document.getElementById('edit-doc-date').value = formatDateISO(new Date());
+        document.getElementById('edit-doc-subject').value = '';
+        document.getElementById('edit-doc-notes').value = '';
+        editSelectedDept = 'D2';
+        editSelectedStatus = '13F';
+        deleteBtn.classList.add('hidden');
       }
-      document.getElementById('manual-modal').classList.remove('hidden');
+
+      renderEditDeptPills();
+      selectEditStatus(editSelectedStatus);
+      document.getElementById('edit-modal').classList.remove('hidden');
     }
 
-    function closeManualModal() {
-      document.getElementById('manual-modal').classList.add('hidden');
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
     }
 
-    function renderManualDeptPills() {
-      document.getElementById('manual-dept-pills').innerHTML = DEPARTMENTS.map(d => `
-        <button type="button" onclick="selectManualDept('${d}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
-          manualSelectedDept === d ? 'bg-canvas text-lime' : 'bg-[#F2F2F5] text-canvas/75'
+    function renderEditDeptPills() {
+      document.getElementById('edit-dept-pills').innerHTML = DEPARTMENTS.map(d => `
+        <button type="button" onclick="selectEditDept('${d}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
+          editSelectedDept === d ? 'bg-canvas text-lime' : 'bg-[#F2F2F5] text-canvas/75'
         }">${d}</button>
       `).join('');
     }
 
-    function selectManualDept(dept) {
-      manualSelectedDept = dept;
-      renderManualDeptPills();
+    function selectEditDept(dept) {
+      editSelectedDept = dept;
+      renderEditDeptPills();
     }
 
-    function selectManualStatus(status) {
-      manualSelectedStatus = status;
+    function selectEditStatus(status) {
+      editSelectedStatus = status;
       ['13F', '14F', 'DONE'].forEach(st => {
-        const btn = document.getElementById(`m-st-${st}`);
+        const btn = document.getElementById(`e-st-${st}`);
         btn.className = st === status
           ? 'py-2.5 rounded-2xl text-xs font-extrabold bg-lavender text-canvas transition'
           : 'py-2.5 rounded-2xl text-xs font-bold bg-[#F2F2F5] text-canvas/65 transition';
@@ -1490,165 +1651,131 @@ Extract ALL document entries visible in this image.
     }
 
     function generateAutoDocNumber() {
-      const nextNum = String(documents.length + 40).padStart(3, '0');
-      const yr = String(new Date().getFullYear()).slice(-2);
-      document.getElementById('manual-doc-number').value = `${nextNum}/${yr}`;
+      document.getElementById('edit-doc-number').value = generateNextDocNumStr(0);
     }
 
-    function handleManualSave(e) {
+    function generateNextDocNumStr(offset = 0) {
+      const num = String(documents.length + 46 + offset).padStart(3, '0');
+      const yr = String(new Date().getFullYear()).slice(-2);
+      return `${num}/${yr}`;
+    }
+
+    function handleEditSave(e) {
       e.preventDefault();
       const editId = document.getElementById('edit-doc-id').value;
-      const docNumber = document.getElementById('manual-doc-number').value.trim();
-      const subject = document.getElementById('manual-doc-subject').value.trim();
-      const nowDate = formatDateISO(new Date());
-      const nowTime = getCurrentTimeStr();
+      const record = {
+        id: editId || ('doc_' + Date.now()),
+        docNumber: document.getElementById('edit-doc-number').value.trim(),
+        date: document.getElementById('edit-doc-date').value || formatDateISO(new Date()),
+        subject: document.getElementById('edit-doc-subject').value.trim(),
+        department: editSelectedDept,
+        status: editSelectedStatus,
+        notes: document.getElementById('edit-doc-notes').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
 
       if (editId) {
         const idx = documents.findIndex(d => d.id === editId);
-        if (idx !== -1) {
-          const oldStatus = documents[idx].status;
-          documents[idx] = { ...documents[idx], docNumber, subject, department: manualSelectedDept, status: manualSelectedStatus };
-          if (oldStatus !== manualSelectedStatus) {
-            documents[idx].history.push({
-              status: manualSelectedStatus,
-              label: STATUS_MAP[manualSelectedStatus].label,
-              time: `${nowDate} ${nowTime}`,
-              note: 'កែប្រែស្ថានភាពឯកសារ'
-            });
-            triggerWebhook('document.status_changed', documents[idx]);
-          }
-          saveDocuments();
-          showToast('បានកែសម្រួលឯកសាររួចរាល់!');
-        }
+        if (idx !== -1) documents[idx] = record;
+        saveDocumentsLocal(true);
+        renderAllViews();
+        enqueueOrSendMutation({ action: 'update', id: record.id, record });
+        notifyTelegram('កែសម្រួលឯកសារ', record);
+        showToast('បានកែសម្រួលឯកសាររួចរាល់!');
       } else {
-        const newDoc = {
-          id: 'doc_' + Date.now(),
-          docNumber,
-          subject,
-          department: manualSelectedDept,
-          status: manualSelectedStatus,
-          date: nowDate,
-          time: nowTime,
-          ocrVerified: false,
-          history: [{
-            status: manualSelectedStatus,
-            label: STATUS_MAP[manualSelectedStatus].label,
-            time: `${nowDate} ${nowTime}`,
-            note: 'បង្កើតឯកសារថ្មី'
-          }]
-        };
-        documents.unshift(newDoc);
-        saveDocuments();
-        triggerWebhook('document.created', newDoc);
+        documents.unshift(record);
+        saveDocumentsLocal(true);
+        renderAllViews();
+        enqueueOrSendMutation({ action: 'create', record });
+        notifyTelegram('បង្កើតឯកសារថ្មី', record);
         showToast('បានបន្ថែមឯកសារថ្មី!');
       }
 
-      closeManualModal();
-      renderHomeDocuments();
-      renderWorkflowView();
-    }
-
-    function openDetailModal(docId) {
-      const doc = documents.find(d => d.id === docId);
-      if (!doc) return;
-
-      document.getElementById('detail-doc-num').textContent = doc.docNumber;
-      document.getElementById('detail-subject').textContent = doc.subject;
-      document.getElementById('detail-dept').textContent = `នាយកដ្ឋាន ${doc.department}`;
-      document.getElementById('detail-datetime').textContent = `${doc.date} • ${doc.time || ''}`;
-
-      document.getElementById('detail-edit-btn').onclick = () => {
-        closeDetailModal();
-        openManualModal(doc);
-      };
-
-      document.getElementById('detail-delete-btn').onclick = () => {
-        documents = documents.filter(d => d.id !== doc.id);
-        saveDocuments();
-        closeDetailModal();
-        showToast('បានលុបឯកសាររួចរាល់');
-        renderHomeDocuments();
-        renderWorkflowView();
-      };
-
-      document.getElementById('detail-stage-buttons').innerHTML = ['13F', '14F', 'DONE'].map(st => {
-        const isActive = doc.status === st;
-        const activeColor = st === '13F' ? 'bg-lavender text-canvas' : st === '14F' ? 'bg-white text-canvas' : 'bg-lime text-canvas';
-        return `
-          <button onclick="setDocumentStage('${doc.id}', '${st}')" class="py-2.5 rounded-2xl text-xs font-extrabold transition ${
-            isActive ? activeColor : 'bg-surface text-muted border border-surfaceBorder'
-          }">${STATUS_MAP[st].short}</button>
-        `;
-      }).join('');
-
-      document.getElementById('detail-history-list').innerHTML = (doc.history || []).slice().reverse().map(h => `
-        <div class="relative">
-          <span class="w-2.5 h-2.5 rounded-full bg-lime absolute -left-[18px] top-1"></span>
-          <div class="text-xs font-extrabold text-white">${h.label}</div>
-          <div class="text-[11px] text-muted">${h.note || ''} • ${h.time}</div>
-        </div>
-      `).join('');
-
-      document.getElementById('detail-modal').classList.remove('hidden');
-    }
-
-    function closeDetailModal() {
-      document.getElementById('detail-modal').classList.add('hidden');
-    }
-
-    function setDocumentStage(docId, newStage) {
-      const doc = documents.find(d => d.id === docId);
-      if (!doc || doc.status === newStage) return;
-      doc.status = newStage;
-      doc.history.push({
-        status: newStage,
-        label: STATUS_MAP[newStage].label,
-        time: `${formatDateISO(new Date())} ${getCurrentTimeStr()}`,
-        note: `ប្តូរលំហូរទៅ ${STATUS_MAP[newStage].label}`
-      });
-      saveDocuments();
-      triggerWebhook('document.status_changed', doc);
-      showToast(`បានប្តូរទៅ ${STATUS_MAP[newStage].label}`);
-      if (!document.getElementById('detail-modal').classList.contains('hidden')) {
-        openDetailModal(docId);
-      }
-      renderHomeDocuments();
-      renderWorkflowView();
+      closeEditModal();
     }
 
     function advanceDocumentStatus(docId) {
+      const idx = documents.findIndex(d => d.id === docId);
+      if (idx === -1) return;
+      const next = STATUS_MAP[documents[idx].status]?.next;
+      if (!next) return;
+
+      documents[idx] = {
+        ...documents[idx],
+        status: next,
+        updatedAt: new Date().toISOString()
+      };
+      saveDocumentsLocal(true);
+      renderAllViews();
+
+      enqueueOrSendMutation({ action: 'update', id: docId, record: documents[idx] });
+      notifyTelegram(`ប្តូរលំហូរទៅ ${STATUS_MAP[next].label}`, documents[idx]);
+      showToast(`បានប្តូរទៅ ${STATUS_MAP[next].label}`);
+    }
+
+    function promptDeleteCurrentDoc() {
+      const id = document.getElementById('edit-doc-id').value;
+      if (id) promptDeleteById(id);
+    }
+
+    function promptDeleteById(docId) {
       const doc = documents.find(d => d.id === docId);
       if (!doc) return;
-      const next = STATUS_MAP[doc.status]?.next;
-      if (next) setDocumentStage(docId, next);
+      pendingDeleteId = docId;
+      document.getElementById('confirm-delete-text').textContent =
+        `តើអ្នកពិតជាចង់លុបលិខិតលេខ «${doc.docNumber}» មែនទេ? ការលុបនឹងត្រូវ Sync ទៅ Webhook ផងដែរ។`;
+      document.getElementById('confirm-delete-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('confirm-delete-modal').classList.add('hidden');
+    }
+
+    function executeDeleteConfirmed() {
+      if (!pendingDeleteId) return;
+      const target = documents.find(d => d.id === pendingDeleteId);
+      documents = documents.filter(d => d.id !== pendingDeleteId);
+      saveDocumentsLocal(true);
+      renderAllViews();
+
+      enqueueOrSendMutation({ action: 'delete', id: pendingDeleteId });
+      if (target) notifyTelegram('លុបឯកសារ', target);
+
+      closeConfirmDeleteModal();
+      closeEditModal();
+      showToast('បានលុបឯកសាររួចរាល់');
     }
 
     // =========================================================================
-    // 8. WEBHOOK ENGINE & CSV EXPORT
+    // 8. WEBHOOK FULL CRUD & REAL-TIME SYNC ENGINE
     // =========================================================================
     function loadWebhookUI() {
-      document.getElementById('wh-enabled').checked = webhookConfig.enabled;
+      document.getElementById('wh-enabled').checked = !!webhookConfig.enabled;
       document.getElementById('wh-url').value = webhookConfig.url || '';
+      document.getElementById('wh-req-mode').value = webhookConfig.reqMode || 'gas';
       document.getElementById('wh-secret').value = webhookConfig.secret || '';
+      document.getElementById('wh-sse-url').value = webhookConfig.sseUrl || '';
+      document.getElementById('wh-realtime').checked = !!webhookConfig.realtime;
       document.getElementById('wh-tg-token').value = webhookConfig.tgToken || '';
       document.getElementById('wh-tg-chatid').value = webhookConfig.tgChatId || '';
-      document.getElementById('wh-ev-created').checked = webhookConfig.events.created;
-      document.getElementById('wh-ev-status').checked = webhookConfig.events.status_changed;
-      setWebhookMode(webhookConfig.mode || 'custom');
+      highlightSyncIntervalPills();
+      updatePendingQueueBadge();
     }
 
-    function setWebhookMode(mode) {
-      webhookConfig.mode = mode;
-      const isCustom = mode === 'custom';
-      document.getElementById('wh-custom-fields').classList.toggle('hidden', !isCustom);
-      document.getElementById('wh-telegram-fields').classList.toggle('hidden', isCustom);
+    function setSyncInterval(ms) {
+      webhookConfig.intervalMs = ms;
+      highlightSyncIntervalPills();
+      saveWebhookSettings(false);
+    }
 
-      document.getElementById('wh-mode-custom').className = isCustom
-        ? 'py-2 rounded-full text-xs font-extrabold bg-lavender text-canvas transition'
-        : 'py-2 rounded-full text-xs font-bold text-canvas/60 transition';
-      document.getElementById('wh-mode-telegram').className = !isCustom
-        ? 'py-2 rounded-full text-xs font-extrabold bg-lavender text-canvas transition'
-        : 'py-2 rounded-full text-xs font-bold text-canvas/60 transition';
+    function highlightSyncIntervalPills() {
+      document.querySelectorAll('.sync-int-btn').forEach(btn => {
+        const active = Number(btn.dataset.ms) === Number(webhookConfig.intervalMs);
+        btn.className = active
+          ? 'sync-int-btn py-1.5 rounded-full text-[11px] font-extrabold bg-canvas text-lime transition'
+          : 'sync-int-btn py-1.5 rounded-full text-[11px] font-bold bg-white text-canvas/65 transition';
+      });
     }
 
     function saveWebhookSettings(notify = true) {
@@ -1656,113 +1783,311 @@ Extract ALL document entries visible in this image.
         ...webhookConfig,
         enabled: document.getElementById('wh-enabled').checked,
         url: document.getElementById('wh-url').value.trim(),
+        reqMode: document.getElementById('wh-req-mode').value,
         secret: document.getElementById('wh-secret').value.trim(),
+        sseUrl: document.getElementById('wh-sse-url').value.trim(),
+        realtime: document.getElementById('wh-realtime').checked,
         tgToken: document.getElementById('wh-tg-token').value.trim(),
-        tgChatId: document.getElementById('wh-tg-chatid').value.trim(),
-        events: {
-          created: document.getElementById('wh-ev-created').checked,
-          status_changed: document.getElementById('wh-ev-status').checked
-        }
+        tgChatId: document.getElementById('wh-tg-chatid').value.trim()
       };
       localStorage.setItem(STORAGE_KEYS.WEBHOOK, JSON.stringify(webhookConfig));
-      if (notify) showToast('បានរក្សាទុកការកំណត់ Webhook!');
+      setupRealtimeSync();
+      if (notify) showToast('បានរក្សាទុកការកំណត់ Webhook & Sync!');
     }
 
-    async function testLiveWebhook() {
-      saveWebhookSettings(false);
-      const sampleDoc = documents[0] || {
-        id: 'test_01',
-        docNumber: 'TEST/26',
-        subject: 'សាកល្បងការភ្ជាប់ Webhook ពីប្រព័ន្ធគ្រប់គ្រងឯកសារចេញ',
-        department: 'D2',
-        status: '13F'
-      };
-      await triggerWebhook('webhook.test', sampleDoc, true);
-    }
+    function setupRealtimeSync() {
+      if (syncTimerId) { clearInterval(syncTimerId); syncTimerId = null; }
+      if (sseSource) { sseSource.close(); sseSource = null; }
 
-    async function triggerWebhook(eventName, doc, force = false) {
-      if (!force) {
-        if (!webhookConfig.enabled) return;
-        if (eventName === 'document.created' && !webhookConfig.events.created) return;
-        if (eventName === 'document.status_changed' && !webhookConfig.events.status_changed) return;
+      if (!webhookConfig.enabled || !webhookConfig.url) {
+        updateSyncPill('offline');
+        return;
       }
 
-      const stLabel = STATUS_MAP[doc.status]?.label || doc.status;
-      const payload = {
-        event: eventName,
-        timestamp: new Date().toISOString(),
-        document: {
-          docNumber: doc.docNumber,
-          subject: doc.subject,
-          department: doc.department,
-          status: doc.status,
-          statusLabel: stLabel
+      if (!webhookConfig.realtime) {
+        updateSyncPill('connected');
+        return;
+      }
+
+      // Optional SSE Push Connection
+      if (webhookConfig.sseUrl) {
+        try {
+          sseSource = new EventSource(webhookConfig.sseUrl);
+          sseSource.onopen = () => updateSyncPill('connected');
+          sseSource.onmessage = () => syncFromWebhook(false);
+          sseSource.onerror = () => {
+            if (sseSource) { sseSource.close(); sseSource = null; }
+            startSmartPolling();
+          };
+          return;
+        } catch (e) { /* Fallback to smart polling */ }
+      }
+
+      startSmartPolling();
+    }
+
+    function startSmartPolling() {
+      if (syncTimerId) clearInterval(syncTimerId);
+      const ms = Math.max(3000, Number(webhookConfig.intervalMs) || 5000);
+      syncTimerId = setInterval(() => {
+        if (navigator.onLine && !isSyncing) {
+          flushPendingQueue().then(() => syncFromWebhook(false));
         }
-      };
-      const timeStr = `${formatDateISO(new Date())} ${getCurrentTimeStr()}`;
+      }, ms);
+      updateSyncPill('connected');
+    }
+
+    // Queue or Send Write/Update/Delete Mutation
+    async function enqueueOrSendMutation(mutation) {
+      if (!webhookConfig.enabled || !webhookConfig.url) return;
+
+      if (!navigator.onLine) {
+        pendingQueue.push(mutation);
+        savePendingQueue();
+        updateSyncPill('offline');
+        return;
+      }
+
+      const ok = await sendWebhookPost(mutation);
+      if (!ok) {
+        pendingQueue.push(mutation);
+        savePendingQueue();
+      }
+    }
+
+    async function flushPendingQueue() {
+      if (pendingQueue.length === 0 || !webhookConfig.enabled || !webhookConfig.url || !navigator.onLine) return;
+      const remaining = [];
+      for (const mut of pendingQueue) {
+        const ok = await sendWebhookPost(mut);
+        if (!ok) remaining.push(mut);
+      }
+      pendingQueue = remaining;
+      savePendingQueue();
+    }
+
+    async function sendWebhookPost(payloadObj) {
+      const start = performance.now();
+      updateSyncPill('syncing');
+      const bodyObj = { ...payloadObj };
+      if (webhookConfig.secret) bodyObj.token = webhookConfig.secret;
+
+      const contentType = webhookConfig.reqMode === 'json'
+        ? 'application/json'
+        : 'text/plain;charset=utf-8';
+
+      const actionLabel = (payloadObj.action || 'WRITE').toUpperCase();
 
       try {
-        if (webhookConfig.mode === 'telegram') {
-          if (!webhookConfig.tgToken || !webhookConfig.tgChatId) {
-            if (force) showToast('សូមបញ្ចូល Bot Token និង Chat ID ជាមុន', true);
-            return;
-          }
-          const tgText = `📄 *ប្រព័ន្ធឯកសារចេញ (${eventName})*\n• លេខលិខិត: \`${doc.docNumber}\`\n• កម្មវត្ថុ: ${doc.subject}\n• នាយកដ្ឋាន: *${doc.department}*\n• លំហូរ: *${stLabel}*`;
-          const res = await fetch(`https://api.telegram.org/bot${webhookConfig.tgToken}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: webhookConfig.tgChatId, text: tgText, parse_mode: 'Markdown' })
-          });
-          addWebhookLog(eventName, res.ok, res.ok ? 'Telegram OK' : `HTTP ${res.status}`, payload, timeStr);
-          if (force) showToast(res.ok ? 'ផ្ញើទៅ Telegram ជោគជ័យ!' : 'ផ្ញើទៅ Telegram បរាជ័យ', !res.ok);
-        } else {
-          if (!webhookConfig.url) {
-            if (force) showToast('សូមបញ្ចូល Webhook URL ជាមុន', true);
-            return;
-          }
-          const headers = { 'Content-Type': 'application/json' };
-          if (webhookConfig.secret) headers['Authorization'] = webhookConfig.secret;
-          try {
-            const res = await fetch(webhookConfig.url, { method: 'POST', headers, body: JSON.stringify(payload) });
-            addWebhookLog(eventName, res.ok, `HTTP ${res.status}`, payload, timeStr);
-            if (force) showToast(res.ok ? 'ផ្ញើ Webhook ជោគជ័យ!' : `HTTP ${res.status}`, !res.ok);
-          } catch (corsErr) {
-            await fetch(webhookConfig.url, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
-            addWebhookLog(eventName, true, 'បានផ្ញើ (Apps Script)', payload, timeStr);
-            if (force) showToast('បានផ្ញើសំណើ Webhook!');
-          }
-        }
+        const res = await fetch(webhookConfig.url, {
+          method: 'POST',
+          headers: { 'Content-Type': contentType },
+          body: JSON.stringify(bodyObj)
+        });
+        const latency = Math.round(performance.now() - start);
+        const text = await res.text();
+        let parsed = null;
+        try { parsed = JSON.parse(text); } catch (e) {}
+
+        const isOk = res.ok && (!parsed || parsed.status !== 'error');
+        addWebhookLog(actionLabel, isOk, isOk ? `HTTP ${res.status}` : (parsed?.message || `HTTP ${res.status}`), latency, text.slice(0, 220));
+        updateSyncPill(isOk ? 'connected' : 'error');
+        return isOk;
       } catch (err) {
-        addWebhookLog(eventName, false, err.message || 'Network Error', payload, timeStr);
-        if (force) showToast('ការផ្ញើ Webhook បរាជ័យ', true);
+        const latency = Math.round(performance.now() - start);
+        addWebhookLog(actionLabel, false, err.message || 'Network/CORS Error', latency, JSON.stringify(bodyObj).slice(0, 220));
+        updateSyncPill('error');
+        return false;
       }
     }
 
-    function addWebhookLog(event, ok, note, payload, time) {
-      webhookLogs.unshift({ event, ok, note, payload, time });
-      webhookLogs = webhookLogs.slice(0, 20);
+    // READ & Smart Merge from Webhook
+    async function syncFromWebhook(manual = false) {
+      if (!webhookConfig.enabled || !webhookConfig.url) {
+        if (manual) showToast('សូមបញ្ចូល Webhook URL និងបើកការភ្ជាប់ជាមុន', true);
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      updateSyncPill('syncing');
+
+      // Flush pending local writes first so stale remote data doesn't overwrite them
+      await flushPendingQueue();
+
+      const start = performance.now();
+      try {
+        const sep = webhookConfig.url.includes('?') ? '&' : '?';
+        let readUrl = `${webhookConfig.url}${sep}action=read&_t=${Date.now()}`;
+        if (webhookConfig.secret) readUrl += `&token=${encodeURIComponent(webhookConfig.secret)}`;
+
+        const res = await fetch(readUrl, { method: 'GET' });
+        const latency = Math.round(performance.now() - start);
+        const json = await res.json();
+
+        if (!res.ok || json.status === 'error' || !Array.isArray(json.data)) {
+          throw new Error(json.message || `HTTP ${res.status}`);
+        }
+
+        // Protect any pending local mutations
+        const pendingIds = new Set(pendingQueue.map(q => q.id || q.record?.id).filter(Boolean));
+        const remoteDocs = json.data.map(r => ({
+          id: String(r.id || 'doc_' + Math.random().toString(36).slice(2)),
+          docNumber: String(r.docNumber || ''),
+          subject: String(r.subject || ''),
+          department: DEPARTMENTS.includes(r.department) ? r.department : 'D2',
+          status: STATUS_MAP[r.status] ? r.status : '13F',
+          date: String(r.date || formatDateISO(new Date())).slice(0, 10),
+          notes: String(r.notes || ''),
+          updatedAt: String(r.updatedAt || new Date().toISOString())
+        })).reverse();
+
+        // Merge: keep local version if it has a pending mutation or newer updatedAt
+        const localMap = new Map(documents.map(d => [d.id, d]));
+        const merged = remoteDocs.map(rd => {
+          const ld = localMap.get(rd.id);
+          if (ld && (pendingIds.has(rd.id) || (ld.updatedAt && rd.updatedAt && ld.updatedAt > rd.updatedAt))) {
+            return ld;
+          }
+          return rd;
+        });
+
+        const newSig = JSON.stringify(merged.map(d => `${d.id}:${d.status}:${d.updatedAt}`));
+        const hasChanges = lastRemoteSignature && newSig !== lastRemoteSignature;
+        lastRemoteSignature = newSig;
+
+        documents = merged;
+        saveDocumentsLocal(false);
+        renderAllViews();
+
+        document.getElementById('last-sync-subtitle').textContent = `បាន Sync ផ្ទាល់ • ${getCurrentTimeStr()}`;
+        addWebhookLog(manual ? 'READ' : 'SYNC', true, `${merged.length} ឯកសារ`, latency, `ទាញទិន្នន័យជោគជ័យ (${merged.length} rows)`);
+        updateSyncPill('connected');
+
+        if (manual) {
+          showToast(`ទាញទិន្នន័យជោគជ័យ (${merged.length} ឯកសារ)!`);
+        } else if (hasChanges) {
+          showToast('មានទិន្នន័យថ្មីត្រូវបាន Sync ពីឧបករណ៍ផ្សេង!');
+        }
+      } catch (err) {
+        const latency = Math.round(performance.now() - start);
+        addWebhookLog('READ', false, err.message || 'Sync Error', latency, 'សូមពិនិត្យ URL ឬការ Deploy Web App (Anyone)');
+        updateSyncPill('error');
+        if (manual) showToast('ទាញទិន្នន័យបរាជ័យ៖ ' + (err.message || 'Error'), true);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    // 4 Interactive CRUD Live Tester Buttons
+    async function runCrudTest(action) {
+      saveWebhookSettings(false);
+      if (!webhookConfig.url) {
+        showToast('សូមបញ្ចូល Webhook URL ជាមុនសិន', true);
+        return;
+      }
+
+      const testId = 'test_doc_sync_001';
+      if (action === 'read') {
+        await syncFromWebhook(true);
+        return;
+      }
+      if (action === 'create') {
+        const ok = await sendWebhookPost({
+          action: 'create',
+          record: {
+            id: testId,
+            docNumber: 'TEST/26',
+            subject: 'សាកល្បង WRITE ពីប្រព័ន្ធតាមដានឯកសារចេញ',
+            department: 'D2',
+            status: '13F',
+            date: formatDateISO(new Date()),
+            notes: 'Test Write',
+            updatedAt: new Date().toISOString()
+          }
+        });
+        showToast(ok ? 'TEST WRITE (POST) ជោគជ័យ!' : 'TEST WRITE បរាជ័យ', !ok);
+      } else if (action === 'update') {
+        const ok = await sendWebhookPost({
+          action: 'update',
+          id: testId,
+          record: {
+            id: testId,
+            docNumber: 'TEST/26',
+            subject: 'សាកល្បង UPDATE ជោគជ័យ (14F)',
+            department: 'D2',
+            status: '14F',
+            date: formatDateISO(new Date()),
+            notes: 'Updated via Live Tester',
+            updatedAt: new Date().toISOString()
+          }
+        });
+        showToast(ok ? 'TEST UPDATE (POST) ជោគជ័យ!' : 'TEST UPDATE បរាជ័យ', !ok);
+      } else if (action === 'delete') {
+        const ok = await sendWebhookPost({ action: 'delete', id: testId });
+        showToast(ok ? 'TEST DELETE (POST) ជោគជ័យ!' : 'TEST DELETE បរាជ័យ', !ok);
+      }
+    }
+
+    // Optional Telegram Bot Notification
+    async function notifyTelegram(eventLabel, doc) {
+      if (!webhookConfig.tgToken || !webhookConfig.tgChatId) return;
+      const stLabel = STATUS_MAP[doc.status]?.label || doc.status;
+      const text = `📄 *${eventLabel}*\n• លេខលិខិត៖ \`${doc.docNumber}\`\n• កម្មវត្ថុ៖ ${doc.subject}\n• នាយកដ្ឋាន៖ *${doc.department}*\n• លំហូរ៖ *${stLabel}*`;
+      try {
+        await fetch(`https://api.telegram.org/bot${webhookConfig.tgToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: webhookConfig.tgChatId, text, parse_mode: 'Markdown' })
+        });
+      } catch (e) {}
+    }
+
+    // Delivery Log
+    function addWebhookLog(action, ok, statusText, latencyMs, details) {
+      webhookLogs.unshift({
+        action,
+        ok,
+        statusText,
+        latencyMs,
+        details,
+        time: getCurrentTimeStr()
+      });
+      webhookLogs = webhookLogs.slice(0, 25);
       localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(webhookLogs));
       renderWebhookLogs();
     }
 
     function renderWebhookLogs() {
       const el = document.getElementById('wh-log-list');
+      if (!el) return;
       if (webhookLogs.length === 0) {
         el.innerHTML = `<p class="text-xs text-muted text-center py-4">មិនទាន់មានកំណត់ត្រាការផ្ញើ Webhook ទេ</p>`;
         return;
       }
+
+      const badgeColor = (act) => {
+        if (act === 'READ' || act === 'SYNC') return 'bg-lavender text-canvas';
+        if (act === 'CREATE' || act === 'BULK_CREATE' || act === 'WRITE') return 'bg-lime text-canvas';
+        if (act === 'UPDATE') return 'bg-white text-canvas';
+        if (act === 'DELETE') return 'bg-rose-400 text-canvas';
+        return 'bg-surfaceBorder text-white';
+      };
+
       el.innerHTML = webhookLogs.map(l => `
         <details class="p-3 rounded-2xl bg-canvas border border-surfaceBorder">
-          <summary class="flex items-center justify-between cursor-pointer list-none">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-white">${l.event}</div>
-              <div class="text-[10px] text-muted">${l.time} • ${l.note}</div>
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${badgeColor(l.action)}">${escapeHtml(l.action)}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(l.statusText)}</div>
+                <div class="text-[10px] text-muted">${l.time} • ${l.latencyMs}ms</div>
+              </div>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${l.ok ? 'bg-lime text-canvas' : 'bg-rose-500/20 text-rose-300'}">
-              ${l.ok ? 'ជោគជ័យ' : 'បរាជ័យ'}
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${l.ok ? 'bg-lime/20 text-lime' : 'bg-rose-500/20 text-rose-300'}">
+              ${l.ok ? 'OK' : 'FAIL'}
             </span>
           </summary>
-          <pre class="mt-2 p-2.5 rounded-xl bg-surface text-lime text-[10px] font-mono overflow-x-auto">${escapeHtml(JSON.stringify(l.payload, null, 2))}</pre>
+          <pre class="mt-2 p-2.5 rounded-xl bg-surface text-lime text-[10px] font-mono overflow-x-auto whitespace-pre-wrap">${escapeHtml(l.details || '')}</pre>
         </details>
       `).join('');
     }
@@ -1774,6 +2099,9 @@ Extract ALL document entries visible in this image.
       showToast('បានសម្អាតកំណត់ត្រា Webhook');
     }
 
+    // =========================================================================
+    // 9. UTILITIES (CLIPBOARD, CSV, TOAST, FORMATTERS)
+    // =========================================================================
     function copyCodeBlock(id) {
       const text = document.getElementById(id).textContent;
       const ta = document.createElement('textarea');
@@ -1782,18 +2110,19 @@ Extract ALL document entries visible in this image.
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('បានចម្លងកូដរួចរាល់!');
+      showToast('បានចម្លងកូដ code.gs រួចរាល់!');
     }
 
     function exportCSV() {
-      const headers = ['លេខលិខិត', 'កម្មវត្ថុ', 'នាយកដ្ឋាន', 'លំហូរឯកសារ', 'កាលបរិច្ឆេទ', 'ម៉ោង'];
+      const headers = ['ID', 'លេខលិខិត', 'កម្មវត្ថុ', 'នាយកដ្ឋាន', 'លំហូរឯកសារ', 'កាលបរិច្ឆេទ', 'កំណត់ចំណាំ'];
       const rows = documents.map(d => [
+        `"${(d.id || '').replace(/"/g, '""')}"`,
         `"${(d.docNumber || '').replace(/"/g, '""')}"`,
         `"${(d.subject || '').replace(/"/g, '""')}"`,
         `"${d.department}"`,
         `"${(STATUS_MAP[d.status] || {}).label || d.status}"`,
-        `"${d.date}"`,
-        `"${d.time || ''}"`
+        `"${d.date || ''}"`,
+        `"${(d.notes || '').replace(/"/g, '""')}"`
       ].join(','));
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1806,9 +2135,6 @@ Extract ALL document entries visible in this image.
       showToast('បាននាំចេញឯកសារ CSV រួចរាល់!');
     }
 
-    // =========================================================================
-    // 9. UTILITIES
-    // =========================================================================
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
       const icon = document.getElementById('toast-icon');
@@ -1825,7 +2151,7 @@ Extract ALL document entries visible in this image.
 
     function getCurrentTimeStr() {
       const n = new Date();
-      return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+      return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}:${String(n.getSeconds()).padStart(2, '0')}`;
     }
 
     function toKhmerDigits(num) {
