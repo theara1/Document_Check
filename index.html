@@ -103,10 +103,10 @@
       bottom: calc(var(--sab) + 14px);
     }
     .ios-safe-floating-bar {
-      bottom: calc(var(--sab) + 84px);
+      bottom: calc(var(--sab) + 88px);
     }
     .ios-safe-main-pb {
-      padding-bottom: calc(var(--sab) + 126px);
+      padding-bottom: calc(var(--sab) + 152px);
     }
     .ios-safe-sheet-pb {
       padding-bottom: calc(var(--sab) + 22px);
@@ -167,6 +167,12 @@
 
     @keyframes slideUp {
       from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     /* Centered iPhone 17 Pro App Shell (402pt width) on Desktop */
     @media (min-width: 520px) {
       body {
@@ -192,7 +198,7 @@
         bottom: 32px;
       }
       .ios-safe-floating-bar {
-        bottom: 102px;
+        bottom: 106px;
       }
     }
   </style>
@@ -550,18 +556,14 @@
           <button type="button" onclick="setOCRParseMode('bulk')" data-ocr-mode="bulk" class="ocr-mode-btn py-1.5 rounded-full text-[11px] font-bold text-canvas/65 transition">បញ្ជីច្រើនជួរ</button>
         </div>
 
-        <!-- Batch Default Department & Status -->
-        <div class="grid grid-cols-2 gap-2.5 mb-3.5">
-          <div>
-            <label class="block text-[11px] font-bold text-canvas/65 mb-1">នាយកដ្ឋានលំនាំដើម</label>
-            <select id="ocr-dept-select" onchange="syncBatchDefaultDept(this.value)" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F2F6] text-xs font-extrabold text-canvas focus:outline-none">
-              <option value="D2">D2</option>
-              <option value="D3">D3</option>
-              <option value="D4">D4</option>
-              <option value="D5">D5</option>
-              <option value="DSG">DSG</option>
-              <option value="Chantha">Chantha</option>
-            </select>
+        <!-- Batch Default Department (Multi-Select e.g. D2+D3+D4) & Status -->
+        <div class="space-y-2.5 mb-3.5">
+          <div class="bg-[#F2F2F6] rounded-2xl p-3">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <label class="text-[11px] font-bold text-canvas/70">នាយកដ្ឋានលំនាំដើម (អាចជ្រើសច្រើន)</label>
+              <span id="ocr-dept-preview" class="px-2 py-0.5 rounded-full bg-canvas text-lime text-[10px] font-extrabold">D2</span>
+            </div>
+            <div id="ocr-dept-pills" class="flex flex-wrap gap-1.5"></div>
           </div>
           <div>
             <label class="block text-[11px] font-bold text-canvas/65 mb-1">លំហូរលំនាំដើម</label>
@@ -1532,8 +1534,27 @@ function findRowIndexById_(sheet, targetId) {
 }
 
 function normalizeDepartment_(val) {
-  const s = String(val || 'D2').trim();
-  return VALID_DEPARTMENTS.indexOf(s) !== -1 ? s : 'D2';
+  const parts = String(val || 'D2')
+    .split(/[+,&amp;\/\s]+/)
+    .map(function (s) { return s.trim(); })
+    .filter(Boolean);
+  const matched = [];
+  for (let i = 0; i &lt; parts.length; i++) {
+    const pLower = parts[i].toLowerCase();
+    for (let j = 0; j &lt; VALID_DEPARTMENTS.length; j++) {
+      if (VALID_DEPARTMENTS[j].toLowerCase() === pLower) {
+        if (matched.indexOf(VALID_DEPARTMENTS[j]) === -1) {
+          matched.push(VALID_DEPARTMENTS[j]);
+        }
+        break;
+      }
+    }
+  }
+  if (!matched.length) return 'D2';
+  matched.sort(function (a, b) {
+    return VALID_DEPARTMENTS.indexOf(a) - VALID_DEPARTMENTS.indexOf(b);
+  });
+  return matched.join('+');
 }
 
 function normalizeStatus_(val) {
@@ -1657,16 +1678,19 @@ function jsonResponse_(obj, callback) {
     </main>
 
     <!-- ==================== FLOATING TELEGRAM SELECTED ACTION BAR ==================== -->
-    <div id="tg-floating-bar" class="hidden fixed ios-safe-floating-bar left-1/2 -translate-x-1/2 z-40 w-[calc(100%-28px)] max-w-[374px] bg-surface border border-lime/55 rounded-full p-2 pl-3.5 shadow-dock flex items-center justify-between gap-2 animate-fade-in">
-      <div class="flex items-center gap-2 min-w-0">
+    <div id="tg-floating-bar" class="hidden fixed ios-safe-floating-bar inset-x-0 mx-auto z-40 w-[calc(100%-24px)] max-w-[378px] bg-surface/95 backdrop-blur-md border border-lime/60 rounded-[26px] p-2.5 shadow-dock flex items-center justify-between gap-2 animate-fade-in">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
         <span id="tg-floating-count" class="w-7 h-7 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center justify-center shrink-0">0</span>
-        <span class="text-xs font-extrabold text-white truncate">បានជ្រើសផ្ញើ Group</span>
-        <button type="button" onclick="clearTelegramSelection()" title="ដកការជ្រើសទាំងអស់" class="w-6 h-6 rounded-full bg-canvas text-muted hover:text-white flex items-center justify-center shrink-0">
+        <div class="min-w-0 leading-tight">
+          <div class="text-[11px] font-extrabold text-white whitespace-nowrap">បានជ្រើសផ្ញើ Group</div>
+          <div class="text-[10px] font-semibold text-muted whitespace-nowrap">Telegram Bot</div>
+        </div>
+        <button type="button" onclick="clearTelegramSelection()" title="ដកការជ្រើសទាំងអស់" class="ml-0.5 w-6 h-6 rounded-full bg-canvas text-muted hover:text-white flex items-center justify-center shrink-0 active:scale-90 transition">
           <i class="ph-bold ph-x text-xs"></i>
         </button>
       </div>
-      <button type="button" onclick="openTelegramSendModal()" class="shrink-0 px-4 py-2.5 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
-        <i class="ph-bold ph-telegram-logo text-sm"></i>
+      <button type="button" onclick="openTelegramSendModal()" class="shrink-0 px-3.5 py-2.5 rounded-full bg-lime text-canvas text-[11px] font-extrabold flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition">
+        <i class="ph-bold ph-telegram-logo text-sm shrink-0"></i>
         <span>ផ្ញើបច្ចុប្បន្នភាពឥឡូវ</span>
       </button>
     </div>
@@ -1729,7 +1753,10 @@ function jsonResponse_(obj, callback) {
           </div>
 
           <div>
-            <label class="block text-xs font-bold mb-1.5">នាយកដ្ឋាន</label>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-bold">នាយកដ្ឋាន <span class="text-[10px] font-semibold text-canvas/55">(ចុចជ្រើសបានច្រើន ឧ. D2+D3+D4)</span></label>
+              <span id="edit-dept-preview" class="px-2.5 py-0.5 rounded-full bg-canvas text-lime text-[10px] font-extrabold shrink-0">D2</span>
+            </div>
             <div id="edit-dept-pills" class="flex flex-wrap gap-2"></div>
           </div>
 
@@ -1779,103 +1806,112 @@ function jsonResponse_(obj, callback) {
 
     <!-- ==================== MODAL: SEND SELECTED DOCUMENTS TO TELEGRAM ==================== -->
     <div id="tg-send-modal" class="hidden fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
-      <div class="w-full sm:max-w-[402px] bg-white text-canvas rounded-t-[34px] sm:rounded-[34px] px-4 pt-5 ios-safe-sheet-pb shadow-2xl animate-slide-up max-h-[88dvh] overflow-y-auto">
-        <div class="flex items-center justify-between mb-3.5">
-          <div class="flex items-center gap-2">
-            <span class="w-9 h-9 rounded-full bg-canvas text-lime flex items-center justify-center shrink-0">
-              <i class="ph-bold ph-telegram-logo text-lg"></i>
-            </span>
-            <div>
-              <h2 class="text-sm font-extrabold leading-tight">ផ្ញើឯកសារដែលបានជ្រើសទៅ Telegram</h2>
-              <p id="tg-send-modal-sub" class="text-[11px] font-bold text-canvas/60">បានជ្រើស 0 ឯកសារ</p>
+      <div class="w-full sm:max-w-[402px] bg-white text-canvas rounded-t-[34px] sm:rounded-[34px] shadow-2xl animate-slide-up max-h-[92dvh] flex flex-col overflow-hidden">
+        <!-- Drag Handle & Fixed Header -->
+        <div class="px-4 pt-3 pb-3 border-b border-[#F2F2F6] shrink-0">
+          <div class="w-10 h-1 rounded-full bg-canvas/15 mx-auto mb-3 sm:hidden"></div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-canvas text-lime flex items-center justify-center shrink-0">
+                <i class="ph-bold ph-telegram-logo text-lg"></i>
+              </span>
+              <div class="min-w-0">
+                <h2 class="text-sm font-extrabold leading-tight truncate">ផ្ញើឯកសារដែលបានជ្រើសទៅ Telegram</h2>
+                <p id="tg-send-modal-sub" class="text-[11px] font-bold text-canvas/60 truncate">បានជ្រើស 0 ឯកសារ</p>
+              </div>
+            </div>
+            <button type="button" onclick="closeTelegramSendModal()" class="w-9 h-9 rounded-full bg-[#F2F2F6] flex items-center justify-center text-canvas shrink-0 active:scale-90 transition">
+              <i class="ph-bold ph-x text-base"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Modal Body -->
+        <div class="flex-1 overflow-y-auto px-4 py-3.5">
+          <!-- Config Warning Banner (Shown if Bot Token / Chat ID missing or disabled) -->
+          <div id="tg-send-config-warn" class="hidden mb-3.5 p-3 rounded-2xl bg-amber-100 text-amber-950 text-xs font-bold space-y-2">
+            <div id="tg-send-config-warn-text"></div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="tg-send-quick-enable-btn" type="button" onclick="quickEnableTelegramAndRefreshModal()" class="hidden px-3 py-1.5 rounded-full bg-canvas text-lime text-[11px] font-extrabold active:scale-95 transition">
+                បើក Telegram ឥឡូវនេះ
+              </button>
+              <button type="button" onclick="goToTelegramSettingsFromModal()" class="px-3 py-1.5 rounded-full bg-white text-canvas text-[11px] font-extrabold active:scale-95 transition">
+                ទៅកំណត់ Telegram Bot
+              </button>
             </div>
           </div>
-          <button type="button" onclick="closeTelegramSendModal()" class="w-9 h-9 rounded-full bg-[#F2F2F6] flex items-center justify-center text-canvas active:scale-90 transition">
-            <i class="ph-bold ph-x text-base"></i>
-          </button>
-        </div>
 
-        <!-- Config Warning Banner (Shown if Bot Token / Chat ID missing or disabled) -->
-        <div id="tg-send-config-warn" class="hidden mb-3.5 p-3 rounded-2xl bg-amber-100 text-amber-950 text-xs font-bold space-y-2">
-          <div id="tg-send-config-warn-text"></div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="tg-send-quick-enable-btn" type="button" onclick="quickEnableTelegramAndRefreshModal()" class="hidden px-3 py-1.5 rounded-full bg-canvas text-lime text-[11px] font-extrabold active:scale-95 transition">
-              បើក Telegram ឥឡូវនេះ
+          <!-- Custom Title Input -->
+          <div class="mb-3">
+            <label class="block text-xs font-bold mb-1">ចំណងជើងសារ Telegram</label>
+            <input
+              id="tg-send-title"
+              type="text"
+              oninput="renderTelegramSendPreview()"
+              placeholder="📢 ជូនដំណឹងឯកសារចេញ"
+              class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F6] text-xs font-bold text-canvas focus:outline-none focus:ring-2 focus:ring-lavender"
+            />
+          </div>
+
+          <!-- Format Selector (Combined vs Individual) -->
+          <div class="grid grid-cols-2 gap-1.5 bg-[#F2F2F6] p-1 rounded-full mb-3">
+            <button type="button" onclick="setTgSendFormatMode('combined')" data-tg-fmt="combined" class="tg-fmt-btn py-2 rounded-full text-[11px] font-extrabold bg-canvas text-lime transition">
+              សាររួម ១ ប្រអប់
             </button>
-            <button type="button" onclick="goToTelegramSettingsFromModal()" class="px-3 py-1.5 rounded-full bg-white text-canvas text-[11px] font-extrabold active:scale-95 transition">
-              ទៅកំណត់ Telegram Bot
+            <button type="button" onclick="setTgSendFormatMode('individual')" data-tg-fmt="individual" class="tg-fmt-btn py-2 rounded-full text-[11px] font-bold text-canvas/65 transition">
+              ផ្ញើដាច់ម្តង ១ ឯកសារ
             </button>
+          </div>
+
+          <!-- Selected Documents Chip List -->
+          <div class="mb-3">
+            <div class="text-[11px] font-extrabold text-canvas/70 mb-1.5">ឯកសារដែលបានជ្រើស៖</div>
+            <div id="tg-send-selected-list" class="space-y-1.5 max-h-[150px] overflow-y-auto"></div>
+          </div>
+
+          <!-- Live Message Preview -->
+          <div class="mb-3">
+            <div class="text-[11px] font-extrabold text-canvas/70 mb-1">មើលគំរូសារបច្ចុប្បន្នភាពចុងក្រោយ (Preview)៖</div>
+            <pre id="tg-send-preview" class="p-3 rounded-2xl bg-canvas text-lime text-[11px] font-khmer whitespace-pre-wrap leading-relaxed max-h-[160px] overflow-y-auto"></pre>
+          </div>
+
+          <!-- Send Options: Sync Latest & Keep Selected -->
+          <div class="space-y-2 bg-[#F2F2F6] rounded-2xl p-3">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="tg-sync-before-send" type="checkbox" checked class="w-4 h-4 accent-[#161618] shrink-0" />
+              <span class="text-[11px] font-bold text-canvas">ទាញទិន្នន័យចុងក្រោយពី Webhook មុនផ្ញើ (បើកំពុងភ្ជាប់)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="tg-keep-selected" type="checkbox" checked class="w-4 h-4 accent-[#161618] shrink-0" />
+              <span class="text-[11px] font-bold text-canvas">រក្សាការ Select ទុក ដើម្បីបន្តផ្ញើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិពេលកែ ឬប្តូរលំហូរ</span>
+            </label>
           </div>
         </div>
 
-        <!-- Custom Title Input -->
-        <div class="mb-3">
-          <label class="block text-xs font-bold mb-1">ចំណងជើងសារ Telegram</label>
-          <input
-            id="tg-send-title"
-            type="text"
-            oninput="renderTelegramSendPreview()"
-            placeholder="📢 ជូនដំណឹងឯកសារចេញ"
-            class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F6] text-xs font-bold text-canvas focus:outline-none focus:ring-2 focus:ring-lavender"
-          />
-        </div>
-
-        <!-- Format Selector (Combined vs Individual) -->
-        <div class="grid grid-cols-2 gap-1.5 bg-[#F2F2F6] p-1 rounded-full mb-3">
-          <button type="button" onclick="setTgSendFormatMode('combined')" data-tg-fmt="combined" class="tg-fmt-btn py-2 rounded-full text-[11px] font-extrabold bg-canvas text-lime transition">
-            សាររួម ១ ប្រអប់
-          </button>
-          <button type="button" onclick="setTgSendFormatMode('individual')" data-tg-fmt="individual" class="tg-fmt-btn py-2 rounded-full text-[11px] font-bold text-canvas/65 transition">
-            ផ្ញើដាច់ម្តង ១ ឯកសារ
-          </button>
-        </div>
-
-        <!-- Selected Documents Chip List -->
-        <div class="mb-3">
-          <div class="text-[11px] font-extrabold text-canvas/70 mb-1.5">ឯកសារដែលបានជ្រើស៖</div>
-          <div id="tg-send-selected-list" class="space-y-1.5 max-h-[150px] overflow-y-auto"></div>
-        </div>
-
-        <!-- Live Message Preview -->
-        <div class="mb-3">
-          <div class="text-[11px] font-extrabold text-canvas/70 mb-1">មើលគំរូសារបច្ចុប្បន្នភាពចុងក្រោយ (Preview)៖</div>
-          <pre id="tg-send-preview" class="p-3 rounded-2xl bg-canvas text-lime text-[11px] font-khmer whitespace-pre-wrap leading-relaxed max-h-[160px] overflow-y-auto"></pre>
-        </div>
-
-        <!-- Send Options: Sync Latest & Keep Selected -->
-        <div class="space-y-2 mb-4 bg-[#F2F2F6] rounded-2xl p-3">
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input id="tg-sync-before-send" type="checkbox" checked class="w-4 h-4 accent-[#161618] shrink-0" />
-            <span class="text-[11px] font-bold text-canvas">ទាញទិន្នន័យចុងក្រោយពី Webhook មុនផ្ញើ (បើកំពុងភ្ជាប់)</span>
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input id="tg-keep-selected" type="checkbox" checked class="w-4 h-4 accent-[#161618] shrink-0" />
-            <span class="text-[11px] font-bold text-canvas">រក្សាការ Select ទុក ដើម្បីបន្តផ្ញើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិពេលកែ ឬប្តូរលំហូរ</span>
-          </label>
-        </div>
-
-        <!-- Confirm / Cancel Buttons -->
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="closeTelegramSendModal()" class="py-3 rounded-full bg-[#F2F2F6] text-canvas text-xs font-extrabold active:scale-95 transition">
-            បោះបង់
-          </button>
-          <button id="tg-confirm-send-btn" type="button" onclick="confirmSendSelectedToTelegram()" class="col-span-2 py-3 rounded-full bg-canvas text-lime text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
-            <i class="ph-bold ph-paper-plane-right text-sm"></i>
-            <span id="tg-confirm-send-label">ផ្ញើបច្ចុប្បន្នភាពទៅ Group</span>
-          </button>
+        <!-- Pinned Bottom Action Bar (Always Above iPhone Home Indicator) -->
+        <div class="px-4 pt-3 ios-safe-sheet-pb border-t border-[#F2F2F6] bg-white shrink-0">
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="closeTelegramSendModal()" class="py-3 rounded-full bg-[#F2F2F6] text-canvas text-xs font-extrabold active:scale-95 transition">
+              បោះបង់
+            </button>
+            <button id="tg-confirm-send-btn" type="button" onclick="confirmSendSelectedToTelegram()" class="col-span-2 py-3 rounded-full bg-canvas text-lime text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <i class="ph-bold ph-paper-plane-right text-sm shrink-0"></i>
+              <span id="tg-confirm-send-label" class="truncate">ផ្ញើបច្ចុប្បន្នភាពទៅ Group</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="toast" class="hidden fixed ios-safe-toast-top left-1/2 -translate-x-1/2 z-[60] bg-white text-canvas px-4 py-2.5 rounded-full shadow-dock text-xs font-extrabold flex items-center gap-2 max-w-[calc(100vw-32px)] sm:max-w-[370px]">
-      <i id="toast-icon" class="ph-fill ph-check-circle text-base shrink-0"></i>
-      <span id="toast-msg" class="truncate">ជោគជ័យ!</span>
+    <div id="toast" class="hidden fixed ios-safe-toast-top inset-x-0 mx-auto w-fit z-[60] bg-white text-canvas px-4 py-2.5 rounded-full shadow-dock text-xs font-extrabold flex items-center gap-2 max-w-[calc(100vw-24px)] sm:max-w-[378px]">
+      <i id="toast-icon" class="ph-fill ph-check-circle text-canvas text-base shrink-0"></i>
+      <span id="toast-msg" class="truncate"></span>
     </div>
-  </div>
 
-  <!-- Offscreen Canvas for OCR Image Pre-processing -->
-  <canvas id="ocr-canvas" class="hidden"></canvas>
+    <!-- Hidden Offscreen Canvas for OCR Image Pre-Processing -->
+    <canvas id="ocr-canvas" class="hidden"></canvas>
+  </div>
 
   <script>
     // =========================================================================
@@ -1927,9 +1963,23 @@ function jsonResponse_(obj, callback) {
       return `DOC-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
     }
 
+    function parseDepartments(val) {
+      const rawParts = Array.isArray(val)
+        ? val.map(v => String(v || '').trim())
+        : String(val || '').split(/[+,&/、\s]+/).map(s => s.trim());
+      const matched = [];
+      for (const p of rawParts) {
+        if (!p) continue;
+        const found = DEPARTMENTS.find(d => d.toLowerCase() === p.toLowerCase());
+        if (found && !matched.includes(found)) matched.push(found);
+      }
+      if (matched.length === 0) return ['D2'];
+      matched.sort((a, b) => DEPARTMENTS.indexOf(a) - DEPARTMENTS.indexOf(b));
+      return matched;
+    }
+
     function normalizeDepartment(val) {
-      const s = String(val || 'D2').trim();
-      return DEPARTMENTS.includes(s) ? s : 'D2';
+      return parseDepartments(val).join('+');
     }
 
     function normalizeStatus(val) {
@@ -2474,7 +2524,8 @@ function jsonResponse_(obj, callback) {
     let weekOffsetDays = 0;
     let selectedDateFilter = null; // null = show all dates
     let homeDeptFilter = 'ALL';
-    let editSelectedDept = 'D2';
+    let editSelectedDepts = ['D2'];
+    let ocrDefaultDepts = ['D2'];
     let editSelectedStatus = STATUS_13F;
     let pendingDeleteId = null;
     let expandedWorkflowStage = null;
@@ -2554,6 +2605,7 @@ function jsonResponse_(obj, callback) {
       pruneExpiredTombstones();
       renderWeekCalendar();
       renderHomeDeptPills();
+      renderOCRDefaultDeptPills();
       renderAllViews();
       loadWebhookUI();
       renderWebhookLogs();
@@ -2946,7 +2998,7 @@ function jsonResponse_(obj, callback) {
       document.getElementById('home-search-clear').classList.toggle('hidden', !q);
 
       const filtered = documents.filter(d => {
-        const matchDept = homeDeptFilter === 'ALL' || d.department === homeDeptFilter;
+        const matchDept = homeDeptFilter === 'ALL' || parseDepartments(d.department).includes(homeDeptFilter);
         const matchDate = !selectedDateFilter || d.date === selectedDateFilter;
         const matchQ = !q ||
           (d.docNumber || '').toLowerCase().includes(q) ||
@@ -3061,7 +3113,11 @@ function jsonResponse_(obj, callback) {
 
     function renderDeptBreakdown(list, containerId) {
       const counts = {};
-      list.forEach(d => { counts[d.department] = (counts[d.department] || 0) + 1; });
+      list.forEach(d => {
+        parseDepartments(d.department).forEach(dept => {
+          counts[dept] = (counts[dept] || 0) + 1;
+        });
+      });
       const entries = Object.entries(counts);
       const el = document.getElementById(containerId);
       if (!el) return;
@@ -3260,9 +3316,9 @@ function jsonResponse_(obj, callback) {
 
     function runSampleOCRDemo() {
       const sampleText = [
-        '១. លេខ ០៤៦/២៦ - សំណើសុំគោលការណ៍រៀបចំសិក្ខាសាលាផ្សព្វផ្សាយប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថល (D2)',
+        '១. លេខ ០៤៦/២៦ - សំណើសុំគោលការណ៍រៀបចំសិក្ខាសាលាផ្សព្វផ្សាយប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថល (D2+D3+D4)',
         '២. លេខ ០៤៧/២៦ - របាយការណ៍វឌ្ឍនភាពការងារត្រួតពិនិត្យឯកសារចេញប្រចាំសប្តាហ៍ (DSG)',
-        '៣. No. 048/26 - លិខិតស្នើសុំបញ្ជាក់ការអនុវត្តគម្រោងជួសជុលប្រព័ន្ធបណ្តាញការិយាល័យ (D4)'
+        '៣. No. 048/26 - លិខិតស្នើសុំបញ្ជាក់ការអនុវត្តគម្រោងជួសជុលប្រព័ន្ធបណ្តាញការិយាល័យ (D4+D5)'
       ].join('\n');
 
       document.getElementById('ocr-raw-text').value = sampleText;
@@ -3359,7 +3415,7 @@ function jsonResponse_(obj, callback) {
     }
 
     function parseKhmerOCRText(text) {
-      const defDept = document.getElementById('ocr-dept-select').value;
+      const defDept = normalizeDepartment(ocrDefaultDepts);
       const defStatus = document.getElementById('ocr-status-select').value;
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 4);
       if (lines.length === 0) return [];
@@ -3367,10 +3423,13 @@ function jsonResponse_(obj, callback) {
       // Supports Khmer & Arabic doc numbers: លេខ ០៤៥/២៦, No. 045/2026, 123/26, etc.
       const docNumRegex = /(?:លេខ|No\.?|Ref\.?)\s*[:៖]?\s*([០-៩0-9]{1,5}(?:\s*\/\s*[០-៩0-9]{2,4})?)|([០-៩0-9]{2,5}\s*\/\s*[០-៩0-9]{2,4})/i;
       const detectDept = (str) => {
+        const found = [];
         for (const d of DEPARTMENTS) {
-          if (new RegExp(`(^|[^a-zA-Z0-9])${d}([^a-zA-Z0-9]|$)`, 'i').test(str)) return d;
+          if (new RegExp(`(^|[^a-zA-Z0-9])${d}([^a-zA-Z0-9]|$)`, 'i').test(str)) {
+            found.push(d);
+          }
         }
-        return defDept;
+        return found.length > 0 ? found.join('+') : defDept;
       };
 
       // Check single-letter mode
@@ -3404,7 +3463,7 @@ function jsonResponse_(obj, callback) {
           .replace(docNumRegex, '')
           .replace(/^\s*[-–—:៖]\s*/, '')
           .replace(/^កម្មវត្ថុ\s*[:៖]?\s*/, '')
-          .replace(/\((?:D2|D3|D4|D5|DSG|Chantha)\)\s*$/i, '')
+          .replace(/\((?:(?:D2|D3|D4|D5|DSG|Chantha)(?:\s*[+,&/]\s*)?)+\)\s*$/i, '')
           .trim();
 
         if (cleanSubject.length >= 5) {
@@ -3420,9 +3479,52 @@ function jsonResponse_(obj, callback) {
       return items.slice(0, 25);
     }
 
-    function syncBatchDefaultDept(dept) {
-      extractedOCRItems.forEach(it => { it.department = dept; });
+    function renderOCRDefaultDeptPills() {
+      const container = document.getElementById('ocr-dept-pills');
+      const preview = document.getElementById('ocr-dept-preview');
+      if (preview) preview.textContent = normalizeDepartment(ocrDefaultDepts);
+      if (!container) return;
+      container.innerHTML = DEPARTMENTS.map(d => {
+        const active = ocrDefaultDepts.includes(d);
+        return `
+          <button type="button" onclick="toggleOCRDefaultDept('${d}')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition active:scale-95 ${
+            active ? 'bg-canvas text-lime' : 'bg-white text-canvas/70'
+          }">${d}</button>
+        `;
+      }).join('');
+    }
+
+    function toggleOCRDefaultDept(dept) {
+      if (ocrDefaultDepts.includes(dept)) {
+        if (ocrDefaultDepts.length === 1) {
+          showToast('ត្រូវជ្រើសយ៉ាងតិច ១ នាយកដ្ឋាន');
+          return;
+        }
+        ocrDefaultDepts = ocrDefaultDepts.filter(d => d !== dept);
+      } else {
+        ocrDefaultDepts = parseDepartments([...ocrDefaultDepts, dept]);
+      }
+      renderOCRDefaultDeptPills();
+      const combined = normalizeDepartment(ocrDefaultDepts);
+      extractedOCRItems.forEach(it => { it.department = combined; });
       if (extractedOCRItems.length > 0) renderOCRResults();
+    }
+
+    function toggleOCRItemDept(idx, dept) {
+      const item = extractedOCRItems[idx];
+      if (!item) return;
+      let current = parseDepartments(item.department);
+      if (current.includes(dept)) {
+        if (current.length === 1) {
+          showToast('ត្រូវជ្រើសយ៉ាងតិច ១ នាយកដ្ឋាន');
+          return;
+        }
+        current = current.filter(d => d !== dept);
+      } else {
+        current = parseDepartments([...current, dept]);
+      }
+      item.department = current.join('+');
+      renderOCRResults();
     }
 
     function syncBatchDefaultStatus(status) {
@@ -3446,21 +3548,31 @@ function jsonResponse_(obj, callback) {
       saveBtn.classList.remove('hidden');
       saveBtn.textContent = `រក្សាទុក និង Sync (${extractedOCRItems.length} ឯកសារ)`;
 
-      container.innerHTML = extractedOCRItems.map((it, idx) => `
+      container.innerHTML = extractedOCRItems.map((it, idx) => {
+        const activeDepts = parseDepartments(it.department);
+        const deptLabel = activeDepts.join('+');
+        return `
         <div class="bg-white/95 rounded-2xl p-3 space-y-2 shadow-sm">
           <div class="flex items-center gap-1.5 flex-wrap">
             <input type="text" value="${escapeAttr(it.docNumber)}" oninput="extractedOCRItems[${idx}].docNumber=this.value" placeholder="លេខលិខិត" class="w-24 px-2.5 py-1 rounded-full bg-[#F2F2F6] text-xs font-extrabold text-canvas focus:outline-none" />
-            <select onchange="extractedOCRItems[${idx}].department=this.value" class="px-2.5 py-1 rounded-full bg-lavender text-canvas text-[11px] font-extrabold">
-              ${DEPARTMENTS.map(d => `<option value="${d}" ${it.department === d ? 'selected' : ''}>${d}</option>`).join('')}
-            </select>
+            <span class="px-2.5 py-1 rounded-full bg-canvas text-lime text-[10px] font-extrabold">${escapeHtml(deptLabel)}</span>
             <select onchange="extractedOCRItems[${idx}].status=this.value" class="px-2 py-1 rounded-full bg-[#F2F2F6] text-canvas text-[10px] font-extrabold">
               ${STATUSES.map(st => `<option value="${st}" ${it.status === st ? 'selected' : ''}>${STATUS_META[st].short}</option>`).join('')}
             </select>
             <button onclick="removeOCRItem(${idx})" class="ml-auto text-canvas/50 hover:text-rose-600 p-1"><i class="ph-bold ph-trash text-sm"></i></button>
           </div>
+          <div class="flex flex-wrap gap-1">
+            ${DEPARTMENTS.map(d => {
+              const isOn = activeDepts.includes(d);
+              return `<button type="button" onclick="toggleOCRItemDept(${idx}, '${d}')" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold transition active:scale-95 ${
+                isOn ? 'bg-lavender text-canvas' : 'bg-[#F2F2F6] text-canvas/55'
+              }">${d}</button>`;
+            }).join('')}
+          </div>
           <textarea rows="2" oninput="extractedOCRItems[${idx}].subject=this.value" class="w-full px-3 py-1.5 rounded-xl bg-[#F2F2F6] text-xs font-semibold text-canvas resize-none focus:outline-none">${escapeHtml(it.subject)}</textarea>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function removeOCRItem(idx) {
@@ -3527,7 +3639,7 @@ function jsonResponse_(obj, callback) {
         document.getElementById('edit-doc-subject').value = doc.subject || '';
         document.getElementById('edit-doc-notes').value = doc.notes || '';
         document.getElementById('edit-doc-tg-watch').checked = selectedTelegramDocIds.has(doc.id);
-        editSelectedDept = doc.department;
+        editSelectedDepts = parseDepartments(doc.department);
         editSelectedStatus = doc.status;
         deleteBtn.classList.remove('hidden');
         tgBtn.classList.remove('hidden');
@@ -3539,7 +3651,7 @@ function jsonResponse_(obj, callback) {
         document.getElementById('edit-doc-subject').value = '';
         document.getElementById('edit-doc-notes').value = '';
         document.getElementById('edit-doc-tg-watch').checked = false;
-        editSelectedDept = 'D2';
+        editSelectedDepts = ['D2'];
         editSelectedStatus = STATUS_13F;
         deleteBtn.classList.add('hidden');
         tgBtn.classList.add('hidden');
@@ -3555,15 +3667,31 @@ function jsonResponse_(obj, callback) {
     }
 
     function renderEditDeptPills() {
-      document.getElementById('edit-dept-pills').innerHTML = DEPARTMENTS.map(d => `
-        <button type="button" onclick="selectEditDept('${d}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
-          editSelectedDept === d ? 'bg-canvas text-lime' : 'bg-[#F2F2F6] text-canvas/75'
-        }">${d}</button>
-      `).join('');
+      const previewEl = document.getElementById('edit-dept-preview');
+      if (previewEl) previewEl.textContent = normalizeDepartment(editSelectedDepts);
+      document.getElementById('edit-dept-pills').innerHTML = DEPARTMENTS.map(d => {
+        const active = editSelectedDepts.includes(d);
+        return `
+        <button type="button" onclick="selectEditDept('${d}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1 transition active:scale-95 ${
+          active ? 'bg-canvas text-lime' : 'bg-[#F2F2F6] text-canvas/75'
+        }">
+          ${active ? '<i class="ph-bold ph-check text-[11px]"></i>' : ''}
+          <span>${d}</span>
+        </button>
+      `;
+      }).join('');
     }
 
     function selectEditDept(dept) {
-      editSelectedDept = dept;
+      if (editSelectedDepts.includes(dept)) {
+        if (editSelectedDepts.length === 1) {
+          showToast('ត្រូវជ្រើសយ៉ាងតិច ១ នាយកដ្ឋាន');
+          return;
+        }
+        editSelectedDepts = editSelectedDepts.filter(d => d !== dept);
+      } else {
+        editSelectedDepts = parseDepartments([...editSelectedDepts, dept]);
+      }
       renderEditDeptPills();
     }
 
@@ -3600,7 +3728,7 @@ function jsonResponse_(obj, callback) {
         id: editId || makeDocId(),
         docNumber: document.getElementById('edit-doc-number').value.trim(),
         subject: document.getElementById('edit-doc-subject').value.trim(),
-        department: editSelectedDept,
+        department: normalizeDepartment(editSelectedDepts),
         status: editSelectedStatus,
         date: document.getElementById('edit-doc-date').value || formatDateISO(new Date()),
         notes: document.getElementById('edit-doc-notes').value.trim(),
