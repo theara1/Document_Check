@@ -157,6 +157,15 @@
       animation: scanLaser 1.3s ease-in-out infinite alternate;
     }
 
+    /* Interactive Touch/Mouse Draw Surface for Region OCR */
+    .ocr-draw-surface {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -462,18 +471,29 @@
 
     <!-- ==================== TAB 3: FAST & ACCURATE OCR (ស្កែន OCR) ==================== -->
     <main id="tab-ocr" class="tab-view hidden flex-1 flex flex-col bg-canvas animate-fade-in">
-      <!-- Top Rounded Camera / Image Drop Viewfinder -->
-      <div id="ocr-drop-zone" class="relative mx-4 mt-3 h-[245px] rounded-[28px] bg-[#0D0D10] border border-surfaceBorder overflow-hidden shrink-0">
+      <!-- Top Rounded Camera / Interactive Draw-to-OCR Viewfinder -->
+      <div id="ocr-drop-zone" class="relative mx-4 mt-3 h-[285px] rounded-[28px] bg-[#0D0D10] border border-surfaceBorder overflow-hidden shrink-0">
         <video id="camera-video" autoplay playsinline class="hidden w-full h-full object-cover"></video>
         <img id="ocr-preview-img" src="" alt="រូបភាព OCR" class="hidden w-full h-full object-contain bg-[#0D0D10]" />
+        <canvas id="ocr-draw-canvas" class="hidden ocr-draw-surface w-full h-full block bg-[#0D0D10]"></canvas>
+
+        <!-- Draw Mode Floating Top Pill & Expand Button (Shown when image is loaded) -->
+        <div id="ocr-canvas-top-bar" class="hidden absolute top-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between gap-2 pointer-events-none">
+          <span id="ocr-draw-hint-badge" class="pointer-events-auto px-3 py-1 rounded-full bg-canvas/85 border border-lime/50 text-lime text-[10px] font-extrabold backdrop-blur-md">
+            គូសលើរូបដើម្បីជ្រើសតំបន់ OCR
+          </span>
+          <button type="button" onclick="openFullscreenDrawModal()" class="pointer-events-auto px-3 py-1 rounded-full bg-white text-canvas text-[10px] font-extrabold flex items-center gap-1 shadow-lg active:scale-95 transition">
+            <i class="ph-bold ph-arrows-out text-xs"></i> ពង្រីកគូស
+          </button>
+        </div>
 
         <!-- Idle Viewfinder -->
         <div id="ocr-idle-placeholder" class="w-full h-full flex flex-col items-center justify-center px-5 text-center">
           <div class="w-14 h-14 rounded-full bg-surface border border-surfaceBorder flex items-center justify-center text-lime mb-2.5">
             <i class="ph-bold ph-camera text-2xl"></i>
           </div>
-          <p class="text-sm font-extrabold text-white mb-1">ថតរូប ឬទម្លាក់រូបភាព OCR បញ្ជីកម្មវត្ថុ</p>
-          <p class="text-[11px] text-muted mb-3.5">គាំទ្រអក្សរខ្មែរ + អង់គ្លេស • ស្រង់លេខលិខិត និងបញ្ជីច្រើនជួរ</p>
+          <p class="text-sm font-extrabold text-white mb-1">ថតរូប ឬជ្រើសរូបភាព ដើម្បីគូស OCR</p>
+          <p class="text-[11px] text-muted mb-3.5">អាចគូសលើតំបន់ដែលចង់ស្កែន ឬស្កែនចន្លោះ «កម្មវត្ថុ៖ ... ។»</p>
           <div class="flex items-center gap-2 flex-wrap justify-center">
             <button onclick="startLiveCamera()" class="px-4 py-2 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
               <i class="ph-bold ph-camera"></i> បើកកាមេរ៉ា
@@ -502,7 +522,7 @@
           </div>
           <div class="flex items-center justify-center pb-1">
             <button onclick="captureCameraPhoto()" class="px-6 py-2.5 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center gap-2 shadow-xl active:scale-95 transition">
-              <i class="ph-bold ph-camera text-base"></i> ថត និងស្កែនឥឡូវ
+              <i class="ph-bold ph-camera text-base"></i> ថតរូបដើម្បីគូស OCR
             </button>
           </div>
         </div>
@@ -514,6 +534,40 @@
             <i class="ph-bold ph-spinner animate-spin text-base"></i>
             <span id="ocr-scan-status">កំពុងស្កែនអក្សរ...</span>
           </div>
+        </div>
+      </div>
+
+      <!-- Interactive Draw-to-OCR Controls Strip (Shown when an image is loaded) -->
+      <div id="ocr-draw-toolbar" class="hidden mx-4 mt-2.5 bg-surface border border-surfaceBorder rounded-[24px] p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <!-- Draw Tool: Box vs Brush -->
+          <div class="flex items-center gap-1 bg-canvas p-1 rounded-full">
+            <button type="button" onclick="setOCRDrawTool('box')" data-draw-tool="box" class="ocr-draw-tool-btn px-3 py-1 rounded-full text-[10px] font-extrabold bg-lime text-canvas flex items-center gap-1 transition">
+              <i class="ph-bold ph-bounding-box text-xs"></i> គូសប្រអប់
+            </button>
+            <button type="button" onclick="setOCRDrawTool('brush')" data-draw-tool="brush" class="ocr-draw-tool-btn px-3 py-1 rounded-full text-[10px] font-bold text-muted flex items-center gap-1 transition">
+              <i class="ph-bold ph-highlighter text-xs"></i> គូសប៊ិច
+            </button>
+          </div>
+
+          <!-- Region Target: Auto / Subject / DocNumber -->
+          <div class="flex items-center gap-1 bg-canvas p-1 rounded-full">
+            <button type="button" onclick="setOCRDrawTarget('auto')" data-draw-target="auto" class="ocr-draw-target-btn px-2 py-1 rounded-full text-[10px] font-extrabold bg-lavender text-canvas transition">ស្វ័យប្រវត្តិ</button>
+            <button type="button" onclick="setOCRDrawTarget('subject')" data-draw-target="subject" class="ocr-draw-target-btn px-2 py-1 rounded-full text-[10px] font-bold text-muted transition">កម្មវត្ថុ</button>
+            <button type="button" onclick="setOCRDrawTarget('docNumber')" data-draw-target="docNumber" class="ocr-draw-target-btn px-2 py-1 rounded-full text-[10px] font-bold text-muted transition">លេខលិខិត</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="ocr-scan-region-btn" type="button" onclick="scanSelectedOCRRegion()" class="flex-1 py-2.5 px-3 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="ph-bold ph-scan text-sm"></i> ស្កែនតំបន់គូស
+          </button>
+          <button type="button" onclick="scanFullOCRImage()" class="py-2.5 px-3.5 rounded-full bg-white text-canvas text-[11px] font-extrabold active:scale-95 transition shrink-0">
+            ស្កែនទាំងមូល
+          </button>
+          <button type="button" onclick="clearOCRDrawSelection()" title="សម្អាតតំបន់គូស" class="w-10 h-10 rounded-full bg-canvas border border-surfaceBorder text-white flex items-center justify-center active:scale-90 transition shrink-0">
+            <i class="ph-bold ph-eraser text-base"></i>
+          </button>
         </div>
       </div>
 
@@ -1848,58 +1902,58 @@ function jsonResponse_(obj, callback) {
               id="tg-send-title"
               type="text"
               oninput="renderTelegramSendPreview()"
-              placeholder="📢 ជូនដំណឹងឯកសារចេញ"
-              class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F6] text-xs font-bold text-canvas focus:outline-none focus:ring-2 focus:ring-lavender"
-            />
-          </div>
-
-          <!-- Format Selector (Combined vs Individual) -->
-          <div class="grid grid-cols-2 gap-1.5 bg-[#F2F2F6] p-1 rounded-full mb-3">
-            <button type="button" onclick="setTgSendFormatMode('combined')" data-tg-fmt="combined" class="tg-fmt-btn py-2 rounded-full text-[11px] font-extrabold bg-canvas text-lime transition">
-              សាររួម ១ ប្រអប់
-            </button>
-            <button type="button" onclick="setTgSendFormatMode('individual')" data-tg-fmt="individual" class="tg-fmt-btn py-2 rounded-full text-[11px] font-bold text-canvas/65 transition">
-              ផ្ញើដាច់ម្តង ១ ឯកសារ
-            </button>
-          </div>
-
-          <!-- Selected Documents Chip List -->
-          <div class="mb-3">
-            <div class="text-[11px] font-extrabold text-canvas/70 mb-1.5">ឯកសារដែលបានជ្រើស៖</div>
-            <div id="tg-send-selected-list" class="space-y-1.5 max-h-[150px] overflow-y-auto"></div>
-          </div>
-
-          <!-- Live Message Preview -->
-          <div class="mb-3">
-            <div class="text-[11px] font-extrabold text-canvas/70 mb-1">មើលគំរូសារបច្ចុប្បន្នភាពចុងក្រោយ (Preview)៖</div>
-            <pre id="tg-send-preview" class="p-3 rounded-2xl bg-canvas text-lime text-[11px] font-khmer whitespace-pre-wrap leading-relaxed max-h-[160px] overflow-y-auto"></pre>
-          </div>
-
-          <!-- Send Options: Sync Latest & Keep Selected -->
-          <div class="space-y-2 bg-[#F2F2F6] rounded-2xl p-3">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input id="tg-sync-before-send" type="checkbox" checked class="w-4 h-4 accent-[#161618] shrink-0" />
-              <span class="text-[11px] font-bold text-canvas">ទាញទិន្នន័យចុងក្រោយពី Webhook មុនផ្ញើ (បើកំពុងភ្ជាប់)</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input id="tg-keep-selected" type="checkbox" checked class="w-4 h-4 accent-[#161618] shrink-0" />
-              <span class="text-[11px] font-bold text-canvas">រក្សាការ Select ទុក ដើម្បីបន្តផ្ញើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិពេលកែ ឬប្តូរលំហូរ</span>
-            </label>
+    <!-- ==================== MODAL: FULLSCREEN DRAW-TO-OCR (IPHONE 17 PRO PRECISION) ==================== -->
+    <div id="ocr-fullscreen-draw-modal" class="hidden fixed inset-0 z-[58] bg-canvas text-white flex flex-col">
+      <!-- Safe Top Header -->
+      <div class="ios-safe-top px-4 pb-3 border-b border-surfaceBorder flex items-center justify-between gap-2 shrink-0 bg-canvas">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-full bg-lime text-canvas flex items-center justify-center shrink-0">
+            <i class="ph-bold ph-highlighter text-base"></i>
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">គូសលើរូបដើម្បី OCR</div>
+            <div class="text-[10px] text-muted truncate">អូសម្រាមដៃលើតំបន់អក្សរដែលចង់ស្កែន</div>
           </div>
         </div>
+        <button type="button" onclick="closeFullscreenDrawModal()" class="w-9 h-9 rounded-full bg-surface border border-surfaceBorder text-white flex items-center justify-center shrink-0 active:scale-90 transition">
+          <i class="ph-bold ph-x text-base"></i>
+        </button>
+      </div>
 
-        <!-- Pinned Bottom Action Bar (Always Above iPhone Home Indicator) -->
-        <div class="px-4 pt-3 ios-safe-sheet-pb border-t border-[#F2F2F6] bg-white shrink-0">
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="closeTelegramSendModal()" class="py-3 rounded-full bg-[#F2F2F6] text-canvas text-xs font-extrabold active:scale-95 transition">
-              បោះបង់
-            </button>
-            <button id="tg-confirm-send-btn" type="button" onclick="confirmSendSelectedToTelegram()" class="col-span-2 py-3 rounded-full bg-canvas text-lime text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
-              <i class="ph-bold ph-paper-plane-right text-sm shrink-0"></i>
-              <span id="tg-confirm-send-label" class="truncate">ផ្ញើបច្ចុប្បន្នភាពទៅ Group</span>
-            </button>
-          </div>
+      <!-- Tool & Target Selector Bar -->
+      <div class="px-4 py-2.5 bg-surface/80 border-b border-surfaceBorder flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1 bg-canvas p-1 rounded-full">
+          <button type="button" onclick="setOCRDrawTool('box')" data-draw-tool="box" class="ocr-draw-tool-btn px-3 py-1 rounded-full text-[10px] font-extrabold bg-lime text-canvas flex items-center gap-1 transition">
+            <i class="ph-bold ph-bounding-box text-xs"></i> គូសប្រអប់
+          </button>
+          <button type="button" onclick="setOCRDrawTool('brush')" data-draw-tool="brush" class="ocr-draw-tool-btn px-3 py-1 rounded-full text-[10px] font-bold text-muted flex items-center gap-1 transition">
+            <i class="ph-bold ph-highlighter text-xs"></i> គូសប៊ិច
+          </button>
         </div>
+
+        <div class="flex items-center gap-1 bg-canvas p-1 rounded-full">
+          <button type="button" onclick="setOCRDrawTarget('auto')" data-draw-target="auto" class="ocr-draw-target-btn px-2 py-1 rounded-full text-[10px] font-extrabold bg-lavender text-canvas transition">ស្វ័យប្រវត្តិ</button>
+          <button type="button" onclick="setOCRDrawTarget('subject')" data-draw-target="subject" class="ocr-draw-target-btn px-2 py-1 rounded-full text-[10px] font-bold text-muted transition">កម្មវត្ថុ</button>
+          <button type="button" onclick="setOCRDrawTarget('docNumber')" data-draw-target="docNumber" class="ocr-draw-target-btn px-2 py-1 rounded-full text-[10px] font-bold text-muted transition">លេខលិខិត</button>
+        </div>
+      </div>
+
+      <!-- Large Interactive Drawing Canvas -->
+      <div class="flex-1 relative bg-[#0A0A0C] overflow-hidden">
+        <canvas id="ocr-fs-canvas" class="ocr-draw-surface w-full h-full block"></canvas>
+      </div>
+
+      <!-- Pinned Bottom Action Bar -->
+      <div class="px-4 pt-3 ios-safe-sheet-pb bg-canvas border-t border-surfaceBorder flex items-center gap-2 shrink-0">
+        <button type="button" onclick="clearOCRDrawSelection()" class="px-3.5 py-3 rounded-full bg-surface border border-surfaceBorder text-white text-xs font-extrabold active:scale-95 transition shrink-0">
+          សម្អាត
+        </button>
+        <button type="button" onclick="closeFullscreenDrawModal(); scanFullOCRImage();" class="px-3.5 py-3 rounded-full bg-white text-canvas text-xs font-extrabold active:scale-95 transition shrink-0">
+          ស្កែនទាំងមូល
+        </button>
+        <button type="button" onclick="confirmFullscreenRegionOCR()" class="flex-1 py-3 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <i class="ph-bold ph-scan text-sm"></i> ស្កែនតំបន់គូស
+        </button>
       </div>
     </div>
 
@@ -2542,6 +2596,12 @@ function jsonResponse_(obj, callback) {
     // OCR State
     let cameraStream = null;
     let extractedOCRItems = [];
+    let ocrSourceImage = null; // HTMLImageElement | HTMLCanvasElement for region drawing
+    let ocrDrawTool = 'box'; // 'box' | 'brush'
+    let ocrDrawTarget = 'auto'; // 'auto' | 'subject' | 'docNumber'
+    let ocrSelection = null; // { type: 'box', x1, y1, x2, y2 } | { type: 'brush', strokes: [[{x,y}]] }
+    let ocrIsDrawing = false;
+    let ocrActiveCanvas = null;
 
     // Sync Runtime
     let syncTimerId = null;
@@ -2610,6 +2670,7 @@ function jsonResponse_(obj, callback) {
       loadWebhookUI();
       renderWebhookLogs();
       setupDropZone();
+      setupOCRDrawCanvases();
       setupRealtimePolling();
       updateTelegramStatusDot();
 
@@ -3224,8 +3285,13 @@ function jsonResponse_(obj, callback) {
       }
       document.getElementById('camera-video').classList.add('hidden');
       document.getElementById('camera-active-overlay').classList.add('hidden');
-      if (document.getElementById('ocr-preview-img').classList.contains('hidden')) {
+      if (!ocrSourceImage) {
         document.getElementById('ocr-idle-placeholder').classList.remove('hidden');
+      } else {
+        document.getElementById('ocr-draw-canvas').classList.remove('hidden');
+        document.getElementById('ocr-canvas-top-bar').classList.remove('hidden');
+        document.getElementById('ocr-draw-toolbar').classList.remove('hidden');
+        renderAllOCRDrawCanvases();
       }
     }
 
@@ -3233,9 +3299,12 @@ function jsonResponse_(obj, callback) {
       const video = document.getElementById('camera-video');
       const sourceW = video.videoWidth || 1280;
       const sourceH = video.videoHeight || 720;
-      const processedUrl = preprocessImageToCanvas(video, sourceW, sourceH);
+      const snap = document.createElement('canvas');
+      snap.width = sourceW;
+      snap.height = sourceH;
+      snap.getContext('2d').drawImage(video, 0, 0, sourceW, sourceH);
       stopLiveCamera();
-      runTesseractOCR(processedUrl);
+      loadImageIntoOCRDrawCanvas(snap);
     }
 
     function handleImageUpload(event) {
@@ -3249,25 +3318,402 @@ function jsonResponse_(obj, callback) {
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const processedUrl = preprocessImageToCanvas(img, img.width, img.height);
-          runTesseractOCR(processedUrl);
+          loadImageIntoOCRDrawCanvas(img);
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    // Offscreen Canvas Image Enhancement (Resize max 1600px + Grayscale + High-Contrast Sharpening)
-    function preprocessImageToCanvas(sourceEl, srcW, srcH) {
+    // ==================== INTERACTIVE DRAW-TO-OCR CANVAS ENGINE ====================
+    function setupOCRDrawCanvases() {
+      ['ocr-draw-canvas', 'ocr-fs-canvas'].forEach(id => {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        canvas.addEventListener('pointerdown', (e) => handleOCRPointerDown(e, canvas));
+        canvas.addEventListener('pointermove', (e) => handleOCRPointerMove(e, canvas));
+        canvas.addEventListener('pointerup', (e) => handleOCRPointerUp(e, canvas));
+        canvas.addEventListener('pointercancel', (e) => handleOCRPointerUp(e, canvas));
+      });
+      window.addEventListener('resize', () => {
+        if (ocrSourceImage) renderAllOCRDrawCanvases();
+      });
+    }
+
+    function getOCRSourceDims() {
+      if (!ocrSourceImage) return { srcW: 0, srcH: 0 };
+      const srcW = ocrSourceImage.naturalWidth || ocrSourceImage.width || 0;
+      const srcH = ocrSourceImage.naturalHeight || ocrSourceImage.height || 0;
+      return { srcW, srcH };
+    }
+
+    function getCanvasImageLayout(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const { srcW, srcH } = getOCRSourceDims();
+      if (!rect.width || !rect.height || !srcW || !srcH) {
+        return { cssW: rect.width || 0, cssH: rect.height || 0, drawW: 0, drawH: 0, offsetX: 0, offsetY: 0 };
+      }
+      const scale = Math.min(rect.width / srcW, rect.height / srcH);
+      const drawW = srcW * scale;
+      const drawH = srcH * scale;
+      const offsetX = (rect.width - drawW) / 2;
+      const offsetY = (rect.height - drawH) / 2;
+      return { cssW: rect.width, cssH: rect.height, drawW, drawH, offsetX, offsetY };
+    }
+
+    function loadImageIntoOCRDrawCanvas(imgOrCanvas) {
+      ocrSourceImage = imgOrCanvas;
+      ocrSelection = null;
+      ocrIsDrawing = false;
+
+      document.getElementById('ocr-idle-placeholder').classList.add('hidden');
+      document.getElementById('ocr-preview-img').classList.add('hidden');
+      document.getElementById('ocr-draw-canvas').classList.remove('hidden');
+      document.getElementById('ocr-canvas-top-bar').classList.remove('hidden');
+      document.getElementById('ocr-draw-toolbar').classList.remove('hidden');
+
+      updateOCRDrawHint();
+      requestAnimationFrame(() => renderAllOCRDrawCanvases());
+      showToast('រួចរាល់! សូមគូសលើរូបត្រង់តំបន់អក្សរ រួចចុច «ស្កែនតំបន់គូស»');
+    }
+
+    function setOCRDrawTool(tool) {
+      ocrDrawTool = tool;
+      document.querySelectorAll('.ocr-draw-tool-btn').forEach(btn => {
+        const active = btn.dataset.drawTool === tool;
+        btn.className = active
+          ? 'ocr-draw-tool-btn px-3 py-1 rounded-full text-[10px] font-extrabold bg-lime text-canvas flex items-center gap-1 transition'
+          : 'ocr-draw-tool-btn px-3 py-1 rounded-full text-[10px] font-bold text-muted flex items-center gap-1 transition';
+      });
+      updateOCRDrawHint();
+    }
+
+    function setOCRDrawTarget(target) {
+      ocrDrawTarget = target;
+      document.querySelectorAll('.ocr-draw-target-btn').forEach(btn => {
+        const active = btn.dataset.drawTarget === target;
+        btn.className = active
+          ? 'ocr-draw-target-btn px-2 py-1 rounded-full text-[10px] font-extrabold bg-lavender text-canvas transition'
+          : 'ocr-draw-target-btn px-2 py-1 rounded-full text-[10px] font-bold text-muted transition';
+      });
+    }
+
+    function updateOCRDrawHint() {
+      const badge = document.getElementById('ocr-draw-hint-badge');
+      if (!badge) return;
+      if (hasValidOCRSelection()) {
+        badge.textContent = 'បានគូសតំបន់រួច • ចុច «ស្កែនតំបន់គូស»';
+      } else {
+        badge.textContent = ocrDrawTool === 'brush'
+          ? 'អូសគូសប៊ិចលើអក្សរដើម្បី OCR'
+          : 'អូសគូសប្រអប់លើអក្សរដើម្បី OCR';
+      }
+    }
+
+    function pointerToNormCoords(e, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const layout = getCanvasImageLayout(canvas);
+      if (!layout.drawW || !layout.drawH) return null;
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      const nx = Math.max(0, Math.min(1, (cx - layout.offsetX) / layout.drawW));
+      const ny = Math.max(0, Math.min(1, (cy - layout.offsetY) / layout.drawH));
+      return { x: nx, y: ny };
+    }
+
+    function handleOCRPointerDown(e, canvas) {
+      if (!ocrSourceImage) return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      const pt = pointerToNormCoords(e, canvas);
+      if (!pt) return;
+
+      ocrIsDrawing = true;
+      ocrActiveCanvas = canvas;
+
+      if (ocrDrawTool === 'box') {
+        ocrSelection = { type: 'box', x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
+      } else {
+        if (!ocrSelection || ocrSelection.type !== 'brush') {
+          ocrSelection = { type: 'brush', strokes: [[pt]] };
+        } else {
+          ocrSelection.strokes.push([pt]);
+        }
+      }
+      renderAllOCRDrawCanvases();
+    }
+
+    function handleOCRPointerMove(e, canvas) {
+      if (!ocrIsDrawing || ocrActiveCanvas !== canvas || !ocrSelection) return;
+      e.preventDefault();
+      const pt = pointerToNormCoords(e, canvas);
+      if (!pt) return;
+
+      if (ocrSelection.type === 'box') {
+        ocrSelection.x2 = pt.x;
+        ocrSelection.y2 = pt.y;
+      } else if (ocrSelection.type === 'brush' && ocrSelection.strokes.length > 0) {
+        const curStroke = ocrSelection.strokes[ocrSelection.strokes.length - 1];
+        const last = curStroke[curStroke.length - 1];
+        if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) > 0.004) {
+          curStroke.push(pt);
+        }
+      }
+      renderAllOCRDrawCanvases();
+    }
+
+    function handleOCRPointerUp(e, canvas) {
+      if (!ocrIsDrawing || ocrActiveCanvas !== canvas) return;
+      ocrIsDrawing = false;
+      ocrActiveCanvas = null;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      // If user accidentally tapped without dragging in box mode, clear tiny selection
+      if (ocrSelection && ocrSelection.type === 'box') {
+        const w = Math.abs(ocrSelection.x2 - ocrSelection.x1);
+        const h = Math.abs(ocrSelection.y2 - ocrSelection.y1);
+        if (w < 0.015 && h < 0.015) {
+          ocrSelection = null;
+        }
+      }
+      updateOCRDrawHint();
+      renderAllOCRDrawCanvases();
+    }
+
+    function getSelectionNormalizedRect() {
+      if (!ocrSelection) return null;
+      if (ocrSelection.type === 'box') {
+        const minX = Math.min(ocrSelection.x1, ocrSelection.x2);
+        const maxX = Math.max(ocrSelection.x1, ocrSelection.x2);
+        const minY = Math.min(ocrSelection.y1, ocrSelection.y2);
+        const maxY = Math.max(ocrSelection.y1, ocrSelection.y2);
+        if (maxX - minX < 0.015 && maxY - minY < 0.015) return null;
+        // Pad very thin horizontal/vertical swipes so single-line text is never clipped
+        const padY = (maxY - minY) < 0.04 ? 0.025 : 0;
+        const padX = (maxX - minX) < 0.04 ? 0.02 : 0;
+        return {
+          minX: Math.max(0, minX - padX),
+          minY: Math.max(0, minY - padY),
+          maxX: Math.min(1, maxX + padX),
+          maxY: Math.min(1, maxY + padY)
+        };
+      }
+      if (ocrSelection.type === 'brush' && Array.isArray(ocrSelection.strokes) && ocrSelection.strokes.length > 0) {
+        let minX = 1, minY = 1, maxX = 0, maxY = 0, count = 0;
+        ocrSelection.strokes.forEach(stroke => {
+          stroke.forEach(p => {
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+            count++;
+          });
+        });
+        if (count === 0) return null;
+        const pad = 0.028;
+        return {
+          minX: Math.max(0, minX - pad),
+          minY: Math.max(0, minY - pad),
+          maxX: Math.min(1, maxX + pad),
+          maxY: Math.min(1, maxY + pad)
+        };
+      }
+      return null;
+    }
+
+    function hasValidOCRSelection() {
+      return !!getSelectionNormalizedRect();
+    }
+
+    function renderOCRDrawCanvas(canvas) {
+      if (!canvas || canvas.classList.contains('hidden')) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#0D0D10';
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      if (!ocrSourceImage) {
+        ctx.restore();
+        return;
+      }
+
+      const layout = getCanvasImageLayout(canvas);
+      ctx.drawImage(ocrSourceImage, layout.offsetX, layout.offsetY, layout.drawW, layout.drawH);
+
+      const selRect = getSelectionNormalizedRect();
+
+      if (ocrSelection && ocrSelection.type === 'brush' && ocrSelection.strokes.length > 0) {
+        // Draw glowing Acid Lime highlighter strokes
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(227, 245, 101, 0.42)';
+        ctx.lineWidth = Math.max(14, layout.drawW * 0.045);
+        ocrSelection.strokes.forEach(stroke => {
+          if (stroke.length === 0) return;
+          ctx.beginPath();
+          const p0x = layout.offsetX + stroke[0].x * layout.drawW;
+          const p0y = layout.offsetY + stroke[0].y * layout.drawH;
+          ctx.moveTo(p0x, p0y);
+          for (let i = 1; i < stroke.length; i++) {
+            ctx.lineTo(layout.offsetX + stroke[i].x * layout.drawW, layout.offsetY + stroke[i].y * layout.drawH);
+          }
+          if (stroke.length === 1) ctx.lineTo(p0x + 0.5, p0y + 0.5);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      if (selRect) {
+        const rx = layout.offsetX + selRect.minX * layout.drawW;
+        const ry = layout.offsetY + selRect.minY * layout.drawH;
+        const rw = (selRect.maxX - selRect.minX) * layout.drawW;
+        const rh = (selRect.maxY - selRect.minY) * layout.drawH;
+
+        // Dim area outside selection so selected OCR zone pops clearly
+        ctx.save();
+        ctx.fillStyle = 'rgba(10, 10, 14, 0.54)';
+        ctx.beginPath();
+        ctx.rect(layout.offsetX, layout.offsetY, layout.drawW, layout.drawH);
+        ctx.rect(rx, ry, rw, rh);
+        ctx.fill('evenodd');
+
+        // Acid Lime dashed border + corner accents
+        ctx.strokeStyle = '#E3F565';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash(ocrSelection?.type === 'brush' ? [6, 4] : []);
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.setLineDash([]);
+
+        // Corner L-brackets
+        const cLen = Math.min(14, rw / 3, rh / 3);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 3;
+        const corners = [
+          [rx, ry + cLen, rx, ry, rx + cLen, ry],
+          [rx + rw - cLen, ry, rx + rw, ry, rx + rw, ry + cLen],
+          [rx, ry + rh - cLen, rx, ry + rh, rx + cLen, ry + rh],
+          [rx + rw - cLen, ry + rh, rx + rw, ry + rh, rx + rw, ry + rh - cLen]
+        ];
+        corners.forEach(([x1, y1, x2, y2, x3, y3]) => {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function renderAllOCRDrawCanvases() {
+      renderOCRDrawCanvas(document.getElementById('ocr-draw-canvas'));
+      const fsModal = document.getElementById('ocr-fullscreen-draw-modal');
+      if (fsModal && !fsModal.classList.contains('hidden')) {
+        renderOCRDrawCanvas(document.getElementById('ocr-fs-canvas'));
+      }
+    }
+
+    function clearOCRDrawSelection() {
+      ocrSelection = null;
+      updateOCRDrawHint();
+      renderAllOCRDrawCanvases();
+    }
+
+    function openFullscreenDrawModal() {
+      if (!ocrSourceImage) {
+        showToast('សូមថតរូប ឬជ្រើសរើសរូបភាពជាមុនសិន', true);
+        return;
+      }
+      document.getElementById('ocr-fullscreen-draw-modal').classList.remove('hidden');
+      requestAnimationFrame(() => renderAllOCRDrawCanvases());
+    }
+
+    function closeFullscreenDrawModal() {
+      document.getElementById('ocr-fullscreen-draw-modal').classList.add('hidden');
+      requestAnimationFrame(() => renderAllOCRDrawCanvases());
+    }
+
+    function confirmFullscreenRegionOCR() {
+      if (!hasValidOCRSelection()) {
+        showToast('សូមគូសលើតំបន់អក្សរជាមុនសិន ឬចុច «ស្កែនទាំងមូល»', true);
+        return;
+      }
+      closeFullscreenDrawModal();
+      scanSelectedOCRRegion();
+    }
+
+    function scanSelectedOCRRegion() {
+      if (!ocrSourceImage) {
+        showToast('សូមថតរូប ឬជ្រើសរើសរូបភាពជាមុនសិន', true);
+        return;
+      }
+      const selRect = getSelectionNormalizedRect();
+      if (!selRect) {
+        showToast('សូមអូសគូសលើរូបត្រង់តំបន់ដែលចង់ OCR ជាមុនសិន', true);
+        return;
+      }
+      const { srcW, srcH } = getOCRSourceDims();
+      const crop = {
+        sx: Math.floor(selRect.minX * srcW),
+        sy: Math.floor(selRect.minY * srcH),
+        sw: Math.max(12, Math.ceil((selRect.maxX - selRect.minX) * srcW)),
+        sh: Math.max(12, Math.ceil((selRect.maxY - selRect.minY) * srcH))
+      };
+      const processedUrl = preprocessImageToCanvas(ocrSourceImage, srcW, srcH, crop);
+      runTesseractOCR(processedUrl, { isRegion: true, target: ocrDrawTarget });
+    }
+
+    function scanFullOCRImage() {
+      if (!ocrSourceImage) {
+        showToast('សូមថតរូប ឬជ្រើសរើសរូបភាពជាមុនសិន', true);
+        return;
+      }
+      const { srcW, srcH } = getOCRSourceDims();
+      const processedUrl = preprocessImageToCanvas(ocrSourceImage, srcW, srcH, null);
+      runTesseractOCR(processedUrl, { isRegion: false, target: 'auto' });
+    }
+
+    // Offscreen Canvas Image Enhancement (Optional Crop + Upscale Small Crops + White Padding + Grayscale + High-Contrast Sharpening)
+    function preprocessImageToCanvas(sourceEl, srcW, srcH, cropRect = null) {
       const canvas = document.getElementById('ocr-canvas');
-      const maxW = 1600;
-      const scale = Math.min(1, maxW / Math.max(1, srcW));
-      const w = Math.round(srcW * scale);
-      const h = Math.round(srcH * scale);
+      const sx = cropRect ? cropRect.sx : 0;
+      const sy = cropRect ? cropRect.sy : 0;
+      const sw = cropRect ? cropRect.sw : srcW;
+      const sh = cropRect ? cropRect.sh : srcH;
+
+      const maxDim = 1600;
+      let scale = Math.min(1, maxDim / Math.max(1, sw, sh));
+      // Upscale small drawn regions so Khmer diacritics & sub-consonants read clearly
+      if (cropRect && Math.max(sw, sh) < 900) {
+        scale = Math.min(2.2, maxDim / Math.max(1, sw, sh));
+      }
+
+      const pad = cropRect ? 18 : 0;
+      const drawW = Math.max(1, Math.round(sw * scale));
+      const drawH = Math.max(1, Math.round(sh * scale));
+      const w = drawW + pad * 2;
+      const h = drawH + pad * 2;
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(sourceEl, 0, 0, w, h);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(sourceEl, sx, sy, sw, sh, pad, pad, drawW, drawH);
 
       const enhance = document.getElementById('ocr-enhance-toggle')?.checked;
       if (enhance) {
@@ -3311,31 +3757,37 @@ function jsonResponse_(obj, callback) {
         ctx.putImageData(imgData, 0, 0);
       }
 
-      return canvas.toDataURL('image/jpeg', 0.9);
+      return canvas.toDataURL('image/jpeg', 0.92);
     }
 
     function runSampleOCRDemo() {
-      const sampleText = [
-        '១. លេខ ០៤៦/២៦ - សំណើសុំគោលការណ៍រៀបចំសិក្ខាសាលាផ្សព្វផ្សាយប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថល (D2+D3+D4)',
-        '២. លេខ ០៤៧/២៦ - របាយការណ៍វឌ្ឍនភាពការងារត្រួតពិនិត្យឯកសារចេញប្រចាំសប្តាហ៍ (DSG)',
-        '៣. No. 048/26 - លិខិតស្នើសុំបញ្ជាក់ការអនុវត្តគម្រោងជួសជុលប្រព័ន្ធបណ្តាញការិយាល័យ (D4+D5)'
-      ].join('\n');
+      const sampleText = ocrParseMode === 'bulk'
+        ? [
+            '១. លេខ ០៤៦/២៦ កម្មវត្ថុ៖ សំណើសុំគោលការណ៍រៀបចំសិក្ខាសាលាផ្សព្វផ្សាយប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថល។ (D2+D3+D4)',
+            '២. លេខ ០៤៧/២៦ កម្មវត្ថុ៖ របាយការណ៍វឌ្ឍនភាពការងារត្រួតពិនិត្យឯកសារចេញប្រចាំសប្តាហ៍។ (DSG)',
+            '៣. No. 048/26 កម្មវត្ថុ៖ លិខិតស្នើសុំបញ្ជាក់ការអនុវត្តគម្រោងជួសជុលប្រព័ន្ធបណ្តាញការិយាល័យ។ (D4+D5)'
+          ].join('\n')
+        : [
+            'លេខ ០៤៦/២៦ (D2+D3+D4)',
+            'កម្មវត្ថុ៖ សំណើសុំគោលការណ៍រៀបចំសិក្ខាសាលាផ្សព្វផ្សាយ',
+            'ប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថលប្រចាំឆ្នាំ២០២៦។',
+            'យោង៖ ១. លិខិតលេខ ០១២/២៦ ចុះថ្ងៃទី០១ ខែធ្នូ ឆ្នាំ២០២៦',
+            '២. កំណត់ហេតុប្រជុំពិភាក្សាការងារប្រចាំសប្តាហ៍'
+          ].join('\n');
 
       document.getElementById('ocr-raw-text').value = sampleText;
       extractedOCRItems = parseKhmerOCRText(sampleText);
       renderOCRResults('ស្កែនគំរូរួចរាល់');
-      showToast(`បានស្រង់បញ្ជីគំរូ ${extractedOCRItems.length} ឯកសារ!`);
+      showToast(`បានស្រង់កម្មវត្ថុគំរូ ${extractedOCRItems.length} ឯកសារ!`);
     }
 
-    async function runTesseractOCR(dataUrl) {
-      const previewImg = document.getElementById('ocr-preview-img');
-      previewImg.src = dataUrl;
-      previewImg.classList.remove('hidden');
+    async function runTesseractOCR(dataUrl, options = {}) {
+      const { isRegion = false, target = 'auto' } = options;
       document.getElementById('ocr-idle-placeholder').classList.add('hidden');
       document.getElementById('ocr-scanning-overlay').classList.remove('hidden');
 
       const statusEl = document.getElementById('ocr-scan-status');
-      statusEl.textContent = 'កំពុងកែលម្អរូបភាព...';
+      statusEl.textContent = isRegion ? 'កំពុងស្កែនតំបន់ដែលបានគូស...' : 'កំពុងកែលម្អរូបភាព...';
       const startTime = performance.now();
 
       try {
@@ -3345,7 +3797,7 @@ function jsonResponse_(obj, callback) {
             if (m.status.includes('loading') || m.status.includes('initializing')) {
               statusEl.textContent = 'កំពុងទាញយកម៉ាស៊ីនអានអក្សរ...';
             } else if (m.status === 'recognizing text') {
-              statusEl.textContent = 'កំពុងស្កែនអក្សរខ្មែរ-អង់គ្លេស...';
+              statusEl.textContent = isRegion ? 'កំពុងអានអក្សរក្នុងតំបន់គូស...' : 'កំពុងស្កែនអក្សរខ្មែរ-អង់គ្លេស...';
             }
           }
         });
@@ -3357,10 +3809,83 @@ function jsonResponse_(obj, callback) {
         const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
         document.getElementById('ocr-scanning-overlay').classList.add('hidden');
 
+        if (!rawText) {
+          showToast('រកមិនឃើញអក្សរក្នុងតំបន់នេះទេ សូមគូសឱ្យចំអក្សរម្តងទៀត', true);
+          return;
+        }
+
+        // Case 1: User explicitly drew over a Document Number
+        if (isRegion && target === 'docNumber') {
+          const numMatch = rawText.match(/(?:លេខ|No\.?|Ref\.?)?\s*[:៖]?\s*([០-៩0-9]{1,5}(?:\s*\/\s*[០-៩0-9]{2,4})?)/i);
+          const cleanedNum = (numMatch && numMatch[1] ? numMatch[1] : rawText).replace(/\s+/g, '').trim();
+          if (extractedOCRItems.length > 0) {
+            extractedOCRItems[0].docNumber = cleanedNum;
+          } else {
+            extractedOCRItems = [{
+              docNumber: cleanedNum,
+              subject: '',
+              department: normalizeDepartment(ocrDefaultDepts),
+              status: document.getElementById('ocr-status-select').value
+            }];
+          }
+          renderOCRResults(`ស្កែនលេខលិខិតរួច (${elapsed}s)`);
+          showToast(`បានស្កែនលេខលិខិត៖ ${cleanedNum}`);
+          return;
+        }
+
+        // Case 2: Drawn region for Subject or Auto
+        if (isRegion) {
+          const strictParsed = target === 'auto' ? parseKhmerOCRText(rawText) : [];
+          if (strictParsed.length > 0) {
+            // Preserve previously scanned docNumber if item[0] had empty subject
+            if (extractedOCRItems.length === 1 && !extractedOCRItems[0].subject && extractedOCRItems[0].docNumber) {
+              strictParsed[0].docNumber = extractedOCRItems[0].docNumber;
+            }
+            extractedOCRItems = strictParsed;
+            renderOCRResults(`ស្កែនតំបន់គូសរួច (${elapsed}s)`);
+            showToast(`ស្កែនបាន ${strictParsed.length} ឯកសារ (${elapsed}s)`);
+            return;
+          }
+
+          // Direct cleaned text from the user's drawn region
+          let cleanedSubject = rawText
+            .replace(/^កម្ម\s*វត្ថុ\s*[៖:]\s*/i, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (cleanedSubject.includes('។')) {
+            cleanedSubject = cleanedSubject.split('។')[0].trim();
+          }
+
+          if (!cleanedSubject) {
+            showToast('រកមិនឃើញកម្មវត្ថុក្នុងតំបន់គូសទេ សូមគូសម្តងទៀត', true);
+            return;
+          }
+
+          if (extractedOCRItems.length === 1 && !extractedOCRItems[0].subject) {
+            extractedOCRItems[0].subject = cleanedSubject;
+          } else {
+            const existingDocNum = (extractedOCRItems.length === 1 && target === 'subject' && extractedOCRItems[0].docNumber)
+              ? extractedOCRItems[0].docNumber
+              : generateNextDocNumStr(0);
+            extractedOCRItems = [{
+              docNumber: existingDocNum,
+              subject: cleanedSubject,
+              department: normalizeDepartment(ocrDefaultDepts),
+              status: document.getElementById('ocr-status-select').value
+            }];
+          }
+          renderOCRResults(`ស្កែនតំបន់គូសរួច (${elapsed}s)`);
+          showToast(`បានស្រង់កម្មវត្ថុពីតំបន់គូស (${elapsed}s)`);
+          return;
+        }
+
+        // Case 3: Full-image scan strictly captures ONLY between «កម្មវត្ថុ៖» and «។»
         const parsed = parseKhmerOCRText(rawText);
         if (parsed.length === 0) {
+          extractedOCRItems = [];
+          renderOCRResults('រកមិនឃើញ «កម្មវត្ថុ៖ ... ។»');
           document.getElementById('ocr-raw-details').open = true;
-          showToast('រកមិនឃើញអក្សរច្បាស់ទេ សូមកែក្នុងប្រអប់អត្ថបទដើម ឬថតម្តងទៀត', true);
+          showToast('រកមិនឃើញចន្លោះ «កម្មវត្ថុ៖ ... ។» — សូមសាកល្បងគូសលើអក្សរផ្ទាល់', true);
           return;
         }
 
@@ -3380,17 +3905,29 @@ function jsonResponse_(obj, callback) {
         return;
       }
       extractedOCRItems = parseKhmerOCRText(raw);
+      if (extractedOCRItems.length === 0) {
+        renderOCRResults('រកមិនឃើញ «កម្មវត្ថុ៖ ... ។»');
+        showToast('រកមិនឃើញអក្សរចន្លោះ «កម្មវត្ថុ៖» និង «។» ទេ', true);
+        return;
+      }
       renderOCRResults('ញែកឡើងវិញរួចរាល់');
       showToast(`ញែកបាន ${extractedOCRItems.length} ឯកសារ`);
     }
 
     function resetOCRView() {
+      ocrSourceImage = null;
+      ocrSelection = null;
+      ocrIsDrawing = false;
       stopLiveCamera();
       const previewImg = document.getElementById('ocr-preview-img');
       if (previewImg) {
         previewImg.src = '';
         previewImg.classList.add('hidden');
       }
+      document.getElementById('ocr-draw-canvas')?.classList.add('hidden');
+      document.getElementById('ocr-canvas-top-bar')?.classList.add('hidden');
+      document.getElementById('ocr-draw-toolbar')?.classList.add('hidden');
+      document.getElementById('ocr-fullscreen-draw-modal')?.classList.add('hidden');
       document.getElementById('ocr-scanning-overlay')?.classList.add('hidden');
       document.getElementById('ocr-idle-placeholder')?.classList.remove('hidden');
       const rawEl = document.getElementById('ocr-raw-text');
@@ -3417,11 +3954,12 @@ function jsonResponse_(obj, callback) {
     function parseKhmerOCRText(text) {
       const defDept = normalizeDepartment(ocrDefaultDepts);
       const defStatus = document.getElementById('ocr-status-select').value;
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 4);
-      if (lines.length === 0) return [];
+      const normalizedText = String(text || '').replace(/\r\n/g, '\n');
+      if (!normalizedText.trim()) return [];
 
       // Supports Khmer & Arabic doc numbers: លេខ ០៤៥/២៦, No. 045/2026, 123/26, etc.
       const docNumRegex = /(?:លេខ|No\.?|Ref\.?)\s*[:៖]?\s*([០-៩0-9]{1,5}(?:\s*\/\s*[០-៩0-9]{2,4})?)|([០-៩0-9]{2,5}\s*\/\s*[០-៩0-9]{2,4})/i;
+
       const detectDept = (str) => {
         const found = [];
         for (const d of DEPARTMENTS) {
@@ -3432,51 +3970,43 @@ function jsonResponse_(obj, callback) {
         return found.length > 0 ? found.join('+') : defDept;
       };
 
-      // Check single-letter mode
-      const numberedRowCount = lines.filter(l => /^[០-៩0-9]{1,2}\s*[.)\-]/.test(l)).length;
-      const fullText = lines.join(' ');
-      const singleSubjMatch = fullText.match(/កម្មវត្ថុ\s*[:៖]?\s*(.+)/);
-
-      if (ocrParseMode === 'single' || (ocrParseMode === 'auto' && singleSubjMatch && numberedRowCount < 2)) {
-        const numMatch = fullText.match(docNumRegex);
-        const docNumber = numMatch ? (numMatch[1] || numMatch[2]).replace(/\s+/g, '') : generateNextDocNumStr(0);
-        const subjectText = singleSubjMatch
-          ? singleSubjMatch[1]
-          : fullText.replace(docNumRegex, '').replace(/^កម្មវត្ថុ\s*[:៖]?\s*/, '');
-        return [{
-          docNumber,
-          subject: subjectText.replace(/\s+/g, ' ').trim().slice(0, 260),
-          department: detectDept(fullText),
-          status: defStatus
-        }];
-      }
-
-      // Multi-row Subject List (បញ្ជីកម្មវត្ថុ) mode
-      const items = [];
-      lines.forEach((line, idx) => {
-        const numMatch = line.match(docNumRegex);
-        const docNumber = numMatch ? (numMatch[1] || numMatch[2]).replace(/\s+/g, '') : generateNextDocNumStr(idx);
-        const dept = detectDept(line);
-
-        let cleanSubject = line
-          .replace(/^[០-៩0-9]{1,2}\s*[.)\-]\s*/, '')
-          .replace(docNumRegex, '')
-          .replace(/^\s*[-–—:៖]\s*/, '')
-          .replace(/^កម្មវត្ថុ\s*[:៖]?\s*/, '')
-          .replace(/\((?:(?:D2|D3|D4|D5|DSG|Chantha)(?:\s*[+,&/]\s*)?)+\)\s*$/i, '')
+      // Strictly capture ONLY text between «កម្មវត្ថុ៖» (or «កម្មវត្ថុ:») and «។».
+      // Everything outside «កម្មវត្ថុ៖ ... ។» is ignored completely.
+      const strictKammvathuRegex = /កម្ម\s*វត្ថុ\s*[៖:]\s*([^។]+?)។/g;
+      const kammvathuMatches = [];
+      let m;
+      while ((m = strictKammvathuRegex.exec(normalizedText)) !== null) {
+        const subject = String(m[1] || '')
+          .replace(/\s+/g, ' ')
           .trim();
-
-        if (cleanSubject.length >= 5) {
-          items.push({
-            docNumber,
-            subject: cleanSubject,
-            department: dept,
-            status: defStatus
+        if (subject.length > 0) {
+          kammvathuMatches.push({
+            subject,
+            index: m.index,
+            endIndex: m.index + m[0].length
           });
         }
-      });
+      }
 
-      return items.slice(0, 25);
+      // Do not capture any fallback text outside «កម្មវត្ថុ៖ ... ។»
+      if (kammvathuMatches.length === 0) return [];
+
+      const targetMatches = ocrParseMode === 'single' ? [kammvathuMatches[0]] : kammvathuMatches;
+      return targetMatches.slice(0, 25).map((match, idx) => {
+        const prevEnd = idx === 0 ? 0 : targetMatches[idx - 1].endIndex;
+        const contextBefore = normalizedText.slice(prevEnd, match.index);
+        const trailingSameLine = normalizedText.slice(match.endIndex).split('\n')[0] || '';
+
+        const numMatch = contextBefore.match(docNumRegex);
+        const docNumber = numMatch ? (numMatch[1] || numMatch[2]).replace(/\s+/g, '') : generateNextDocNumStr(idx);
+
+        return {
+          docNumber,
+          subject: match.subject,
+          department: detectDept(`${contextBefore} ${trailingSameLine}`),
+          status: defStatus
+        };
+      });
     }
 
     function renderOCRDefaultDeptPills() {
