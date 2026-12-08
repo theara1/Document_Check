@@ -2,7 +2,12 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#161618" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
   <title>ប្រព័ន្ធគ្រប់គ្រងតាមដានឯកសារចេញ</title>
 
   <!-- Google Fonts: Kantumruy Pro (Khmer) + Plus Jakarta Sans -->
@@ -45,9 +50,22 @@
   </script>
 
   <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
     * {
       -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+    }
+
+    html {
+      background-color: #161618;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
     }
 
     body {
@@ -56,7 +74,45 @@
       color: #FFFFFF;
       margin: 0;
       padding: 0;
-      overflow-x: hidden;
+      overflow-x: clip;
+      overscroll-behavior-y: none;
+      min-height: 100dvh;
+    }
+
+    button, a, label, input, select, textarea {
+      touch-action: manipulation;
+    }
+
+    /* Prevent iOS Safari automatic zoom when focusing form inputs */
+    @supports (-webkit-touch-callout: none) {
+      input[type="text"],
+      input[type="url"],
+      input[type="password"],
+      input[type="date"],
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
+    }
+
+    /* iPhone 17 Pro Safe Area Helpers (Dynamic Island + Home Indicator) */
+    .ios-safe-top {
+      padding-top: calc(var(--sat) + 12px);
+    }
+    .ios-safe-bottom-nav {
+      bottom: calc(var(--sab) + 14px);
+    }
+    .ios-safe-floating-bar {
+      bottom: calc(var(--sab) + 84px);
+    }
+    .ios-safe-main-pb {
+      padding-bottom: calc(var(--sab) + 126px);
+    }
+    .ios-safe-sheet-pb {
+      padding-bottom: calc(var(--sab) + 22px);
+    }
+    .ios-safe-toast-top {
+      top: calc(var(--sat) + 64px);
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -111,13 +167,7 @@
 
     @keyframes slideUp {
       from { transform: translateY(100%); opacity: 0.6; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .animate-slide-up {
-      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Centered Mobile-First App Shell on Desktop */
+    /* Centered iPhone 17 Pro App Shell (402pt width) on Desktop */
     @media (min-width: 520px) {
       body {
         padding: 18px 0;
@@ -131,23 +181,29 @@
         align-items: flex-start;
       }
       #app-shell {
-        border-radius: 42px;
+        border-radius: 52px;
         box-shadow: 0 30px 70px -15px rgba(22, 22, 24, 0.45), 0 0 0 8px rgba(255, 255, 255, 0.85);
-        min-height: calc(100vh - 36px);
-        max-height: calc(100vh - 36px);
+        min-height: min(874px, calc(100vh - 36px));
+        max-height: min(874px, calc(100vh - 36px));
         overflow-y: auto;
-        overflow-x: hidden;
+        overflow-x: clip;
+      }
+      .ios-safe-bottom-nav {
+        bottom: 32px;
+      }
+      .ios-safe-floating-bar {
+        bottom: 102px;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Mobile-First App Shell (Max 480px on Desktop, Full-Bleed on Mobile) -->
-  <div id="app-shell" class="relative w-full max-w-[480px] min-h-screen bg-canvas text-white mx-auto flex flex-col">
+  <!-- Mobile-First App Shell (Full-Bleed on iPhone 17 Pro, 402pt Preview Frame on Desktop) -->
+  <div id="app-shell" class="relative w-full sm:max-w-[402px] min-h-[100dvh] bg-canvas text-white mx-auto flex flex-col overflow-x-clip">
 
     <!-- ==================== COMPACT TOP HEADER & LIVE SYNC PILL ==================== -->
-    <div class="sticky top-0 z-30 bg-canvas/92 backdrop-blur-md px-5 pt-3.5 pb-2.5 flex items-center justify-between border-b border-surfaceBorder/70">
+    <div class="sticky top-0 z-30 bg-canvas/92 backdrop-blur-md ios-safe-top px-4 pb-2.5 flex items-center justify-between gap-2 border-b border-surfaceBorder/70">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-8 h-8 rounded-full bg-lime text-canvas flex items-center justify-center shrink-0">
           <i class="ph-bold ph-paper-plane-tilt text-base"></i>
@@ -160,11 +216,11 @@
 
       <!-- Real-Time Sync Status Pill + Telegram Dot + Quick Add -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="tg-header-pill" onclick="jumpToTelegramDiagnose()" title="ស្ថានភាព Telegram Bot" class="h-8 px-2.5 rounded-full bg-surface border border-surfaceBorder flex items-center gap-1.5 active:scale-95 transition">
+        <button id="tg-header-pill" onclick="jumpToTelegramDiagnose()" title="ស្ថានភាព Telegram Bot" class="h-8 px-2 rounded-full bg-surface border border-surfaceBorder flex items-center gap-1 active:scale-95 transition">
           <i class="ph-bold ph-telegram-logo text-sm text-sky-400"></i>
           <span id="tg-header-dot" class="w-2 h-2 rounded-full bg-muted"></span>
         </button>
-        <button id="sync-status-pill" onclick="handleSyncPillClick()" title="ស្ថានភាពសមកាលកម្ម" class="px-3 py-1.5 rounded-full bg-surface border border-surfaceBorder flex items-center gap-1.5 text-[11px] font-extrabold active:scale-95 transition">
+        <button id="sync-status-pill" onclick="handleSyncPillClick()" title="ស្ថានភាពសមកាលកម្ម" class="h-8 px-2.5 rounded-full bg-surface border border-surfaceBorder flex items-center gap-1.5 text-[11px] font-extrabold active:scale-95 transition">
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-muted"></span>
           <i id="sync-spin" class="hidden ph-bold ph-arrows-clockwise text-xs text-lavender animate-spin"></i>
           <span id="sync-label" class="text-muted">មូលដ្ឋាន</span>
@@ -176,12 +232,12 @@
     </div>
 
     <!-- ==================== TAB 1: HOME DASHBOARD (ទំព័រដើម) ==================== -->
-    <main id="tab-home" class="tab-view flex-1 px-5 pt-4 pb-28 animate-fade-in">
+    <main id="tab-home" class="tab-view flex-1 px-4 pt-3.5 ios-safe-main-pb animate-fade-in">
 
       <!-- Month Header + Connected Double-Arrow Pill (← →) -->
       <header class="flex items-center justify-between mb-4">
         <div>
-          <h1 id="calendar-month-title" class="text-[28px] font-extrabold tracking-tight leading-none text-white">ធ្នូ ២០២៦</h1>
+          <h1 id="calendar-month-title" class="text-[26px] font-extrabold tracking-tight leading-none text-white">ធ្នូ ២០២៦</h1>
           <div class="flex items-center gap-2 mt-1.5">
             <button id="toggle-date-mode-btn" onclick="toggleTodayOrAllDates()" class="px-2.5 py-0.5 rounded-full bg-surface border border-surfaceBorder text-[10px] font-bold text-lime hover:bg-surfaceBorder transition">
               បង្ហាញទាំងអស់
@@ -207,8 +263,8 @@
       </section>
 
       <!-- Tilted Acid Lime Daily Summary Card (ZERO %) -->
-      <section class="relative z-10 mt-1.5 mb-6 px-0.5">
-        <div class="tilted-hero bg-lime text-canvas rounded-[28px] p-5 shadow-xl">
+      <section class="relative z-10 mt-1.5 mb-5 px-1">
+        <div class="tilted-hero bg-lime text-canvas rounded-[28px] p-4 shadow-xl">
           <div class="flex items-start justify-between gap-2 mb-3">
             <div>
               <h2 class="text-lg font-extrabold leading-tight">សង្ខេបឯកសារប្រចាំថ្ងៃ</h2>
@@ -238,15 +294,15 @@
           </div>
 
           <!-- Department Chips Row -->
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold text-canvas/70">នាយកដ្ឋាន៖</span>
-            <div class="flex items-center -space-x-1.5">
-              <span class="px-2 h-7 rounded-full bg-white text-canvas text-[10px] font-extrabold flex items-center justify-center border-2 border-lime">D2</span>
-              <span class="px-2 h-7 rounded-full bg-lavender text-canvas text-[10px] font-extrabold flex items-center justify-center border-2 border-lime">D3</span>
-              <span class="px-2 h-7 rounded-full bg-white text-canvas text-[10px] font-extrabold flex items-center justify-center border-2 border-lime">D4</span>
-              <span class="px-2 h-7 rounded-full bg-lavender text-canvas text-[10px] font-extrabold flex items-center justify-center border-2 border-lime">D5</span>
-              <span class="px-2 h-7 rounded-full bg-canvas text-lime text-[10px] font-extrabold flex items-center justify-center border-2 border-lime">DSG</span>
-              <span class="px-2 h-7 rounded-full bg-white text-canvas text-[10px] font-extrabold flex items-center justify-center border-2 border-lime">Ch</span>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[10px] font-extrabold text-canvas/70 shrink-0">នាយកដ្ឋាន៖</span>
+            <div class="flex items-center -space-x-1">
+              <span class="px-1.5 h-6 rounded-full bg-white text-canvas text-[9.5px] font-extrabold flex items-center justify-center border-2 border-lime">D2</span>
+              <span class="px-1.5 h-6 rounded-full bg-lavender text-canvas text-[9.5px] font-extrabold flex items-center justify-center border-2 border-lime">D3</span>
+              <span class="px-1.5 h-6 rounded-full bg-white text-canvas text-[9.5px] font-extrabold flex items-center justify-center border-2 border-lime">D4</span>
+              <span class="px-1.5 h-6 rounded-full bg-lavender text-canvas text-[9.5px] font-extrabold flex items-center justify-center border-2 border-lime">D5</span>
+              <span class="px-1.5 h-6 rounded-full bg-canvas text-lime text-[9.5px] font-extrabold flex items-center justify-center border-2 border-lime">DSG</span>
+              <span class="px-1.5 h-6 rounded-full bg-white text-canvas text-[9.5px] font-extrabold flex items-center justify-center border-2 border-lime">Ch</span>
             </div>
           </div>
         </div>
@@ -283,8 +339,8 @@
             <i class="ph-bold ph-telegram-logo text-sm"></i>
           </span>
           <div class="min-w-0">
-            <div id="tg-select-toolbar-title" class="text-[11px] font-extrabold text-white truncate">ជ្រើសឯកសារដើម្បីផ្ញើ Telegram</div>
-            <div class="text-[10px] text-muted truncate">ធីកលើឯកសារដែលចង់ផ្ញើ (មិនផ្ញើស្វ័យប្រវត្តិទេ)</div>
+            <div id="tg-select-toolbar-title" class="text-[11px] font-extrabold text-white truncate">ជ្រើសឯកសារផ្ញើបច្ចុប្បន្នភាព Group Telegram</div>
+            <div class="text-[10px] text-muted truncate">ឯកសារដែល Select នឹងផ្ញើបច្ចុប្បន្នភាពចុងក្រោយទៅ Group</div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -302,7 +358,7 @@
     </main>
 
     <!-- ==================== TAB 2: WORKFLOW STACKED VIEW (លំហូរឯកសារ) ==================== -->
-    <main id="tab-workflow" class="tab-view hidden flex-1 px-5 pt-4 pb-28 animate-fade-in">
+    <main id="tab-workflow" class="tab-view hidden flex-1 px-4 pt-3.5 ios-safe-main-pb animate-fade-in">
       <header class="flex items-center justify-between mb-5">
         <button onclick="switchTab('home')" class="w-10 h-10 rounded-full bg-white text-canvas flex items-center justify-center active:scale-90 transition">
           <i class="ph-bold ph-arrow-left text-lg"></i>
@@ -401,7 +457,7 @@
     <!-- ==================== TAB 3: FAST & ACCURATE OCR (ស្កែន OCR) ==================== -->
     <main id="tab-ocr" class="tab-view hidden flex-1 flex flex-col bg-canvas animate-fade-in">
       <!-- Top Rounded Camera / Image Drop Viewfinder -->
-      <div id="ocr-drop-zone" class="relative mx-4 mt-3 h-[270px] rounded-[28px] bg-[#0D0D10] border border-surfaceBorder overflow-hidden shrink-0">
+      <div id="ocr-drop-zone" class="relative mx-4 mt-3 h-[245px] rounded-[28px] bg-[#0D0D10] border border-surfaceBorder overflow-hidden shrink-0">
         <video id="camera-video" autoplay playsinline class="hidden w-full h-full object-cover"></video>
         <img id="ocr-preview-img" src="" alt="រូបភាព OCR" class="hidden w-full h-full object-contain bg-[#0D0D10]" />
 
@@ -456,7 +512,7 @@
       </div>
 
       <!-- Bottom White Rounded OCR Result Sheet -->
-      <div class="flex-1 bg-white text-canvas rounded-t-[34px] mt-4 px-5 pt-4 pb-28 shadow-sheet">
+      <div class="flex-1 bg-white text-canvas rounded-t-[34px] mt-3.5 px-4 pt-4 ios-safe-main-pb shadow-sheet">
         <div class="w-10 h-1 rounded-full bg-canvas/15 mx-auto mb-3.5"></div>
 
         <!-- Big Readout Row (NO %) -->
@@ -544,7 +600,7 @@
     </main>
 
     <!-- ==================== TAB 4: WEBHOOK, TELEGRAM BOT & DIAGNOSE ==================== -->
-    <main id="tab-webhook" class="tab-view hidden flex-1 px-5 pt-4 pb-28 animate-fade-in">
+    <main id="tab-webhook" class="tab-view hidden flex-1 px-4 pt-3.5 ios-safe-main-pb animate-fade-in">
       <header class="flex items-center justify-between mb-5">
         <button onclick="switchTab('home')" class="w-10 h-10 rounded-full bg-white text-canvas flex items-center justify-center active:scale-90 transition">
           <i class="ph-bold ph-arrow-left text-lg"></i>
@@ -653,17 +709,21 @@
                 <i class="ph-bold ph-check-square text-xs"></i>
               </span>
               <div class="text-[11px] leading-relaxed">
-                <div class="font-extrabold text-canvas">របៀបជូនដំណឹង៖ ផ្ញើតែឯកសារដែលបាន Select ប៉ុណ្ណោះ</div>
-                <div class="font-semibold text-canvas/65">ប្រព័ន្ធមិនផ្ញើសារស្វ័យប្រវត្តិពេលបង្កើត កែ ឬលុបឯកសារឡើយ។ សូមធីកជ្រើសលើឯកសារនៅទំព័រដើម ឬទំព័រលំហូរ រួចចុច «ផ្ញើទៅ Telegram»។</div>
+                <div class="font-extrabold text-canvas">របៀបជូនដំណឹង៖ ផ្ញើបច្ចុប្បន្នភាពចុងក្រោយសម្រាប់ឯកសារដែលបាន Select</div>
+                <div class="font-semibold text-canvas/65">សូម Select ឯកសារដែលចង់ផ្ញើ នោះពេលមានការកែសម្រួល ឬប្តូរលំហូរ (13F → 14F → រួចរាល់) Bot នឹងផ្ញើបច្ចុប្បន្នភាពចុងក្រោយទៅ Group Telegram ភ្លាមៗ។</div>
               </div>
             </div>
+            <label class="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2.5 cursor-pointer">
+              <span class="text-[11px] font-extrabold text-canvas leading-snug">ផ្ញើបច្ចុប្បន្នភាពចុងក្រោយដោយស្វ័យប្រវត្តិ ពេលឯកសារដែល Select មានការកែ ឬប្តូរលំហូរ</span>
+              <input type="checkbox" id="tg-auto-on-update" checked onchange="saveWebhookSettings(false)" class="w-4 h-4 accent-[#161618] shrink-0" />
+            </label>
             <div>
               <label class="block text-[11px] font-bold text-canvas/75 mb-1">ចំណងជើងសារលំនាំដើម (ស្រេចចិត្ត)</label>
               <input
                 id="wh-tg-header"
                 type="text"
                 onchange="saveWebhookSettings(false)"
-                placeholder="ឧ. 📢 ជូនដំណឹងឯកសារចេញ"
+                placeholder="ឧ. 🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ"
                 class="w-full px-3.5 py-2 rounded-xl bg-white text-xs font-semibold text-canvas focus:outline-none focus:ring-2 focus:ring-lavender"
               />
             </div>
@@ -1151,8 +1211,9 @@ function handleUpdate_(payload) {
 
   sheet.getRange(rowIndex, 1, 1, HEADERS.length).setNumberFormat('@').setValues([recordToRow_(updated)]);
   const version = bumpVersion_();
-  const label = existing.status !== updated.status ? '🚀 ប្តូរលំហូរឯកសារ' : '✏️ កែសម្រួលឯកសារ';
-  const telegramResult = notifyTelegramForCrud_(label, updated, payload);
+  const label = existing.status !== updated.status ? '🚀 បច្ចុប្បន្នភាពលំហូរឯកសារចុងក្រោយ' : '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ';
+  const telegramPayload = Object.assign({}, payload, { previousStatus: existing.status });
+  const telegramResult = notifyTelegramForCrud_(label, updated, telegramPayload);
 
   return {
     ok: true,
@@ -1376,22 +1437,29 @@ function handleTelegramDiagnose_(payload) {
 }
 
 function notifyTelegramForCrud_(title, rec, payload) {
-  // Manual-Select Only: មិនផ្ញើសារ Telegram ស្វ័យប្រវត្តិពេល CRUD ទេ លុះត្រាតែបញ្ជាក់ forceTelegram === true
+  // Selected-Docs Only: ផ្ញើសារ Telegram តែឯកសារដែលបាន Select (forceTelegram === true) ប៉ុណ្ណោះ
   if (!payload || payload.forceTelegram !== true || payload.skipBackendTelegram) {
-    return { skipped: true, reason: 'Manual selection mode only' };
+    return { skipped: true, reason: 'Selected documents only' };
   }
   const creds = resolveTelegramCreds_(payload);
   if (!creds.token || !creds.chatId) {
     return { skipped: true, reason: 'Telegram credentials not set' };
   }
+  const tz = Session.getScriptTimeZone();
+  const updatedLabel = Utilities.formatDate(new Date(rec.updatedAt || new Date()), tz, 'yyyy-MM-dd HH:mm:ss');
+  const flowLine = (payload.previousStatus &amp;&amp; payload.previousStatus !== rec.status)
+    ? (escapeTgHtml_(payload.previousStatus) + ' ➔ &lt;b&gt;' + escapeTgHtml_(rec.status || '-') + '&lt;/b&gt;')
+    : ('&lt;b&gt;' + escapeTgHtml_(rec.status || '-') + '&lt;/b&gt;');
   const lines = [
     '&lt;b&gt;' + escapeTgHtml_(title) + '&lt;/b&gt;',
     '• លេខលិខិត៖ &lt;code&gt;' + escapeTgHtml_(rec.docNumber || '-') + '&lt;/code&gt;',
     '• នាយកដ្ឋាន៖ &lt;b&gt;' + escapeTgHtml_(rec.department || '-') + '&lt;/b&gt;',
-    '• លំហូរ៖ ' + escapeTgHtml_(rec.status || '-'),
+    '• លំហូរចុងក្រោយ៖ ' + flowLine,
+    '• កាលបរិច្ឆេទ៖ ' + escapeTgHtml_(rec.date || '-'),
     '• កម្មវត្ថុ៖ ' + escapeTgHtml_(rec.subject || '-')
   ];
   if (rec.notes) lines.push('• កំណត់ចំណាំ៖ ' + escapeTgHtml_(rec.notes));
+  lines.push('• ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ &lt;code&gt;' + escapeTgHtml_(updatedLabel) + '&lt;/code&gt;');
   return sendTelegramSafe_(creds.token, creds.chatId, lines.join('\n'), creds.threadId, 'HTML');
 }
 
@@ -1589,22 +1657,22 @@ function jsonResponse_(obj, callback) {
     </main>
 
     <!-- ==================== FLOATING TELEGRAM SELECTED ACTION BAR ==================== -->
-    <div id="tg-floating-bar" class="hidden fixed bottom-[82px] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[448px] bg-surface border border-lime/55 rounded-full p-2 pl-4 shadow-dock flex items-center justify-between gap-2 animate-fade-in">
+    <div id="tg-floating-bar" class="hidden fixed ios-safe-floating-bar left-1/2 -translate-x-1/2 z-40 w-[calc(100%-28px)] max-w-[374px] bg-surface border border-lime/55 rounded-full p-2 pl-3.5 shadow-dock flex items-center justify-between gap-2 animate-fade-in">
       <div class="flex items-center gap-2 min-w-0">
         <span id="tg-floating-count" class="w-7 h-7 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center justify-center shrink-0">0</span>
-        <span class="text-xs font-extrabold text-white truncate">ឯកសារបានជ្រើស</span>
+        <span class="text-xs font-extrabold text-white truncate">បានជ្រើសផ្ញើ Group</span>
         <button type="button" onclick="clearTelegramSelection()" title="ដកការជ្រើសទាំងអស់" class="w-6 h-6 rounded-full bg-canvas text-muted hover:text-white flex items-center justify-center shrink-0">
           <i class="ph-bold ph-x text-xs"></i>
         </button>
       </div>
       <button type="button" onclick="openTelegramSendModal()" class="shrink-0 px-4 py-2.5 rounded-full bg-lime text-canvas text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
         <i class="ph-bold ph-telegram-logo text-sm"></i>
-        <span>ផ្ញើទៅ Telegram</span>
+        <span>ផ្ញើបច្ចុប្បន្នភាពឥឡូវ</span>
       </button>
     </div>
 
     <!-- ==================== FLOATING WHITE BOTTOM NAVIGATION PILL ==================== -->
-    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-white rounded-full px-2.5 py-2 shadow-dock flex items-center gap-2">
+    <nav class="fixed ios-safe-bottom-nav left-1/2 -translate-x-1/2 z-40 bg-white rounded-full px-2.5 py-2 shadow-dock flex items-center gap-2">
       <button onclick="switchTab('home')" id="nav-home" title="ទំព័រដើម" class="nav-btn w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 bg-lavender text-canvas">
         <i class="ph-bold ph-house text-xl"></i>
       </button>
@@ -1621,7 +1689,7 @@ function jsonResponse_(obj, callback) {
 
     <!-- ==================== MODAL: CREATE / EDIT DOCUMENT ==================== -->
     <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
-      <div class="w-full max-w-[480px] bg-white text-canvas rounded-t-[34px] sm:rounded-[34px] p-5 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="w-full sm:max-w-[402px] bg-white text-canvas rounded-t-[34px] sm:rounded-[34px] px-4 pt-5 ios-safe-sheet-pb shadow-2xl animate-slide-up max-h-[88dvh] overflow-y-auto">
         <div class="flex items-center justify-between mb-4">
           <h2 id="edit-modal-title" class="text-base font-extrabold">បន្ថែមឯកសារចេញថ្មី</h2>
           <div class="flex items-center gap-2">
@@ -1679,6 +1747,14 @@ function jsonResponse_(obj, callback) {
             <input id="edit-doc-notes" type="text" placeholder="ឧ. បញ្ជូនបន្ទាន់ ឬឈ្មោះអ្នកទទួល..." class="w-full px-4 py-2.5 rounded-2xl bg-[#F2F2F6] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-lavender" />
           </div>
 
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#F2F2F6] cursor-pointer">
+            <input id="edit-doc-tg-watch" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#161618] shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-canvas leading-tight">ជ្រើសឯកសារនេះសម្រាប់ផ្ញើបច្ចុប្បន្នភាពទៅ Group Telegram</div>
+              <div class="text-[10px] font-semibold text-canvas/65 mt-0.5">ពេលរក្សាទុក ឬប្តូរលំហូរ Bot នឹងផ្ញើព័ត៌មានចុងក្រោយទៅ Group ដោយស្វ័យប្រវត្តិ</div>
+            </div>
+          </label>
+
           <button type="submit" class="w-full py-3.5 rounded-full bg-canvas text-lime text-sm font-extrabold active:scale-[0.98] transition">
             រក្សាទុក &amp; Sync ឯកសារ
           </button>
@@ -1688,7 +1764,7 @@ function jsonResponse_(obj, callback) {
 
     <!-- ==================== MODAL: DELETE CONFIRMATION ==================== -->
     <div id="confirm-delete-modal" class="hidden fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
-      <div class="w-full max-w-[360px] bg-canvas border border-surfaceBorder text-white rounded-[30px] p-6 shadow-2xl animate-fade-in text-center">
+      <div class="w-full max-w-[344px] bg-canvas border border-surfaceBorder text-white rounded-[30px] p-6 shadow-2xl animate-fade-in text-center">
         <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-3">
           <i class="ph-bold ph-trash text-2xl"></i>
         </div>
@@ -1703,7 +1779,7 @@ function jsonResponse_(obj, callback) {
 
     <!-- ==================== MODAL: SEND SELECTED DOCUMENTS TO TELEGRAM ==================== -->
     <div id="tg-send-modal" class="hidden fixed inset-0 z-[55] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
-      <div class="w-full max-w-[480px] bg-white text-canvas rounded-t-[34px] sm:rounded-[34px] p-5 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="w-full sm:max-w-[402px] bg-white text-canvas rounded-t-[34px] sm:rounded-[34px] px-4 pt-5 ios-safe-sheet-pb shadow-2xl animate-slide-up max-h-[88dvh] overflow-y-auto">
         <div class="flex items-center justify-between mb-3.5">
           <div class="flex items-center gap-2">
             <span class="w-9 h-9 rounded-full bg-canvas text-lime flex items-center justify-center shrink-0">
@@ -1761,9 +1837,21 @@ function jsonResponse_(obj, callback) {
         </div>
 
         <!-- Live Message Preview -->
-        <div class="mb-4">
-          <div class="text-[11px] font-extrabold text-canvas/70 mb-1">មើលគំរូសារជាមុន (Preview)៖</div>
+        <div class="mb-3">
+          <div class="text-[11px] font-extrabold text-canvas/70 mb-1">មើលគំរូសារបច្ចុប្បន្នភាពចុងក្រោយ (Preview)៖</div>
           <pre id="tg-send-preview" class="p-3 rounded-2xl bg-canvas text-lime text-[11px] font-khmer whitespace-pre-wrap leading-relaxed max-h-[160px] overflow-y-auto"></pre>
+        </div>
+
+        <!-- Send Options: Sync Latest & Keep Selected -->
+        <div class="space-y-2 mb-4 bg-[#F2F2F6] rounded-2xl p-3">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="tg-sync-before-send" type="checkbox" checked class="w-4 h-4 accent-[#161618] shrink-0" />
+            <span class="text-[11px] font-bold text-canvas">ទាញទិន្នន័យចុងក្រោយពី Webhook មុនផ្ញើ (បើកំពុងភ្ជាប់)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="tg-keep-selected" type="checkbox" checked class="w-4 h-4 accent-[#161618] shrink-0" />
+            <span class="text-[11px] font-bold text-canvas">រក្សាការ Select ទុក ដើម្បីបន្តផ្ញើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិពេលកែ ឬប្តូរលំហូរ</span>
+          </label>
         </div>
 
         <!-- Confirm / Cancel Buttons -->
@@ -1773,14 +1861,14 @@ function jsonResponse_(obj, callback) {
           </button>
           <button id="tg-confirm-send-btn" type="button" onclick="confirmSendSelectedToTelegram()" class="col-span-2 py-3 rounded-full bg-canvas text-lime text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
             <i class="ph-bold ph-paper-plane-right text-sm"></i>
-            <span id="tg-confirm-send-label">បញ្ជាក់ផ្ញើទៅ Telegram</span>
+            <span id="tg-confirm-send-label">ផ្ញើបច្ចុប្បន្នភាពទៅ Group</span>
           </button>
         </div>
       </div>
     </div>
 
     <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-white text-canvas px-4 py-2.5 rounded-full shadow-dock text-xs font-extrabold flex items-center gap-2 max-w-[90vw]">
+    <div id="toast" class="hidden fixed ios-safe-toast-top left-1/2 -translate-x-1/2 z-[60] bg-white text-canvas px-4 py-2.5 rounded-full shadow-dock text-xs font-extrabold flex items-center gap-2 max-w-[calc(100vw-32px)] sm:max-w-[370px]">
       <i id="toast-icon" class="ph-fill ph-check-circle text-base shrink-0"></i>
       <span id="toast-msg" class="truncate">ជោគជ័យ!</span>
     </div>
@@ -1798,7 +1886,8 @@ function jsonResponse_(obj, callback) {
       WEBHOOK: 'outgoing_wh_v3',
       LOGS: 'outgoing_logs_v3',
       QUEUE: 'outgoing_queue_v3',
-      TOMBSTONES: 'outgoing_tombstones_v3'
+      TOMBSTONES: 'outgoing_tombstones_v3',
+      TG_SELECTED: 'outgoing_tg_selected_v3'
     };
 
     const DEPARTMENTS = ['D2', 'D3', 'D4', 'D5', 'DSG', 'Chantha'];
@@ -2295,23 +2384,31 @@ function jsonResponse_(obj, callback) {
         }
         if (webhookConfig.url) {
           const proxyRes = await sendViaBackend();
-          return proxyRes;
+          if (proxyRes.ok) return proxyRes;
+          return {
+            ...proxyRes,
+            description: `${directRes.description} | Proxy: ${proxyRes.description}`
+          };
         }
         return directRes;
       }
 
-      static formatDocMessage(eventLabel, doc) {
+      static formatDocMessage(eventLabel, doc, prevStatus = null) {
+        const flowText = (prevStatus && prevStatus !== doc.status)
+          ? `${TelegramService.escapeHtml(prevStatus)} ➔ <b>${TelegramService.escapeHtml(doc.status || '-')}</b>`
+          : `<b>${TelegramService.escapeHtml(doc.status || '-')}</b>`;
         const lines = [
           `<b>${TelegramService.escapeHtml(eventLabel)}</b>`,
           `• លេខលិខិត៖ <code>${TelegramService.escapeHtml(doc.docNumber || '-')}</code>`,
           `• នាយកដ្ឋាន៖ <b>${TelegramService.escapeHtml(doc.department || '-')}</b>`,
-          `• លំហូរ៖ ${TelegramService.escapeHtml(doc.status || '-')}`,
+          `• លំហូរចុងក្រោយ៖ ${flowText}`,
           `• កាលបរិច្ឆេទ៖ ${TelegramService.escapeHtml(doc.date || '-')}`,
           `• កម្មវត្ថុ៖ ${TelegramService.escapeHtml(doc.subject || '-')}`
         ];
         if (doc.notes) {
           lines.push(`• កំណត់ចំណាំ៖ ${TelegramService.escapeHtml(doc.notes)}`);
         }
+        lines.push(`• ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ <code>${TelegramService.escapeHtml(formatDateTimeDisplay(doc.updatedAt))}</code>`);
         return lines.join('\n');
       }
 
@@ -2327,20 +2424,21 @@ function jsonResponse_(obj, callback) {
       }
 
       static formatSelectedBatchMessage(headerTitle, records) {
-        const safeHeader = TelegramService.escapeHtml(headerTitle || '📢 ជូនដំណឹងឯកសារចេញ');
+        const safeHeader = TelegramService.escapeHtml(headerTitle || '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ');
         if (records.length === 1) {
-          return TelegramService.formatDocMessage(headerTitle || '📢 ជូនដំណឹងឯកសារចេញ', records[0]);
+          return TelegramService.formatDocMessage(headerTitle || '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ', records[0]);
         }
         const lines = [`<b>${safeHeader} (${records.length} ឯកសារ)</b>`];
         records.forEach((doc, idx) => {
           lines.push('');
           lines.push(`<b>${idx + 1}. លេខលិខិត៖</b> <code>${TelegramService.escapeHtml(doc.docNumber || '-')}</code> • [<b>${TelegramService.escapeHtml(doc.department || '-')}</b>]`);
-          lines.push(`• លំហូរ៖ ${TelegramService.escapeHtml(doc.status || '-')}`);
+          lines.push(`• លំហូរចុងក្រោយ៖ <b>${TelegramService.escapeHtml(doc.status || '-')}</b>`);
           lines.push(`• កាលបរិច្ឆេទ៖ ${TelegramService.escapeHtml(doc.date || '-')}`);
           lines.push(`• កម្មវត្ថុ៖ ${TelegramService.escapeHtml(doc.subject || '-')}`);
           if (doc.notes) {
             lines.push(`• កំណត់ចំណាំ៖ ${TelegramService.escapeHtml(doc.notes)}`);
           }
+          lines.push(`• បច្ចុប្បន្នភាពចុងក្រោយ៖ <code>${TelegramService.escapeHtml(formatDateTimeDisplay(doc.updatedAt))}</code>`);
         });
         return lines.join('\n');
       }
@@ -2367,7 +2465,8 @@ function jsonResponse_(obj, callback) {
       tgChatId: '',
       tgThreadId: '',
       tgDeliveryMode: 'auto',
-      tgDefaultHeader: '📢 ជូនដំណឹងឯកសារចេញ'
+      tgAutoOnUpdate: true,
+      tgDefaultHeader: '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ'
     };
 
     // UI State
@@ -2383,9 +2482,9 @@ function jsonResponse_(obj, callback) {
     let activeLogFilter = 'all'; // all | webhook | telegram
     let lastTelegramState = 'idle'; // idle | ok | warn | error
     let lastTelegramDiagnoseReport = '';
-
-    // Manual Telegram Selection State
+    // Manual Telegram Selection State (Persistent Watch List)
     const selectedTelegramDocIds = new Set();
+    let tgModalTargetDocIds = null; // null = use selectedTelegramDocIds
     let lastFilteredHomeDocIds = [];
     let tgSendFormatMode = 'combined'; // combined | individual
 
@@ -2408,6 +2507,9 @@ function jsonResponse_(obj, callback) {
           loadDocsFromStorage();
           renderAllViews();
           showToast('បានធ្វើបច្ចុប្បន្នភាពពីផ្ទាំងផ្សេងទៀត');
+        } else if (ev.data && ev.data.type === 'TG_SEL_SYNC') {
+          loadSelectedTelegramIds();
+          renderAllViews();
         }
       };
     } catch (e) {}
@@ -2415,6 +2517,9 @@ function jsonResponse_(obj, callback) {
     window.addEventListener('storage', (ev) => {
       if (ev.key === STORAGE_KEYS.DOCS) {
         loadDocsFromStorage();
+        renderAllViews();
+      } else if (ev.key === STORAGE_KEYS.TG_SELECTED) {
+        loadSelectedTelegramIds();
         renderAllViews();
       }
     });
@@ -2495,18 +2600,18 @@ function jsonResponse_(obj, callback) {
 
     function loadAllStorage() {
       loadDocsFromStorage();
+      loadSelectedTelegramIds();
       try {
         const wh = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
         if (wh) {
           const parsedWh = JSON.parse(wh);
           webhookConfig = {
             ...webhookConfig,
-            ...parsedWh,
-            tgEvents: {
-              ...webhookConfig.tgEvents,
-              ...(parsedWh.tgEvents || {})
-            }
+            ...parsedWh
           };
+          if (parsedWh.tgAutoOnUpdate === undefined) {
+            webhookConfig.tgAutoOnUpdate = true;
+          }
           // Backward compatibility: auto-enable Telegram if legacy token+chatId exist and tgEnabled was undefined
           if (parsedWh.tgEnabled === undefined && parsedWh.tgToken && parsedWh.tgChatId) {
             webhookConfig.tgEnabled = true;
@@ -2521,78 +2626,22 @@ function jsonResponse_(obj, callback) {
       } catch (e) {}
     }
 
-    function getSampleDocuments() {
-      const today = formatDateISO(new Date());
-      const yesterday = formatDateISO(new Date(Date.now() - 86400000));
-      const now = new Date().toISOString();
-      return [
-        {
-          id: 'DOC-SAMPLE-01',
-          docNumber: '០៤៥/២៦',
-          subject: 'សំណើសុំគោលការណ៍អនុម័តផែនការថវិកាប្រចាំត្រីមាសទី១ ឆ្នាំ២០២៦',
-          department: 'D2',
-          status: STATUS_13F,
-          date: today,
-          notes: 'បញ្ជូនបន្ទាន់ជាន់ទី 13F',
-          createdAt: now,
-          updatedAt: now
-        },
-        {
-          id: 'DOC-SAMPLE-02',
-          docNumber: '០៤៤/២៦',
-          subject: 'របាយការណ៍បូកសរុបលទ្ធផលការងារប្រចាំខែ និងទិសដៅអនុវត្តបន្ត',
-          department: 'D3',
-          status: STATUS_14F,
-          date: today,
-          notes: 'រង់ចាំហត្ថលេខាជាន់ទី 14F',
-          createdAt: now,
-          updatedAt: now
-        },
-        {
-          id: 'DOC-SAMPLE-03',
-          docNumber: '០៤៣/២៦',
-          subject: 'លិខិតអញ្ជើញចូលរួមកិច្ចប្រជុំពិនិត្យវឌ្ឍនភាពគម្រោងឌីជីថល',
-          department: 'DSG',
-          status: STATUS_DONE,
-          date: today,
-          notes: 'បានបញ្ចេញលិខិតរួចរាល់',
-          createdAt: now,
-          updatedAt: now
-        },
-        {
-          id: 'DOC-SAMPLE-04',
-          docNumber: '០៤២/២៦',
-          subject: 'សំណើសុំចាត់តាំងមន្ត្រីចូលរួមវគ្គបណ្តុះបណ្តាលសុវត្ថិភាពព័ត៌មាន',
-          department: 'D4',
-          status: STATUS_13F,
-          date: today,
-          notes: '',
-          createdAt: now,
-          updatedAt: now
-        },
-        {
-          id: 'DOC-SAMPLE-05',
-          docNumber: '០៤១/២៦',
-          subject: 'លិខិតបញ្ជាក់ការងារ និងការសម្របសម្រួលឯកសាររដ្ឋបាលផ្ទៃក្នុង',
-          department: 'Chantha',
-          status: STATUS_14F,
-          date: yesterday,
-          notes: '',
-          createdAt: now,
-          updatedAt: now
-        },
-        {
-          id: 'DOC-SAMPLE-06',
-          docNumber: '០៤០/២៦',
-          subject: 'សំណើសុំផ្គត់ផ្គង់សម្ភារៈការិយាល័យសម្រាប់នាយកដ្ឋានជំនាញ',
-          department: 'D5',
-          status: STATUS_DONE,
-          date: yesterday,
-          notes: '',
-          createdAt: now,
-          updatedAt: now
+    function loadSelectedTelegramIds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.TG_SELECTED);
+        selectedTelegramDocIds.clear();
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) arr.forEach(id => selectedTelegramDocIds.add(String(id)));
         }
-      ];
+      } catch (e) {}
+    }
+
+    function saveSelectedTelegramIds(broadcast = true) {
+      localStorage.setItem(STORAGE_KEYS.TG_SELECTED, JSON.stringify(Array.from(selectedTelegramDocIds)));
+      if (broadcast && syncChannel) {
+        syncChannel.postMessage({ type: 'TG_SEL_SYNC', ts: Date.now() });
+      }
     }
 
     function saveDocumentsLocal(broadcast = true) {
@@ -2600,6 +2649,46 @@ function jsonResponse_(obj, callback) {
       if (broadcast && syncChannel) {
         syncChannel.postMessage({ type: 'DOCS_SYNC', ts: Date.now() });
       }
+    }
+
+    function getSampleDocuments() {
+      const today = formatDateISO(new Date());
+      const now = new Date().toISOString();
+      return [
+        {
+          id: 'DOC-SAMPLE-1',
+          docNumber: '០៤៣/២៦',
+          subject: 'សំណើសុំគោលការណ៍អនុម័តផែនការសកម្មភាពការងារប្រចាំត្រីមាស',
+          department: 'D2',
+          status: STATUS_13F,
+          date: today,
+          notes: 'ឯកសារគំរូ',
+          createdAt: now,
+          updatedAt: now
+        },
+        {
+          id: 'DOC-SAMPLE-2',
+          docNumber: '០៤៤/២៦',
+          subject: 'របាយការណ៍បូកសរុបលទ្ធផលការងារ និងលំហូរឯកសារចេញប្រចាំសប្តាហ៍',
+          department: 'DSG',
+          status: STATUS_14F,
+          date: today,
+          notes: 'រង់ចាំចុះហត្ថលេខា',
+          createdAt: now,
+          updatedAt: now
+        },
+        {
+          id: 'DOC-SAMPLE-3',
+          docNumber: '០៤៥/២៦',
+          subject: 'លិខិតជូនដំណឹងស្តីពីកាលវិភាគកិច្ចប្រជុំបូកសរុបការងារនាយកដ្ឋាន',
+          department: 'Chantha',
+          status: STATUS_DONE,
+          date: today,
+          notes: '',
+          createdAt: now,
+          updatedAt: now
+        }
+      ];
     }
 
     function savePendingQueue() {
@@ -2914,7 +3003,7 @@ function jsonResponse_(obj, callback) {
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="px-2.5 py-0.5 rounded-full bg-canvas/10 text-canvas text-xs font-extrabold">${escapeHtml(doc.docNumber || 'គ្មានលេខ')}</span>
                     <span class="px-2.5 py-0.5 rounded-full bg-canvas text-white text-[10px] font-extrabold">${escapeHtml(doc.department)}</span>
-                    ${isSelected ? `<span class="px-2 py-0.5 rounded-full bg-sky-500 text-white text-[9px] font-extrabold">បានជ្រើស Telegram</span>` : ''}
+                    ${isSelected ? `<span class="px-2 py-0.5 rounded-full bg-sky-500 text-white text-[9px] font-extrabold">បានជ្រើស • ផ្ញើ Telegram</span>` : ''}
                   </div>
                   <div class="text-[11px] font-bold opacity-75 mt-1">${escapeHtml(doc.status)}</div>
                 </div>
@@ -3437,6 +3526,7 @@ function jsonResponse_(obj, callback) {
         document.getElementById('edit-doc-date').value = doc.date || formatDateISO(new Date());
         document.getElementById('edit-doc-subject').value = doc.subject || '';
         document.getElementById('edit-doc-notes').value = doc.notes || '';
+        document.getElementById('edit-doc-tg-watch').checked = selectedTelegramDocIds.has(doc.id);
         editSelectedDept = doc.department;
         editSelectedStatus = doc.status;
         deleteBtn.classList.remove('hidden');
@@ -3448,6 +3538,7 @@ function jsonResponse_(obj, callback) {
         document.getElementById('edit-doc-date').value = formatDateISO(new Date());
         document.getElementById('edit-doc-subject').value = '';
         document.getElementById('edit-doc-notes').value = '';
+        document.getElementById('edit-doc-tg-watch').checked = false;
         editSelectedDept = 'D2';
         editSelectedStatus = STATUS_13F;
         deleteBtn.classList.add('hidden');
@@ -3502,6 +3593,8 @@ function jsonResponse_(obj, callback) {
       const editId = document.getElementById('edit-doc-id').value;
       const now = new Date().toISOString();
       const existing = editId ? documents.find(d => d.id === editId) : null;
+      const prevStatus = existing ? existing.status : null;
+      const watchForTelegram = !!document.getElementById('edit-doc-tg-watch')?.checked;
 
       const record = {
         id: editId || makeDocId(),
@@ -3515,6 +3608,16 @@ function jsonResponse_(obj, callback) {
         updatedAt: now
       };
 
+      if (watchForTelegram) {
+        selectedTelegramDocIds.add(record.id);
+      } else {
+        selectedTelegramDocIds.delete(record.id);
+      }
+      saveSelectedTelegramIds(true);
+
+      const tgMeta = buildSelectedCrudTelegramMeta(record.id, prevStatus);
+      const shouldFrontendSendTg = watchForTelegram && webhookConfig.tgAutoOnUpdate !== false && !tgMeta.delegateToBackend;
+
       if (editId) {
         const idx = documents.findIndex(d => d.id === editId);
         if (idx !== -1) documents[idx] = record;
@@ -3523,8 +3626,14 @@ function jsonResponse_(obj, callback) {
         enqueueOrSendMutation({
           action: 'update',
           id: record.id,
-          payload: { id: record.id, record, skipBackendTelegram: true }
+          payload: { id: record.id, record, ...tgMeta.payloadFields }
         });
+        if (shouldFrontendSendTg) {
+          const evTitle = (prevStatus && prevStatus !== record.status)
+            ? '🚀 បច្ចុប្បន្នភាពលំហូរឯកសារចុងក្រោយ'
+            : (webhookConfig.tgDefaultHeader || '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ');
+          dispatchSelectedDocTelegramUpdate(record, evTitle, prevStatus);
+        }
         showToast('បានកែសម្រួលឯកសាររួចរាល់!');
       } else {
         documents.unshift(record);
@@ -3533,8 +3642,11 @@ function jsonResponse_(obj, callback) {
         enqueueOrSendMutation({
           action: 'create',
           id: record.id,
-          payload: { record, skipBackendTelegram: true }
+          payload: { record, ...tgMeta.payloadFields }
         });
+        if (shouldFrontendSendTg) {
+          dispatchSelectedDocTelegramUpdate(record, '📄 បច្ចុប្បន្នភាពឯកសារថ្មីចុងក្រោយ', null);
+        }
         showToast('បានបន្ថែមឯកសារថ្មី!');
       }
 
@@ -3544,7 +3656,8 @@ function jsonResponse_(obj, callback) {
     function advanceDocumentStatus(docId) {
       const idx = documents.findIndex(d => d.id === docId);
       if (idx === -1) return;
-      const next = STATUS_META[documents[idx].status]?.next;
+      const prevStatus = documents[idx].status;
+      const next = STATUS_META[prevStatus]?.next;
       if (!next) return;
 
       documents[idx] = {
@@ -3555,11 +3668,19 @@ function jsonResponse_(obj, callback) {
       saveDocumentsLocal(true);
       renderAllViews();
 
+      const isSelected = selectedTelegramDocIds.has(docId);
+      const tgMeta = buildSelectedCrudTelegramMeta(docId, prevStatus);
+      const shouldFrontendSendTg = isSelected && webhookConfig.tgAutoOnUpdate !== false && !tgMeta.delegateToBackend;
+
       enqueueOrSendMutation({
         action: 'update',
         id: docId,
-        payload: { id: docId, record: documents[idx], skipBackendTelegram: true }
+        payload: { id: docId, record: documents[idx], ...tgMeta.payloadFields }
       });
+
+      if (shouldFrontendSendTg) {
+        dispatchSelectedDocTelegramUpdate(documents[idx], '🚀 បច្ចុប្បន្នភាពលំហូរឯកសារចុងក្រោយ', prevStatus);
+      }
       showToast(`បានប្តូរទៅ ${next}`);
     }
 
@@ -3591,6 +3712,7 @@ function jsonResponse_(obj, callback) {
       saveTombstones();
 
       selectedTelegramDocIds.delete(targetId);
+      saveSelectedTelegramIds(true);
       documents = documents.filter(d => d.id !== targetId);
       saveDocumentsLocal(true);
       renderAllViews();
@@ -3621,7 +3743,8 @@ function jsonResponse_(obj, callback) {
       document.getElementById('wh-tg-chatid').value = webhookConfig.tgChatId || '';
       document.getElementById('wh-tg-threadid').value = webhookConfig.tgThreadId || '';
       document.getElementById('tg-delivery-mode').value = webhookConfig.tgDeliveryMode || 'auto';
-      document.getElementById('wh-tg-header').value = webhookConfig.tgDefaultHeader || '📢 ជូនដំណឹងឯកសារចេញ';
+      document.getElementById('tg-auto-on-update').checked = webhookConfig.tgAutoOnUpdate !== false;
+      document.getElementById('wh-tg-header').value = webhookConfig.tgDefaultHeader || '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ';
 
       highlightSyncIntervalPills();
       handleUrlInputSanitize();
@@ -3754,7 +3877,8 @@ function jsonResponse_(obj, callback) {
         tgChatId: sanitizedChat.chatId,
         tgThreadId: sanitizedThread.threadId,
         tgDeliveryMode: document.getElementById('tg-delivery-mode').value,
-        tgDefaultHeader: document.getElementById('wh-tg-header').value.trim() || '📢 ជូនដំណឹងឯកសារចេញ'
+        tgAutoOnUpdate: !!document.getElementById('tg-auto-on-update')?.checked,
+        tgDefaultHeader: document.getElementById('wh-tg-header').value.trim() || '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ'
       };
 
       localStorage.setItem(STORAGE_KEYS.WEBHOOK, JSON.stringify(webhookConfig));
@@ -3768,29 +3892,34 @@ function jsonResponse_(obj, callback) {
       }
     }
 
-    // Decide whether Backend CRUD should handle Telegram (prevents duplicate alerts!)
-    function shouldDelegateTelegramToBackend(eventKey) {
-      if (!webhookConfig.tgEnabled) return false;
-      if (webhookConfig.tgEvents && webhookConfig.tgEvents[eventKey] === false) return false;
-      return !!(webhookConfig.enabled && webhookConfig.url && webhookConfig.tgDeliveryMode === 'backend');
-    }
+    // Decide whether Backend CRUD should send Telegram for a SELECTED doc (prevents duplicates!)
+    function buildSelectedCrudTelegramMeta(docId, prevStatus = null) {
+      const isSelected = selectedTelegramDocIds.has(docId);
+      const canSend = isSelected && webhookConfig.tgEnabled && webhookConfig.tgAutoOnUpdate !== false && webhookConfig.tgToken && webhookConfig.tgChatId;
+      const delegateToBackend = !!(canSend && webhookConfig.enabled && webhookConfig.url && webhookConfig.tgDeliveryMode === 'backend');
 
-    function buildCrudTelegramMeta(eventKey) {
-      if (!webhookConfig.tgEnabled || (webhookConfig.tgEvents && webhookConfig.tgEvents[eventKey] === false)) {
-        return { skipBackendTelegram: true };
-      }
-      if (shouldDelegateTelegramToBackend(eventKey)) {
+      if (delegateToBackend) {
         return {
-          skipBackendTelegram: false,
-          telegram: {
-            token: webhookConfig.tgToken,
-            chatId: webhookConfig.tgChatId,
-            threadId: webhookConfig.tgThreadId
+          delegateToBackend: true,
+          payloadFields: {
+            forceTelegram: true,
+            skipBackendTelegram: false,
+            previousStatus: prevStatus || '',
+            telegram: {
+              token: webhookConfig.tgToken,
+              chatId: webhookConfig.tgChatId,
+              threadId: webhookConfig.tgThreadId
+            }
           }
         };
       }
-      // Frontend handles Telegram in 'auto' or 'direct' mode -> tell Backend to skip to avoid duplicate messages
-      return { skipBackendTelegram: true };
+      return {
+        delegateToBackend: false,
+        payloadFields: {
+          forceTelegram: false,
+          skipBackendTelegram: true
+        }
+      };
     }
 
     function setupRealtimePolling() {
@@ -4005,14 +4134,21 @@ function jsonResponse_(obj, callback) {
     }
 
     // =========================================================================
-    // 10B. MANUAL TELEGRAM SELECTION, SEND PREVIEW MODAL & 6-STEP DIAGNOSE
+    // 10B. MANUAL TELEGRAM SELECTION, AUTO LATEST UPDATE & 6-STEP DIAGNOSE
     // =========================================================================
-    function getSelectedTelegramDocs() {
+    function getSelectedTelegramDocs(overrideIds = null) {
       const validIds = new Set(documents.map(d => d.id));
+      let pruned = false;
       Array.from(selectedTelegramDocIds).forEach(id => {
-        if (!validIds.has(id)) selectedTelegramDocIds.delete(id);
+        if (!validIds.has(id)) {
+          selectedTelegramDocIds.delete(id);
+          pruned = true;
+        }
       });
-      return documents.filter(d => selectedTelegramDocIds.has(d.id));
+      if (pruned) saveSelectedTelegramIds(false);
+
+      const targetSet = overrideIds ? new Set(overrideIds) : selectedTelegramDocIds;
+      return documents.filter(d => targetSet.has(d.id));
     }
 
     function toggleSelectDocForTelegram(docId) {
@@ -4021,6 +4157,7 @@ function jsonResponse_(obj, callback) {
       } else {
         selectedTelegramDocIds.add(docId);
       }
+      saveSelectedTelegramIds(true);
       renderAllViews();
     }
 
@@ -4035,11 +4172,13 @@ function jsonResponse_(obj, callback) {
       } else {
         lastFilteredHomeDocIds.forEach(id => selectedTelegramDocIds.add(id));
       }
+      saveSelectedTelegramIds(true);
       renderAllViews();
     }
 
     function clearTelegramSelection() {
       selectedTelegramDocIds.clear();
+      saveSelectedTelegramIds(true);
       renderAllViews();
     }
 
@@ -4055,8 +4194,8 @@ function jsonResponse_(obj, callback) {
       if (floatingCount) floatingCount.textContent = count;
       if (toolbarTitle) {
         toolbarTitle.textContent = count > 0
-          ? `បានជ្រើស ${count} ឯកសារសម្រាប់ផ្ញើ Telegram`
-          : 'ជ្រើសឯកសារដើម្បីផ្ញើ Telegram';
+          ? `បានជ្រើស ${count} ឯកសារ • ផ្ញើបច្ចុប្បន្នភាពទៅ Group`
+          : 'ជ្រើសឯកសារផ្ញើបច្ចុប្បន្នភាព Group Telegram';
       }
       if (toolbarClear) toolbarClear.classList.toggle('hidden', count === 0);
 
@@ -4067,21 +4206,21 @@ function jsonResponse_(obj, callback) {
     function sendSingleDocFromModal() {
       const docId = document.getElementById('edit-doc-id').value;
       if (!docId) return;
-      selectedTelegramDocIds.clear();
-      selectedTelegramDocIds.add(docId);
       closeEditModal();
-      renderAllViews();
-      openTelegramSendModal();
+      openTelegramSendModal([docId]);
     }
 
-    function openTelegramSendModal() {
-      const selectedDocs = getSelectedTelegramDocs();
-      if (selectedDocs.length === 0) {
+    function openTelegramSendModal(overrideIds = null) {
+      tgModalTargetDocIds = Array.isArray(overrideIds) ? [...overrideIds] : null;
+      const targetDocs = getSelectedTelegramDocs(tgModalTargetDocIds);
+      if (targetDocs.length === 0) {
         showToast('សូមធីកជ្រើសរើសឯកសារដែលចង់ផ្ញើជាមុនសិន', true);
         return;
       }
 
-      document.getElementById('tg-send-title').value = webhookConfig.tgDefaultHeader || '📢 ជូនដំណឹងឯកសារចេញ';
+      document.getElementById('tg-send-title').value = webhookConfig.tgDefaultHeader || '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ';
+      document.getElementById('tg-sync-before-send').checked = !!(webhookConfig.enabled && webhookConfig.url);
+      document.getElementById('tg-keep-selected').checked = true;
       tgSendFormatMode = 'combined';
       updateTgFormatButtons();
       renderTelegramSendModalContent();
@@ -4089,6 +4228,7 @@ function jsonResponse_(obj, callback) {
     }
 
     function closeTelegramSendModal() {
+      tgModalTargetDocIds = null;
       document.getElementById('tg-send-modal').classList.add('hidden');
     }
 
@@ -4108,9 +4248,14 @@ function jsonResponse_(obj, callback) {
     }
 
     function removeDocFromSendModal(docId) {
-      selectedTelegramDocIds.delete(docId);
-      renderAllViews();
-      if (getSelectedTelegramDocs().length === 0) {
+      if (tgModalTargetDocIds) {
+        tgModalTargetDocIds = tgModalTargetDocIds.filter(id => id !== docId);
+      } else {
+        selectedTelegramDocIds.delete(docId);
+        saveSelectedTelegramIds(true);
+        renderAllViews();
+      }
+      if (getSelectedTelegramDocs(tgModalTargetDocIds).length === 0) {
         closeTelegramSendModal();
         return;
       }
@@ -4118,8 +4263,8 @@ function jsonResponse_(obj, callback) {
     }
 
     function renderTelegramSendModalContent() {
-      const selectedDocs = getSelectedTelegramDocs();
-      document.getElementById('tg-send-modal-sub').textContent = `បានជ្រើស ${selectedDocs.length} ឯកសារ`;
+      const selectedDocs = getSelectedTelegramDocs(tgModalTargetDocIds);
+      document.getElementById('tg-send-modal-sub').textContent = `បានជ្រើស ${selectedDocs.length} ឯកសារ • ផ្ញើព័ត៌មានចុងក្រោយ`;
 
       const tokOk = TelegramService.sanitizeToken(webhookConfig.tgToken).isValid;
       const chatOk = TelegramService.sanitizeChatId(webhookConfig.tgChatId).isValid;
@@ -4142,12 +4287,13 @@ function jsonResponse_(obj, callback) {
       document.getElementById('tg-send-selected-list').innerHTML = selectedDocs.map(doc => `
         <div class="flex items-center justify-between gap-2 bg-[#F2F2F6] rounded-xl px-3 py-2">
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-xs font-extrabold">${escapeHtml(doc.docNumber || 'គ្មានលេខ')}</span>
               <span class="px-2 py-0.5 rounded-full bg-canvas text-white text-[9px] font-extrabold">${escapeHtml(doc.department)}</span>
               <span class="text-[10px] font-bold text-canvas/60">${escapeHtml(STATUS_META[doc.status]?.short || doc.status)}</span>
             </div>
             <div class="text-[11px] font-semibold text-canvas/80 truncate">${escapeHtml(doc.subject)}</div>
+            <div class="text-[9px] font-mono text-canvas/55">បច្ចុប្បន្នភាព៖ ${escapeHtml(formatDateTimeDisplay(doc.updatedAt))}</div>
           </div>
           <button type="button" onclick="removeDocFromSendModal('${escapeAttr(doc.id)}')" class="w-6 h-6 rounded-full bg-white text-canvas/60 hover:text-rose-600 flex items-center justify-center shrink-0">
             <i class="ph-bold ph-x text-xs"></i>
@@ -4155,13 +4301,13 @@ function jsonResponse_(obj, callback) {
         </div>
       `).join('');
 
-      document.getElementById('tg-confirm-send-label').textContent = `បញ្ជាក់ផ្ញើទៅ Telegram (${selectedDocs.length})`;
+      document.getElementById('tg-confirm-send-label').textContent = `ផ្ញើបច្ចុប្បន្នភាពទៅ Group (${selectedDocs.length})`;
       renderTelegramSendPreview();
     }
 
     function renderTelegramSendPreview() {
-      const selectedDocs = getSelectedTelegramDocs();
-      const title = document.getElementById('tg-send-title')?.value?.trim() || '📢 ជូនដំណឹងឯកសារចេញ';
+      const selectedDocs = getSelectedTelegramDocs(tgModalTargetDocIds);
+      const title = document.getElementById('tg-send-title')?.value?.trim() || '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ';
       const previewEl = document.getElementById('tg-send-preview');
       if (!previewEl) return;
 
@@ -4200,12 +4346,6 @@ function jsonResponse_(obj, callback) {
     }
 
     async function confirmSendSelectedToTelegram() {
-      const selectedDocs = getSelectedTelegramDocs();
-      if (selectedDocs.length === 0) {
-        showToast('មិនមានឯកសារដែលបានជ្រើសទេ', true);
-        return;
-      }
-
       const tokCheck = TelegramService.sanitizeToken(webhookConfig.tgToken);
       const chatCheck = TelegramService.sanitizeChatId(webhookConfig.tgChatId);
       if (!tokCheck.isValid || !chatCheck.isValid) {
@@ -4219,13 +4359,26 @@ function jsonResponse_(obj, callback) {
 
       const btn = document.getElementById('tg-confirm-send-btn');
       const label = document.getElementById('tg-confirm-send-label');
-      const title = document.getElementById('tg-send-title').value.trim() || '📢 ជូនដំណឹងឯកសារចេញ';
+      const title = document.getElementById('tg-send-title').value.trim() || '🔄 បច្ចុប្បន្នភាពឯកសារចុងក្រោយ';
+      const syncFirst = !!document.getElementById('tg-sync-before-send')?.checked;
+      const keepSelected = !!document.getElementById('tg-keep-selected')?.checked;
 
       btn.disabled = true;
       btn.classList.add('opacity-70');
-      label.textContent = 'កំពុងផ្ញើទៅ Telegram...';
 
       try {
+        if (syncFirst && webhookConfig.enabled && webhookConfig.url && navigator.onLine) {
+          label.textContent = 'កំពុងទាញទិន្នន័យចុងក្រោយ...';
+          await syncFromWebhook(false);
+        }
+
+        const selectedDocs = getSelectedTelegramDocs(tgModalTargetDocIds);
+        if (selectedDocs.length === 0) {
+          showToast('មិនមានឯកសារដែលបានជ្រើសទេ', true);
+          return;
+        }
+
+        label.textContent = 'កំពុងផ្ញើបច្ចុប្បន្នភាពទៅ Group...';
         let sentCount = 0;
         let failMsg = '';
         let lastRoute = '';
@@ -4248,7 +4401,7 @@ function jsonResponse_(obj, callback) {
             res.route,
             res.latencyMs,
             res.ok
-              ? `ផ្ញើឯកសារបានជ្រើស ${selectedDocs.length} ច្បាប់ជោគជ័យ (Msg #${res.messageId || 'OK'})`
+              ? `ផ្ញើបច្ចុប្បន្នភាពចុងក្រោយ ${selectedDocs.length} ឯកសារជោគជ័យ (Msg #${res.messageId || 'OK'})`
               : `បរាជ័យ៖ ${res.description || 'Failed to fetch'}`,
             res,
             'telegram'
@@ -4276,7 +4429,7 @@ function jsonResponse_(obj, callback) {
               res.route,
               res.latencyMs,
               res.ok
-                ? `ផ្ញើលិខិត ${doc.docNumber || doc.id} ជោគជ័យ (#${res.messageId || 'OK'})`
+                ? `ផ្ញើបច្ចុប្បន្នភាពលិខិត ${doc.docNumber || doc.id} ជោគជ័យ (#${res.messageId || 'OK'})`
                 : `ផ្ញើលិខិត ${doc.docNumber || doc.id} បរាជ័យ៖ ${res.description || 'Error'}`,
               res,
               'telegram'
@@ -4289,10 +4442,16 @@ function jsonResponse_(obj, callback) {
         }
 
         if (sentCount > 0 && !failMsg) {
-          selectedTelegramDocIds.clear();
+          if (keepSelected && tgModalTargetDocIds) {
+            tgModalTargetDocIds.forEach(id => selectedTelegramDocIds.add(id));
+            saveSelectedTelegramIds(true);
+          } else if (!keepSelected && !tgModalTargetDocIds) {
+            selectedTelegramDocIds.clear();
+            saveSelectedTelegramIds(true);
+          }
           closeTelegramSendModal();
           renderAllViews();
-          showToast(`ផ្ញើទៅ Telegram ជោគជ័យ (${sentCount} ឯកសារ • ${lastRoute})`);
+          showToast(`ផ្ញើបច្ចុប្បន្នភាពចុងក្រោយទៅ Group ជោគជ័យ (${sentCount} ឯកសារ • ${lastRoute})`);
         } else if (sentCount > 0) {
           closeTelegramSendModal();
           showToast(`ផ្ញើជោគជ័យ ${sentCount}/${selectedDocs.length} ឯកសារ • កំហុស៖ ${failMsg}`, true);
@@ -4302,19 +4461,24 @@ function jsonResponse_(obj, callback) {
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-70');
-        label.textContent = `បញ្ជាក់ផ្ញើទៅ Telegram (${getSelectedTelegramDocs().length})`;
+        label.textContent = `ផ្ញើបច្ចុប្បន្នភាពទៅ Group (${getSelectedTelegramDocs(tgModalTargetDocIds).length})`;
       }
     }
 
-    async function dispatchTelegramBulkEvent(records) {
+    // Auto-send latest update to Group Telegram ONLY for selected documents
+    async function dispatchSelectedDocTelegramUpdate(doc, eventLabel, prevStatus = null) {
+      if (!doc || !selectedTelegramDocIds.has(doc.id)) return;
+      if (webhookConfig.tgAutoOnUpdate === false) return;
       if (!webhookConfig.tgEnabled) return;
-      if (webhookConfig.tgEvents && webhookConfig.tgEvents.bulk === false) return;
-      if (!webhookConfig.tgToken || !webhookConfig.tgChatId || !records.length) return;
 
-      const text = TelegramService.formatBulkMessage(records);
+      const tokCheck = TelegramService.sanitizeToken(webhookConfig.tgToken);
+      const chatCheck = TelegramService.sanitizeChatId(webhookConfig.tgChatId);
+      if (!tokCheck.isValid || !chatCheck.isValid) return;
+
+      const text = TelegramService.formatDocMessage(eventLabel, doc, prevStatus);
       const res = await TelegramService.sendMessage({
-        token: webhookConfig.tgToken,
-        chatId: webhookConfig.tgChatId,
+        token: tokCheck.token,
+        chatId: chatCheck.chatId,
         threadId: webhookConfig.tgThreadId,
         text,
         parseMode: 'HTML',
@@ -4323,14 +4487,26 @@ function jsonResponse_(obj, callback) {
 
       updateTelegramStatusDot(res.ok ? 'ok' : 'error');
       addWebhookLog(
-        'TG_BULK',
+        'TG_LATEST_UPDATE',
         res.ok,
         res.route,
         res.latencyMs,
-        res.ok ? `ផ្ញើបញ្ជី OCR (${records.length} ឯកសារ) ជោគជ័យ` : `បរាជ័យ៖ ${res.description || 'Failed to fetch'}`,
+        res.ok
+          ? `ផ្ញើបច្ចុប្បន្នភាពលិខិត ${doc.docNumber || doc.id} ទៅ Group ជោគជ័យ (#${res.messageId || 'OK'})`
+          : `ផ្ញើបច្ចុប្បន្នភាពបរាជ័យ៖ ${res.description || 'Failed to fetch'}`,
         res,
         'telegram'
       );
+
+      if (res.migrateToChatId) {
+        applyMigratedChatIdOffer(res.migrateToChatId);
+      }
+
+      if (res.ok) {
+        showToast(`Telegram Bot បានផ្ញើបច្ចុប្បន្នភាពចុងក្រោយលិខិត ${doc.docNumber || ''} ទៅ Group!`);
+      } else {
+        showToast(`ផ្ញើបច្ចុប្បន្នភាព Telegram បរាជ័យ៖ ${res.description || 'សូមពិនិត្យ Diagnose'}`, true);
+      }
     }
 
     function applyMigratedChatIdOffer(newChatId) {
@@ -5147,6 +5323,15 @@ function jsonResponse_(obj, callback) {
     function getCurrentTimeStr() {
       const n = new Date();
       return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}:${String(n.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function formatDateTimeDisplay(isoStr) {
+      const d = isoStr ? new Date(isoStr) : new Date();
+      if (isNaN(d.getTime())) return `${formatDateISO(new Date())} ${getCurrentTimeStr()}`;
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${formatDateISO(d)} ${hh}:${mm}:${ss}`;
     }
 
     function toKhmerDigits(num) {
