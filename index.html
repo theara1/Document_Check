@@ -903,19 +903,20 @@
               <div class="space-y-2.5">
                 <div>
                   <label class="block text-xs font-semibold text-ink mb-1">Google Apps Script Web App URL</label>
-                  <input type="url" id="cfgSheetUrl" placeholder="https://script.google.com/macros/s/.../exec"
+                  <input type="url" id="cfgSheetUrl" onchange="saveWebhookConfig(true)" placeholder="https://script.google.com/macros/s/.../exec"
                     class="w-full px-3.5 py-2.5 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15" />
+                  <p class="text-[10.5px] text-mutedInk mt-1">ត្រូវប្រើតំណ Deploy ដែលបញ្ចប់ដោយ <code class="tnum font-semibold text-ink">/exec</code> និងកំណត់សិទ្ធិ <strong>Who has access: Anyone</strong></p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
                   <div>
                     <label class="block text-xs font-semibold text-ink mb-1">ឈ្មោះ Sheet Tab</label>
-                    <input type="text" id="cfgSheetTab" value="OutgoingDocs"
+                    <input type="text" id="cfgSheetTab" value="OutgoingDocs" onchange="saveWebhookConfig(true)"
                       class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs font-semibold text-ink focus:outline-none focus:bg-white" />
                   </div>
                   <label class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 cursor-pointer self-end">
                     <span class="text-xs font-semibold text-ink">Auto-Sync</span>
-                    <input type="checkbox" id="cfgAutoSync" class="w-4 h-4 accent-ink cursor-pointer" />
+                    <input type="checkbox" id="cfgAutoSync" checked onchange="saveWebhookConfig(true)" class="w-4 h-4 accent-ink cursor-pointer" />
                   </label>
                 </div>
 
@@ -928,13 +929,17 @@
                     class="py-2.5 px-3 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold transition">
                     សាកល្បងតភ្ជាប់
                   </button>
+                  <button type="button" onclick="testFullCrudConnection()"
+                    class="col-span-2 py-2.5 px-3 rounded-full bg-limeBright hover:bg-[#c0f030] text-ink text-xs font-bold transition">
+                    សាកល្បង Read / Write / Update / Delete (CRUD)
+                  </button>
                   <button type="button" onclick="testOcrWebhook()"
                     class="py-2.5 px-3 rounded-full bg-limeSoft hover:bg-limeBright text-ink text-xs font-bold transition">
                     សាកល្បង OCR Webhook
                   </button>
-                  <button type="button" onclick="copyTeamShareLink()"
-                    class="py-2.5 px-3 rounded-full bg-amber-100 hover:bg-amber-200/80 text-amber-900 text-xs font-semibold transition">
-                    ចម្លងតំណក្រុមការងារ
+                  <button type="button" onclick="openTestSheetUrl()"
+                    class="py-2.5 px-3 rounded-full bg-[#F3F4F6] hover:bg-black/10 text-ink text-xs font-semibold transition">
+                    បើក URL សាកល្បង ↗
                   </button>
                   <button type="button" onclick="pullFromGoogleSheet()"
                     class="py-2.5 px-3 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-semibold transition">
@@ -944,7 +949,14 @@
                     class="py-2.5 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
                     រុញទៅ Sheets (Push)
                   </button>
+                  <button type="button" onclick="copyTeamShareLink()"
+                    class="col-span-2 py-2.5 px-3 rounded-full bg-amber-100 hover:bg-amber-200/80 text-amber-900 text-xs font-semibold transition">
+                    ចម្លងតំណក្រុមការងារ (?webhook=...)
+                  </button>
                 </div>
+
+                <!-- Live Diagnostic Result Panel -->
+                <div id="sheetTestResultBox" class="hidden p-3.5 rounded-2xl text-xs leading-relaxed space-y-1.5"></div>
               </div>
             </div>
 
@@ -970,19 +982,25 @@
               <div class="space-y-2.5">
                 <div>
                   <label class="block text-xs font-semibold text-ink mb-1">Bot Token</label>
-                  <input type="password" id="cfgTgToken" placeholder="123456789:AAH..."
-                    class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white" />
+                  <div class="relative">
+                    <input type="password" id="cfgTgToken" placeholder="123456789:AAH..."
+                      class="w-full pl-3.5 pr-14 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white" />
+                    <button type="button" onclick="toggleSecretVisibility('cfgTgToken', this)"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-white text-[10.5px] font-semibold text-ink/75 hover:text-ink transition">
+                      បង្ហាញ
+                    </button>
+                  </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block text-xs font-semibold text-ink mb-1">Chat ID / Group ID</label>
                     <input type="text" id="cfgTgChatId" placeholder="-1001234567890"
                       class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white" />
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-ink mb-1">Topic ID (បើមាន)</label>
-                    <input type="text" id="cfgTgThreadId" placeholder="ទុកទំនេរបើគ្មាន"
+                    <label class="block text-xs font-semibold text-ink mb-1">Topic ID (ស្រេចចិត្ត)</label>
+                    <input type="text" id="cfgTgThreadId" placeholder="ឧ. 42"
                       class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white" />
                   </div>
                 </div>
@@ -1008,35 +1026,75 @@
               </div>
             </div>
 
-            <!-- Optional Personal Gemini Key -->
-            <div class="doc-event-card p-4 sm:p-5 space-y-2.5 lg:col-span-2">
+            <!-- Gemini Vision OCR API Key (Default Built-in Key Enabled) -->
+            <div class="doc-event-card p-4 sm:p-5 space-y-3 lg:col-span-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="text-sm font-bold text-ink">Gemini Vision API Key ផ្ទាល់ខ្លួន (ស្រេចចិត្ត)</h3>
+                    <h3 class="text-sm font-bold text-ink">Gemini Vision API Key (OCR)</h3>
                     <span id="settingsOcrModePill" class="px-2.5 py-0.5 rounded-full bg-limeSoft text-ink text-[11px] font-bold">
-                      Tesseract.js
+                      Default Gemini API Key
                     </span>
                   </div>
                   <p class="text-xs text-mutedInk mt-0.5">
-                    លំដាប់អាទិភាព OCR៖ <strong>១)</strong> Webhook ក្រុមការងារ (Gemini 2.5 Flash) → <strong>២)</strong> API Key ផ្ទាល់ខ្លួន → <strong>៣)</strong> Tesseract.js (khm+eng)
+                    លំនាំដើមប្រើ <strong>Default Gemini API Key</strong> (<code class="tnum font-semibold text-ink">gemini-3-flash-preview</code>) ដោយស្វ័យប្រវត្តិសម្រាប់ OCR ល្បឿនលឿន ដោយមិនចាំបាច់បញ្ចូល Key ទេ។
                   </p>
                 </div>
-                <button type="button" onclick="saveWebhookConfig()"
-                  class="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold">
-                  រក្សាទុក Key
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btnTestGeminiKey" onclick="testGeminiApiKey()"
+                    class="px-3.5 py-2 rounded-full bg-limeSoft hover:bg-limeBright text-ink text-xs font-bold transition">
+                    សាកល្បង OCR API
+                  </button>
+                  <button type="button" onclick="saveWebhookConfig()"
+                    class="px-4 py-2 rounded-full bg-ink hover:bg-black/80 text-white text-xs font-semibold transition">
+                    រក្សាទុក
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mode Switcher: Default Gemini API Key vs Custom API Key -->
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-[#ECEAE5]/80 max-w-[420px]">
+                <button type="button" id="btnGeminiModeDefault" onclick="setGeminiKeyMode(true)"
+                  class="py-2 px-3 rounded-full text-xs font-bold bg-ink text-limeBright shadow-sm transition">
+                  ✓ ប្រើ Default API Key
+                </button>
+                <button type="button" id="btnGeminiModeCustom" onclick="setGeminiKeyMode(false)"
+                  class="py-2 px-3 rounded-full text-xs font-semibold text-ink/75 hover:text-ink transition">
+                  ប្រើ API Key ផ្ទាល់ខ្លួន
                 </button>
               </div>
-              <input type="password" id="cfgGeminiKey" placeholder="AIzaSy... (ទុកទំនេរប្រសិនបើប្រើ Webhook ក្រុមការងារ)"
-                class="w-full px-3.5 py-2.5 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white" />
+
+              <!-- Default Key Active Info Banner -->
+              <div id="geminiDefaultActiveBanner" class="px-3.5 py-2.5 rounded-2xl bg-limeSoft/60 border border-black/[0.06] flex items-center justify-between gap-2 text-xs text-ink">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="font-semibold">កំពុងប្រើ Default Gemini API Key សម្រាប់ OCR Gemini Vision (រួចរាល់ភ្លាមៗ)</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-white text-[10.5px] font-bold tnum shrink-0">gemini-3-flash-preview</span>
+              </div>
+
+              <!-- Custom Key Input (Shown only when Custom mode is selected) -->
+              <div id="geminiCustomKeyWrap" class="hidden space-y-1.5">
+                <div class="relative">
+                  <input type="password" id="cfgGeminiKey" placeholder="AIzaSy... (បញ្ចូល Gemini API Key ផ្ទាល់ខ្លួនរបស់អ្នក)"
+                    class="w-full pl-3.5 pr-16 py-2.5 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15" />
+                  <button type="button" onclick="toggleSecretVisibility('cfgGeminiKey', this)"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-white text-[10.5px] font-semibold text-ink/75 hover:text-ink transition">
+                    បង្ហាញ
+                  </button>
+                </div>
+                <p class="text-[11px] text-mutedInk">បើទុកទំនេរ ប្រព័ន្ធនឹងត្រឡប់ទៅប្រើ Default Gemini API Key ដោយស្វ័យប្រវត្តិ។</p>
+              </div>
+
+              <div id="geminiKeyTestResult" class="hidden px-3.5 py-2 rounded-2xl text-xs font-semibold"></div>
             </div>
 
             <!-- Copyable Code.gs -->
             <div class="doc-event-card p-4 sm:p-5 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-bold text-ink">កូដ Google Apps Script (Code.gs)</h3>
-                  <p class="text-[11px] text-mutedInk">doGet (list, ping) &amp; doPost (ocr, upsert, delete, syncAll, sendTelegram)</p>
+                  <h3 class="text-sm font-bold text-ink">កូដ Google Apps Script (Code.gs v2.0)</h3>
+                  <p class="text-[11px] text-mutedInk">គាំទ្រ Read/Write/Update/Delete ទាំង POST និង JSONP Fallback</p>
                 </div>
                 <button type="button" onclick="copyCodeGs()"
                   class="px-3.5 py-2 rounded-full bg-ink text-white text-xs font-semibold shrink-0">
@@ -1640,11 +1698,12 @@
     let webhookConfig = {
       sheetUrl: '',
       sheetTab: 'OutgoingDocs',
-      autoSync: false,
+      autoSync: true,
       tgToken: '',
       tgChatId: '',
       tgThreadId: '',
       tgRelay: false,
+      useDefaultGeminiKey: true,
       geminiKey: ''
     };
 
@@ -1752,130 +1811,387 @@
       return `${y}-${m}-${d}`;
     }
 
-    function generateDocId() {
-      return `DOC-${Date.now()}-${Math.floor(10000 + Math.random() * 90000)}`;
+    function normalizeDateString(rawDate) {
+      const str = String(rawDate || '').trim();
+      if (!str) return getTodayIso();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const parsed = new Date(str);
+      if (!Number.isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      return getTodayIso();
     }
 
-    function normalizeStatus(rawStatus) {
-      const s = String(rawStatus || '').trim();
-      if (!s) return 'នៅ 13F';
-      if (s.includes('13F') || s.includes('13f')) return 'នៅ 13F';
-      if (s.includes('14F') || s.includes('14f')) return 'នៅ 14F';
-      if (s.includes('រួចរាល់') || s.toLowerCase() === 'done' || s.toLowerCase() === 'completed') return 'រួចរាល់';
-      return WORKFLOW_STAGES.includes(s) ? s : 'នៅ 13F';
+    function toggleSecretVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (btnEl) btnEl.textContent = isHidden ? 'លាក់' : 'បង្ហាញ';
     }
 
-    function getNextStage(stage) {
-      const normalized = normalizeStatus(stage);
-      const idx = WORKFLOW_STAGES.indexOf(normalized);
-      return WORKFLOW_STAGES[(idx + 1) % WORKFLOW_STAGES.length];
-    }
-
-    function getStageMeta(stage) {
-      const s = normalizeStatus(stage);
-      if (s === 'នៅ 13F') {
+    function validateAppsScriptUrl(url) {
+      let trimmed = String(url || '').trim();
+      if (!trimmed) {
+        return { valid: false, message: 'សូមបញ្ចូល Google Apps Script Web App URL ជាមុនសិន' };
+      }
+      if (/docs\.google\.com\/spreadsheets/i.test(trimmed)) {
         return {
-          label: 'នៅ 13F',
-          short: '13F',
-          pillClass: 'stage-pill-13f',
-          squircleClass: 'squircle-blue text-white',
-          dotClass: 'bg-sky-500',
-          barColor: 'bg-sky-500',
-          activeBtnClass: 'bg-sky-500 text-white shadow-sm'
+          valid: false,
+          message: 'នេះជាតំណ Google Sheet — សូមដាក់តំណ Web App ពី Apps Script > Deploy ដែលបញ្ចប់ដោយ /exec'
         };
       }
-      if (s === 'នៅ 14F') {
+      if (/script\.google\.com\/.*\/(projects|edit)/i.test(trimmed)) {
         return {
-          label: 'នៅ 14F',
-          short: '14F',
-          pillClass: 'stage-pill-14f',
-          squircleClass: 'squircle-amber text-ink',
-          dotClass: 'bg-amber-400',
-          barColor: 'bg-amber-400',
-          activeBtnClass: 'bg-amber-400 text-ink shadow-sm'
+          valid: false,
+          message: 'នេះជាតំណកែសម្រួលកូដ (Editor URL) — សូមចុច Deploy > Manage deployments រួចចម្លង Web app URL (/exec)'
         };
       }
-      return {
-        label: 'រួចរាល់',
-        short: '✓',
-        pillClass: 'stage-pill-done',
-        squircleClass: 'squircle-mint text-white',
-        dotClass: 'bg-emerald-500',
-        barColor: 'bg-emerald-500',
-        activeBtnClass: 'bg-emerald-500 text-white shadow-sm'
-      };
+      if (/\/dev(\?.*)?$/i.test(trimmed)) {
+        return {
+          valid: false,
+          message: 'តំណ /dev មិនអាចប្រើជា Webhook បានទេ — សូមប្រើតំណ /exec ពី Deploy > Manage deployments'
+        };
+      }
+      if (!/^https?:\/\//i.test(trimmed)) {
+        return { valid: false, message: 'URL មិនត្រឹមត្រូវ — ត្រូវចាប់ផ្តើមដោយ https://' };
+      }
+
+      // Clean multi-account /u/0/ segment and accidental trailing slash after /exec
+      trimmed = trimmed
+        .replace(/\/macros\/u\/\d+\/s\//i, '/macros/s/')
+        .replace(/\/exec\/+$/i, '/exec');
+
+      const isStandardGas = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/|macros\/)s\/[^/]+\/exec(\?.*)?$/i.test(trimmed);
+      if (/script\.google\.com/i.test(trimmed) && !isStandardGas) {
+        return {
+          valid: false,
+          message: 'ទម្រង់ Apps Script URL មិនត្រឹមត្រូវ — ត្រូវមានទម្រង់ https://script.google.com/macros/s/.../exec'
+        };
+      }
+      return { valid: true, url: trimmed };
     }
 
-    function splitDepartments(deptStr) {
-      return String(deptStr || '')
-        .split('+')
-        .map(d => d.trim())
-        .filter(Boolean);
-    }
-
-    function loadDocuments() {
+    async function parseAppsScriptResponse(resp) {
+      const rawText = await resp.text();
+      if (!rawText) {
+        return { ok: false, error: `ម៉ាស៊ីនមេមិនឆ្លើយតប (HTTP ${resp.status})` };
+      }
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_DOCS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            documents = parsed.map(d => ({
-              id: d.id || generateDocId(),
-              docNumber: String(d.docNumber || '').trim(),
-              subject: String(d.subject ?? ''),
-              department: String(d.department || 'D2').trim(),
-              status: normalizeStatus(d.status),
-              date: String(d.date || getTodayIso()).slice(0, 10),
-              notes: String(d.notes ?? ''),
-              createdAt: d.createdAt || new Date().toISOString(),
-              updatedAt: d.updatedAt || new Date().toISOString()
-            }));
-            return;
+        return JSON.parse(rawText);
+      } catch (e) {
+        if (/<html|<!doctype/i.test(rawText)) {
+          if (/accounts\.google\.com|Sign in|ServiceLogin/i.test(rawText)) {
+            return {
+              ok: false,
+              authError: true,
+              error: 'Apps Script ទាមទារចូលគណនី Google — សូមដូរសិទ្ធិ Deploy ទៅ «Who has access: Anyone» (មិនមែន Anyone with Google account ទេ)'
+            };
+          }
+          if (/Script function not found|doGet|doPost/i.test(rawText)) {
+            return {
+              ok: false,
+              error: 'រកមិនឃើញមុខងារ doGet/doPost — សូមបិទភ្ជាប់ Code.gs រួច Deploy > Manage deployments > New version'
+            };
+          }
+          return {
+            ok: false,
+            authError: true,
+            error: 'Apps Script ត្រឡប់ទំព័រ HTML — សូមពិនិត្យថា Deploy Web App បានកំណត់ «Execute as: Me» និង «Who has access: Anyone»'
+          };
+        }
+        return { ok: false, error: `ទិន្នន័យឆ្លើយតបមិនមែន JSON (HTTP ${resp.status})` };
+      }
+    }
+
+    function jsonpAppsScriptGet(baseUrl, params = {}, timeoutMs = 12000) {
+      return new Promise((resolve, reject) => {
+        const cbName = `__cgmcGasCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+        const script = document.createElement('script');
+        let settled = false;
+
+        const cleanup = () => {
+          settled = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          cleanup();
+          reject(new Error('អស់ពេលរង់ចាំការឆ្លើយតបពី Apps Script (JSONP Timeout)'));
+        }, timeoutMs);
+
+        window[cbName] = payload => {
+          if (settled) return;
+          cleanup();
+          resolve(payload);
+        };
+
+        const urlObj = new URL(baseUrl);
+        Object.entries(params).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') urlObj.searchParams.set(k, String(v));
+        });
+        urlObj.searchParams.set('callback', cbName);
+        urlObj.searchParams.set('_t', String(Date.now()));
+
+        script.src = urlObj.toString();
+        script.async = true;
+        script.onerror = () => {
+          if (settled) return;
+          cleanup();
+          reject(new Error('មិនអាចភ្ជាប់ទៅ Apps Script URL បានទេ (ពិនិត្យសិទ្ធិ Deploy ជា Anyone ឬបណ្តាញអ៊ីនធឺណិត)'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function appsScriptGet(baseUrl, params = {}) {
+      const check = validateAppsScriptUrl(baseUrl);
+      if (!check.valid) return { ok: false, error: check.message };
+
+      const urlObj = new URL(check.url);
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') urlObj.searchParams.set(k, String(v));
+      });
+      urlObj.searchParams.set('_t', String(Date.now()));
+
+      try {
+        const resp = await fetch(urlObj.toString(), {
+          method: 'GET',
+          redirect: 'follow',
+          credentials: 'omit',
+          cache: 'no-store'
+        });
+        const data = await parseAppsScriptResponse(resp);
+        if (data && typeof data === 'object') {
+          data._transport = 'fetch';
+          return data;
+        }
+        return { ok: false, error: 'ទិន្នន័យឆ្លើយតបមិនត្រឹមត្រូវ' };
+      } catch (fetchErr) {
+        // Fallback to JSONP if browser/iframe blocks redirected CORS on script.googleusercontent.com
+        try {
+          const jsonpData = await jsonpAppsScriptGet(check.url, params);
+          if (jsonpData && typeof jsonpData === 'object') {
+            jsonpData._transport = 'jsonp';
+            return jsonpData;
+          }
+          return { ok: false, error: 'JSONP ត្រឡប់ទិន្នន័យមិនត្រឹមត្រូវ' };
+        } catch (jsonpErr) {
+          return {
+            ok: false,
+            corsError: true,
+            error: 'បរាជ័យក្នុងការភ្ជាប់ (CORS / សិទ្ធិ Deploy) — សូមពិនិត្យថា Web App បាន Deploy ជា «Who has access: Anyone» និងចម្លង Code.gs ថ្មីរួច Deploy New version'
+          };
+        }
+      }
+    }
+
+    async function appsScriptPost(baseUrl, payload, allowNoCorsFallback = false) {
+      const check = validateAppsScriptUrl(baseUrl);
+      if (!check.valid) return { ok: false, error: check.message };
+
+      try {
+        const resp = await fetch(check.url, {
+          method: 'POST',
+          redirect: 'follow',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await parseAppsScriptResponse(resp);
+        if (data && typeof data === 'object') {
+          data._transport = 'post';
+          return data;
+        }
+        return { ok: false, error: 'ទិន្នន័យឆ្លើយតបមិនត្រឹមត្រូវ' };
+      } catch (fetchErr) {
+        if (allowNoCorsFallback) {
+          try {
+            await fetch(check.url, {
+              method: 'POST',
+              mode: 'no-cors',
+              credentials: 'omit',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            return { ok: true, opaque: true, _transport: 'no-cors' };
+          } catch (noCorsErr) {
+            return { ok: false, error: 'មិនអាចផ្ញើទិន្នន័យទៅ Apps Script URL បានទេ' };
           }
         }
-      } catch (e) {
-        // Fallback to seed records
-      }
-      documents = SEED_DOCUMENTS.map(d => ({ ...d }));
-      saveDocuments();
-    }
-
-    function saveDocuments() {
-      try {
-        localStorage.setItem(STORAGE_KEY_DOCS, JSON.stringify(documents));
-      } catch (e) {
-        // Ignore storage quota errors
+        return {
+          ok: false,
+          corsError: true,
+          error: 'មិនអាចភ្ជាប់ POST ទៅ Apps Script បានទេ — សូមពិនិត្យថា Deploy Web App ជា «Execute as: Me» និង «Who has access: Anyone»'
+        };
       }
     }
 
-    function loadWebhookConfig() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CFG);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          webhookConfig = { ...webhookConfig, ...parsed };
-        }
-      } catch (e) {
-        // Ignore corrupt config
+    // Reliable Write/Update/Delete transport: tries POST first, then falls back to verified JSONP GET
+    async function appsScriptWriteAction(baseUrl, payload) {
+      const check = validateAppsScriptUrl(baseUrl);
+      if (!check.valid) return { ok: false, error: check.message };
+
+      // 1. Primary: standard fetch POST (works cleanly on normal HTTPS hosting)
+      const postRes = await appsScriptPost(check.url, payload, false);
+      if (postRes && postRes.ok) return postRes;
+
+      // If Apps Script explicitly returned a backend/auth error (not CORS/network), return immediately
+      if (postRes && !postRes.corsError && !postRes.authError) {
+        return postRes;
       }
 
-      // Auto-load team shared webhook URL from query string (?webhook=...)
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const sharedUrl = params.get('webhook');
-        if (sharedUrl && /^https?:\/\//i.test(sharedUrl.trim())) {
-          webhookConfig.sheetUrl = sharedUrl.trim();
-          webhookConfig.autoSync = true;
-          localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(webhookConfig));
-          showToast('បានភ្ជាប់ Webhook ក្រុមការងារដោយស្វ័យប្រវត្តិ', 'success');
-        }
-      } catch (e) {
-        // Ignore URL parsing issues
+      // 2. Fallback: verified JSONP GET (works even in sandboxed iframes / Origin: null / file://)
+      const action = payload.action || '';
+      if (action === 'syncAll' && Array.isArray(payload.docs)) {
+        return await syncAllViaJsonpChunks(check.url, payload.sheetTab || 'OutgoingDocs', payload.docs);
       }
 
-      syncConfigInputs();
-      updateSyncIndicators();
-      updateOcrEngineBadge();
+      const serialized = JSON.stringify(payload);
+      if (serialized.length <= 5800) {
+        try {
+          const jsonpRes = await jsonpAppsScriptGet(check.url, {
+            action,
+            sheetTab: payload.sheetTab || 'OutgoingDocs',
+            payload: serialized
+          }, 15000);
+          if (jsonpRes && typeof jsonpRes === 'object') {
+            jsonpRes._transport = 'jsonp';
+            if (jsonpRes.ok) return jsonpRes;
+            if (jsonpRes.error) return jsonpRes;
+          }
+        } catch (jsonpErr) {
+          return {
+            ok: false,
+            error: 'បរាជ័យទាំង POST និង JSONP — សូមចម្លង Code.gs v2.0 ថ្មីដាក់ក្នុង Apps Script រួច Deploy > Manage deployments > Edit > New version (Access: Anyone)'
+          };
+        }
+      }
+
+      return postRes || { ok: false, error: 'មិនអាចសរសេរទិន្នន័យទៅ Google Sheets បានទេ' };
+    }
+
+    // Chunked verified JSONP writer for large syncAll payloads when POST CORS is blocked
+    async function syncAllViaJsonpChunks(baseUrl, sheetTab, docsList) {
+      const list = Array.isArray(docsList) ? docsList : [];
+      if (list.length === 0) {
+        try {
+          const res = await jsonpAppsScriptGet(baseUrl, {
+            action: 'syncChunk',
+            sheetTab,
+            payload: JSON.stringify({ action: 'syncChunk', sheetTab, reset: true, docs: [] })
+          }, 15000);
+          if (res && res.ok) {
+            res._transport = 'jsonp-chunk';
+            return res;
+          }
+          return res || { ok: false, error: 'syncChunk បរាជ័យ (សូម Deploy Code.gs v2.0 New version)' };
+        } catch (err) {
+          return { ok: false, error: err.message };
+        }
+      }
+
+      // Build safe chunks (~3500 chars encoded max per GET request)
+      const chunks = [];
+      let current = [];
+      let currentLen = 0;
+      for (const d of list) {
+        const len = encodeURIComponent(JSON.stringify(d)).length;
+        if (current.length > 0 && (currentLen + len > 3400 || current.length >= 6)) {
+          chunks.push(current);
+          current = [];
+          currentLen = 0;
+        }
+        current.push(d);
+        currentLen += len;
+      }
+      if (current.length > 0) chunks.push(current);
+
+      let totalWritten = 0;
+      for (let i = 0; i < chunks.length; i++) {
+        try {
+          const res = await jsonpAppsScriptGet(baseUrl, {
+            action: 'syncChunk',
+            sheetTab,
+            payload: JSON.stringify({
+              action: 'syncChunk',
+              sheetTab,
+              reset: i === 0,
+              docs: chunks[i]
+            })
+          }, 18000);
+          if (!res || !res.ok) {
+            return {
+              ok: false,
+              error: (res && res.error) || 'Code.gs លើ Server ជាជំនាន់ចាស់ — សូមចម្លង Code.gs v2.0 រួច Deploy New version'
+            };
+          }
+          totalWritten += chunks[i].length;
+        } catch (err) {
+          return { ok: false, error: `បរាជ័យនៅផ្នែកទី ${i + 1}/${chunks.length}៖ ${err.message}` };
+        }
+      }
+      return { ok: true, count: totalWritten, _transport: 'jsonp-chunk' };
+    }
+
+    function renderSheetDiagnostic(status, title, detailsHtml = '') {
+      const box = document.getElementById('sheetTestResultBox');
+      if (!box) return;
+      const styles = {
+        loading: 'bg-[#F3F4F6] border border-black/10 text-ink',
+        success: 'bg-emerald-50 border border-emerald-200 text-emerald-900',
+        warning: 'bg-amber-50 border border-amber-200 text-amber-950',
+        error: 'bg-rose-50 border border-rose-200 text-rose-800'
+      };
+      box.className = `p-3.5 rounded-2xl text-xs leading-relaxed space-y-1.5 ${styles[status] || styles.loading}`;
+      box.innerHTML = `<p class="font-bold">${escapeHtml(title)}</p>${detailsHtml ? `<div class="text-[11px] opacity-90 space-y-1">${detailsHtml}</div>` : ''}`;
+      box.classList.remove('hidden');
+    }
+
+    function openTestSheetUrl() {
+      saveWebhookConfig(true);
+      const check = validateAppsScriptUrl(webhookConfig.sheetUrl);
+      if (!check.valid) {
+        renderSheetDiagnostic('warning', check.message);
+        showToast(check.message, 'warning');
+        return;
+      }
+      const sep = check.url.includes('?') ? '&' : '?';
+      const testUrl = `${check.url}${sep}action=ping&sheetTab=${encodeURIComponent(webhookConfig.sheetTab || 'OutgoingDocs')}`;
+      window.open(testUrl, '_blank', 'noopener,noreferrer');
+      renderSheetDiagnostic(
+        'loading',
+        'បានបើក URL សាកល្បងក្នុង Tab ថ្មី',
+        `<p>• បើឃើញអក្សរ <code class="tnum font-bold">{"ok":true,...}</code> មានន័យថា Apps Script ដំណើរការ ១០០%!</p>
+         <p>• បើឃើញផ្ទាំងចូលគណនី Google ឬ Error សូមចូល Apps Script &gt; <strong>Deploy &gt; Manage deployments &gt; ✎ Edit</strong> រួចដូរ <strong>Who has access</strong> ទៅ <strong>Anyone</strong> និងជ្រើស <strong>New version</strong>។</p>`
+      );
+    }
+
+    function updateGeminiKeyModeUi() {
+      const useDefault = webhookConfig.useDefaultGeminiKey !== false;
+      const btnDefault = document.getElementById('btnGeminiModeDefault');
+      const btnCustom = document.getElementById('btnGeminiModeCustom');
+      const defaultBanner = document.getElementById('geminiDefaultActiveBanner');
+      const customWrap = document.getElementById('geminiCustomKeyWrap');
+
+      if (btnDefault) {
+        btnDefault.className = useDefault
+          ? 'py-2 px-3 rounded-full text-xs font-bold bg-ink text-limeBright shadow-sm transition'
+          : 'py-2 px-3 rounded-full text-xs font-semibold text-ink/75 hover:text-ink transition';
+      }
+      if (btnCustom) {
+        btnCustom.className = !useDefault
+          ? 'py-2 px-3 rounded-full text-xs font-bold bg-ink text-limeBright shadow-sm transition'
+          : 'py-2 px-3 rounded-full text-xs font-semibold text-ink/75 hover:text-ink transition';
+      }
+      if (defaultBanner) defaultBanner.classList.toggle('hidden', !useDefault);
+      if (customWrap) customWrap.classList.toggle('hidden', useDefault);
     }
 
     function syncConfigInputs() {
@@ -1895,6 +2211,173 @@
       setVal('cfgTgThreadId', webhookConfig.tgThreadId);
       setChk('cfgTgRelay', webhookConfig.tgRelay);
       setVal('cfgGeminiKey', webhookConfig.geminiKey);
+      updateGeminiKeyModeUi();
+    }
+
+    function generateDocId() {
+      const rand = Math.floor(10000 + Math.random() * 90000);
+      return `DOC-${Date.now()}-${rand}`;
+    }
+
+    function normalizeStatus(rawStatus) {
+      const s = String(rawStatus || '').trim();
+      const lower = s.toLowerCase();
+      if (lower.includes('13f')) return 'នៅ 13F';
+      if (lower.includes('14f')) return 'នៅ 14F';
+      if (s.includes('រួចរាល់') || lower === 'done' || lower === 'completed') return 'រួចរាល់';
+      return 'នៅ 13F';
+    }
+
+    function getNextStage(currentStatus) {
+      const stage = normalizeStatus(currentStatus);
+      const idx = WORKFLOW_STAGES.indexOf(stage);
+      return WORKFLOW_STAGES[(idx + 1) % WORKFLOW_STAGES.length];
+    }
+
+    function getStageMeta(stage) {
+      const norm = normalizeStatus(stage);
+      if (norm === 'នៅ 14F') {
+        return {
+          label: 'នៅ 14F',
+          short: '14F',
+          barColor: 'bg-amber-400',
+          squircleClass: 'squircle-amber text-ink',
+          pillClass: 'stage-pill-14f',
+          dotClass: 'bg-amber-500',
+          activeBtnClass: 'bg-goldBanner text-ink shadow-sm'
+        };
+      }
+      if (norm === 'រួចរាល់') {
+        return {
+          label: '✓ រួចរាល់',
+          short: '✓',
+          barColor: 'bg-emerald-500',
+          squircleClass: 'squircle-mint text-white',
+          pillClass: 'stage-pill-done',
+          dotClass: 'bg-emerald-500',
+          activeBtnClass: 'bg-emerald-500 text-white shadow-sm'
+        };
+      }
+      return {
+        label: 'នៅ 13F',
+        short: '13F',
+        barColor: 'bg-sky-500',
+        squircleClass: 'squircle-blue text-white',
+        pillClass: 'stage-pill-13f',
+        dotClass: 'bg-sky-500',
+        activeBtnClass: 'bg-sky-500 text-white shadow-sm'
+      };
+    }
+
+    function splitDepartments(deptStr) {
+      return String(deptStr || '')
+        .split(/[+,/]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function loadDocuments() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DOCS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            documents = parsed.map(d => ({
+              id: d.id || generateDocId(),
+              docNumber: String(d.docNumber || '').trim(),
+              subject: String(d.subject ?? ''),
+              department: String(d.department || 'D2').trim(),
+              status: normalizeStatus(d.status),
+              date: normalizeDateString(d.date),
+              notes: String(d.notes ?? ''),
+              createdAt: d.createdAt || new Date().toISOString(),
+              updatedAt: d.updatedAt || new Date().toISOString()
+            }));
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to seed data
+      }
+      documents = SEED_DOCUMENTS.map(d => ({ ...d }));
+      saveDocuments();
+    }
+
+    function saveDocuments() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DOCS, JSON.stringify(documents));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function loadWebhookConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CFG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            webhookConfig = { ...webhookConfig, ...parsed };
+          }
+        }
+      } catch (e) {
+        // Ignore storage read error
+      }
+
+      // Support shared team link ?webhook=...
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const sharedUrl = params.get('webhook');
+        if (sharedUrl) {
+          const check = validateAppsScriptUrl(sharedUrl);
+          if (check.valid) {
+            webhookConfig.sheetUrl = check.url;
+            localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(webhookConfig));
+            showToast('បានភ្ជាប់ Webhook ក្រុមការងារដោយស្វ័យប្រវត្តិ', 'success');
+          }
+        }
+      } catch (e) {
+        // Ignore URL parsing errors
+      }
+
+      syncConfigInputs();
+      updateSyncIndicators();
+      updateOcrEngineBadge();
+    }
+
+    function setGeminiKeyMode(useDefault) {
+      webhookConfig.useDefaultGeminiKey = !!useDefault;
+      try {
+        localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(webhookConfig));
+      } catch (e) {
+        // Ignore storage error
+      }
+      updateGeminiKeyModeUi();
+      updateOcrEngineBadge();
+      showToast(
+        webhookConfig.useDefaultGeminiKey
+          ? 'ប្តូរទៅប្រើ Default Gemini API Key រួចរាល់'
+          : 'ប្តូរទៅប្រើ Gemini API Key ផ្ទាល់ខ្លួន',
+        'info'
+      );
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 2) {
+      let lastErr = null;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const resp = await fetch(url, options);
+          if (resp.ok || (resp.status !== 429 && resp.status < 500) || attempt === maxRetries) {
+            return resp;
+          }
+          lastErr = new Error(`HTTP ${resp.status}`);
+        } catch (err) {
+          lastErr = err;
+          if (attempt === maxRetries) throw err;
+        }
+        await new Promise(resolve => setTimeout(resolve, 500 * Math.pow(2, attempt)));
+      }
+      throw lastErr || new Error('Network request failed');
     }
 
     // =========================================================================
@@ -2883,18 +3366,13 @@
 
       try {
         if (tgMode.mode === 'relay') {
-          const resp = await fetch(webhookConfig.sheetUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'sendTelegram',
-              text,
-              botToken: webhookConfig.tgToken || '',
-              chatId: webhookConfig.tgChatId || '',
-              messageThreadId: webhookConfig.tgThreadId || ''
-            })
-          });
-          const data = await resp.json();
+          const data = await appsScriptPost(webhookConfig.sheetUrl, {
+            action: 'sendTelegram',
+            text,
+            botToken: webhookConfig.tgToken || '',
+            chatId: webhookConfig.tgChatId || '',
+            messageThreadId: webhookConfig.tgThreadId || ''
+          }, false);
           if (data && data.ok) return { ok: true };
           return { ok: false, error: (data && data.error) || 'Apps Script ផ្ញើ Telegram មិនជោគជ័យ' };
         }
@@ -3355,18 +3833,19 @@
       const pill = document.getElementById('settingsOcrModePill');
       const heroSub = document.getElementById('heroOcrModeSub');
 
-      let label = 'ប្រើ Tesseract.js (ក្នុងឧបករណ៍)';
-      let shortLabel = 'Tesseract.js';
-      let heroDesc = 'ថតរូប ឬគូសប្រអប់ស្គេនអក្សរខ្មែរភ្លាមៗ';
+      const useDefault = webhookConfig.useDefaultGeminiKey !== false;
+      let label = 'Default Gemini Vision (gemini-3-flash-preview)';
+      let shortLabel = 'Default Gemini API Key';
+      let heroDesc = 'ប្រើ Default Gemini API Key — ថតរួចស្គេនអក្សរខ្មែរភ្លាមៗ';
 
-      if (webhookConfig.sheetUrl && ocrServerReady !== false) {
-        label = 'Webhook ក្រុមការងារ (Gemini 2.5 Flash)';
+      if (!useDefault && webhookConfig.geminiKey) {
+        label = 'Gemini Vision (API Key ផ្ទាល់ខ្លួន)';
+        shortLabel = 'Custom Gemini API Key';
+        heroDesc = 'ភ្ជាប់ Gemini API Key ផ្ទាល់ខ្លួន — ថតរួចស្គេនភ្លាមៗ';
+      } else if (!useDefault && webhookConfig.sheetUrl && ocrServerReady !== false) {
+        label = 'Webhook ក្រុមការងារ (Gemini AI)';
         shortLabel = 'Shared Gemini Webhook';
-        heroDesc = 'ភ្ជាប់ Gemini 2.5 Flash ក្រុមការងារ — ថតរួចស្គេនភ្លាមៗ';
-      } else if (webhookConfig.geminiKey) {
-        label = 'Gemini 2.5 Flash (API Key ផ្ទាល់ខ្លួន)';
-        shortLabel = 'Personal Gemini Vision';
-        heroDesc = 'ភ្ជាប់ Gemini Vision ល្បឿនលឿន — ថតរួចស្គេនភ្លាមៗ';
+        heroDesc = 'ភ្ជាប់ Gemini AI ក្រុមការងារ — ថតរួចស្គេនភ្លាមៗ';
       }
 
       if (badge) badge.textContent = label;
@@ -3375,17 +3854,13 @@
     }
 
     async function callWebhookOcr(base64Data, mimeType, extractSubjectOnly) {
-      const resp = await fetch(webhookConfig.sheetUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'ocr',
-          imageBase64: base64Data,
-          mimeType,
-          extractSubjectOnly: !!extractSubjectOnly
-        })
-      });
-      const data = await resp.json();
+      const data = await appsScriptPost(webhookConfig.sheetUrl, {
+        action: 'ocr',
+        imageBase64: base64Data,
+        mimeType,
+        extractSubjectOnly: !!extractSubjectOnly,
+        apiKey: webhookConfig.geminiKey || ''
+      }, false);
       if (!data || !data.ok) {
         if (data && data.ocrConfigured === false) ocrServerReady = false;
         throw new Error((data && data.error) || 'Webhook OCR មិនឆ្លើយតប');
@@ -3394,96 +3869,204 @@
       return String(data.text || '').trim();
     }
 
-    async function callPersonalGeminiOcr(base64Data, mimeType, extractSubjectOnly) {
+    async function callGeminiVisionDirect(base64Data, mimeType, extractSubjectOnly, forceDefaultKey = false) {
       const prompt = extractSubjectOnly
         ? 'Extract ONLY the Khmer/English subject line (កម្មវត្ថុ) between "កម្មវត្ថុ ៖" and the Khmer period "។" from this official document image. Do not include the prefix "កម្មវត្ថុ ៖" or the ending "។". Preserve exact Khmer spelling and return only plain text.'
         : 'Extract all Khmer and English text accurately from this official document image. Return plain text only without markdown or explanation.';
 
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(webhookConfig.geminiKey)}`;
-      const resp = await fetch(endpoint, {
+      // Leave apiKey as empty string ("") when using Default Gemini API Key
+      const useDefault = forceDefaultKey || webhookConfig.useDefaultGeminiKey !== false;
+      const apiKey = useDefault ? "" : (webhookConfig.geminiKey || "").trim();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{
+          role: 'user',
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: mimeType, data: base64Data } }
+          ]
+        }],
+        generationConfig: { temperature: 0.1 }
+      };
+
+      const resp = await fetchWithBackoff(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: mimeType, data: base64Data } }
-            ]
-          }],
-          generationConfig: { temperature: 0.1 }
-        })
-      });
+        body: JSON.stringify(payload)
+      }, 2);
 
-      const data = await resp.json();
-      if (!resp.ok || data.error) {
-        throw new Error(data?.error?.message || 'Gemini API Key មិនត្រឹមត្រូវ ឬអស់កូតា');
+      let data = {};
+      try {
+        data = await resp.json();
+      } catch (e) {
+        data = {};
       }
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      return text.trim();
+
+      if (resp.ok && !data.error) {
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (text.trim()) return text.trim();
+        throw new Error('រកមិនឃើញអក្សរក្នុងរូបភាពទេ');
+      }
+
+      throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+    }
+
+    async function testGeminiApiKey() {
+      saveWebhookConfig();
+      const resultBox = document.getElementById('geminiKeyTestResult');
+      const btn = document.getElementById('btnTestGeminiKey');
+      const useDefault = webhookConfig.useDefaultGeminiKey !== false;
+      const apiKey = useDefault ? "" : (webhookConfig.geminiKey || "").trim();
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'កំពុងសាកល្បង...';
+      }
+      if (resultBox) {
+        resultBox.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-[#F3F4F6] text-ink';
+        resultBox.textContent = useDefault
+          ? 'កំពុងផ្ទៀងផ្ទាត់ Default Gemini API Key (gemini-3-flash-preview)...'
+          : 'កំពុងផ្ទៀងផ្ទាត់ Gemini API Key ផ្ទាល់ខ្លួន...';
+        resultBox.classList.remove('hidden');
+      }
+
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const resp = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'Reply OK' }] }],
+            generationConfig: { maxOutputTokens: 8 }
+          })
+        }, 1);
+        const data = await resp.json().catch(() => ({}));
+
+        if (resp.ok && !data.error) {
+          const msg = useDefault || !apiKey
+            ? '✓ Default Gemini API Key ដំណើរការល្អ! (gemini-3-flash-preview)'
+            : '✓ Gemini API Key ផ្ទាល់ខ្លួនដំណើរការល្អ! (gemini-3-flash-preview)';
+          if (resultBox) {
+            resultBox.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+            resultBox.textContent = msg;
+          }
+          showToast('Gemini OCR API ដំណើរការជោគជ័យ!', 'success');
+        } else {
+          const errMsg = data?.error?.message || `HTTP ${resp.status}`;
+          if (resultBox) {
+            resultBox.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700';
+            resultBox.textContent = `✕ តភ្ជាប់មិនជោគជ័យ៖ ${errMsg}`;
+          }
+          showToast('Gemini OCR API មានបញ្ហា', 'error');
+        }
+      } catch (err) {
+        if (resultBox) {
+          resultBox.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700';
+          resultBox.textContent = `✕ បញ្ហាបណ្តាញ៖ ${err?.message || 'មិនអាចភ្ជាប់ទៅ Google AI'}`;
+        }
+        showToast('មិនអាចភ្ជាប់ទៅ Gemini API បានទេ', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'សាកល្បង OCR API';
+        }
+      }
     }
 
     async function callTesseractOcr(dataUrl) {
-      if (typeof Tesseract === 'undefined') {
+      if (!window.Tesseract || typeof window.Tesseract.recognize !== 'function') {
         throw new Error('Tesseract.js មិនទាន់ផ្ទុករួចរាល់ទេ');
       }
-      const res = await Tesseract.recognize(dataUrl, 'khm+eng', {
-        logger: m => {
-          if (m.status === 'recognizing text') {
-            const lbl = document.getElementById('ocrBusyLabel');
-            if (lbl) lbl.textContent = 'កំពុងស្គេនអក្សរខ្មែរ (Tesseract)...';
-          }
-        }
-      });
-      return String(res?.data?.text || '').trim();
+      const result = await window.Tesseract.recognize(dataUrl, 'khm+eng');
+      return String(result?.data?.text || '').trim();
     }
 
     async function runOcrScan(useCrop) {
-      if (ocrIsScanning) return;
       if (!ocrImage) {
-        showToast('សូមថតរូប ឬជ្រើសរូបភាពជាមុនសិន', 'warning');
+        showToast('សូមថតរូប ឬជ្រើសរូបភាពឯកសារជាមុនសិន', 'warning');
         return;
       }
-      if (useCrop && (!ocrCropRect || ocrCropRect.w < 12 || ocrCropRect.h < 12)) {
-        showToast('មិនទាន់មានប្រអប់គូសទេ — កំពុងស្គេនរូបទាំងមូលជំនួស', 'info');
+      if (ocrIsScanning) return;
+
+      if (useCrop && (!ocrCropRect || ocrCropRect.w < 10 || ocrCropRect.h < 10)) {
+        showToast('មិនទាន់បានគូសប្រអប់ទេ — កំពុងស្គេនរូបភាពទាំងមូលជំនួស...', 'info');
         useCrop = false;
       }
 
       ocrIsScanning = true;
-      const extractOnlyBetween = !!document.getElementById('ocrExtractBoundaryToggle')?.checked;
       const startTs = performance.now();
+      const extractOnlyBetween = !!document.getElementById('ocrExtractBoundaryToggle')?.checked;
       const dataUrl = buildOcrImageDataUrl(useCrop);
       const commaIdx = dataUrl.indexOf(',');
+      const mimeMatch = dataUrl.slice(0, commaIdx).match(/data:(.*?);base64/);
+      const mimeType = (mimeMatch && mimeMatch[1]) || 'image/jpeg';
       const base64Data = dataUrl.slice(commaIdx + 1);
-      const mimeType = 'image/jpeg';
 
       let rawText = '';
       let usedEngine = '';
+      let fallbackWarning = '';
+      const useDefault = webhookConfig.useDefaultGeminiKey !== false;
 
       try {
-        // Tier 1: Team Shared Apps Script Webhook (Gemini 2.5 Flash)
-        if (webhookConfig.sheetUrl && ocrServerReady !== false) {
-          setOcrBusy(true, 'កំពុងស្គេនតាម Gemini Webhook ក្រុមការងារ...');
+        if (useDefault) {
+          // Tier 1: Default Gemini API Key (Built-in gemini-3-flash-preview)
+          setOcrBusy(true, 'កំពុងស្គេនតាម Default Gemini Vision...');
           try {
-            rawText = await callWebhookOcr(base64Data, mimeType, extractOnlyBetween);
-            usedEngine = 'Gemini Webhook';
-          } catch (webhookErr) {
-            // Fall through to Tier 2 or Tier 3
+            rawText = await callGeminiVisionDirect(base64Data, mimeType, extractOnlyBetween, true);
+            usedEngine = 'Default Gemini Vision';
+          } catch (defErr) {
+            fallbackWarning = defErr?.message || '';
             rawText = '';
+          }
+
+          // Tier 2: Shared Webhook OCR (Optional fallback if configured)
+          if (!rawText && webhookConfig.sheetUrl && ocrServerReady !== false) {
+            setOcrBusy(true, 'កំពុងស្គេនតាម Gemini Webhook ក្រុមការងារ...');
+            try {
+              rawText = await callWebhookOcr(base64Data, mimeType, extractOnlyBetween);
+              usedEngine = 'Gemini Webhook';
+            } catch (webhookErr) {
+              rawText = '';
+            }
+          }
+        } else {
+          // Custom Mode Tier 1: Personal Gemini API Key
+          if (webhookConfig.geminiKey) {
+            setOcrBusy(true, 'កំពុងស្គេនតាម Gemini API Key ផ្ទាល់ខ្លួន...');
+            try {
+              rawText = await callGeminiVisionDirect(base64Data, mimeType, extractOnlyBetween, false);
+              usedEngine = 'Custom Gemini API';
+            } catch (gemErr) {
+              fallbackWarning = `Gemini Key: ${gemErr?.message || 'មិនត្រឹមត្រូវ'}`;
+              rawText = '';
+            }
+          }
+
+          // Custom Mode Tier 2: Shared Webhook OCR
+          if (!rawText && webhookConfig.sheetUrl && ocrServerReady !== false) {
+            setOcrBusy(true, 'កំពុងស្គេនតាម Gemini Webhook ក្រុមការងារ...');
+            try {
+              rawText = await callWebhookOcr(base64Data, mimeType, extractOnlyBetween);
+              usedEngine = 'Gemini Webhook';
+            } catch (webhookErr) {
+              rawText = '';
+            }
+          }
+
+          // Custom Mode Tier 3: Default Gemini API Key Fallback
+          if (!rawText) {
+            setOcrBusy(true, 'កំពុងស្គេនតាម Default Gemini Vision...');
+            try {
+              rawText = await callGeminiVisionDirect(base64Data, mimeType, extractOnlyBetween, true);
+              usedEngine = 'Default Gemini Vision';
+            } catch (defErr) {
+              rawText = '';
+            }
           }
         }
 
-        // Tier 2: Personal Gemini Vision API Key
-        if (!rawText && webhookConfig.geminiKey) {
-          setOcrBusy(true, 'កំពុងស្គេនតាម Gemini Vision API Key...');
-          try {
-            rawText = await callPersonalGeminiOcr(base64Data, mimeType, extractOnlyBetween);
-            usedEngine = 'Gemini Vision';
-          } catch (gemErr) {
-            rawText = '';
-          }
-        }
-
-        // Tier 3: Browser Tesseract.js Fallback
+        // Final Fallback: Browser Tesseract.js (khm+eng)
         if (!rawText) {
           setOcrBusy(true, 'កំពុងស្គេនអក្សរខ្មែរ (Tesseract.js)...');
           rawText = await callTesseractOcr(dataUrl);
@@ -3522,7 +4105,11 @@
         }
 
         document.getElementById('ocrDocSubject').value = finalText;
-        showToast(`ស្គេនរួចរាល់ (${elapsed}s • ${usedEngine})`, 'success');
+        if (fallbackWarning && usedEngine === 'Tesseract.js') {
+          showToast(`ប្រើ Tesseract បម្រុង (${fallbackWarning})`, 'warning');
+        } else {
+          showToast(`ស្គេនរួចរាល់ (${elapsed}s • ${usedEngine})`, 'success');
+        }
       } catch (err) {
         showToast(`ស្គេនមិនជោគជ័យ៖ ${err?.message || 'មានបញ្ហាបច្ចេកទេស'}`, 'error');
       } finally {
@@ -3618,105 +4205,141 @@
         }).join('');
       }
 
-      // By Date List
+      // Activity by Date list
       const dateCounts = {};
       documents.forEach(d => {
-        const key = d.date || 'គ្មានកាលបរិច្ឆេទ';
-        dateCounts[key] = (dateCounts[key] || 0) + 1;
+        const dt = d.date || 'មិនកំណត់';
+        dateCounts[dt] = (dateCounts[dt] || 0) + 1;
       });
       const dateEntries = Object.entries(dateCounts).sort((a, b) => b[0].localeCompare(a[0]));
       const dateListEl = document.getElementById('statsByDateList');
 
-      dateListEl.innerHTML = dateEntries.length === 0
-        ? `<p class="text-xs text-mutedInk">មិនទាន់មានទិន្នន័យទេ</p>`
-        : dateEntries.map(([dt, count]) => `
-            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F5F6F8]">
-              <span class="text-xs font-semibold text-ink tnum">${escapeHtml(dt)}</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-limeSoft text-ink text-xs font-bold tnum">${count} ឯកសារ</span>
-            </div>
-          `).join('');
+      if (dateEntries.length === 0) {
+        dateListEl.innerHTML = `<p class="text-xs text-mutedInk">មិនទាន់មានទិន្នន័យទេ</p>`;
+      } else {
+        dateListEl.innerHTML = dateEntries.slice(0, 12).map(([dt, count]) => `
+          <button type="button" onclick="selectCalendarDay('${escapeHtml(dt)}')"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F6F8] hover:bg-limeSoft flex items-center justify-between gap-2 transition">
+            <span class="text-xs font-semibold text-ink tnum">${escapeHtml(dt)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-ink text-[11px] font-bold tnum shadow-sm">${count} ឯកសារ</span>
+          </button>
+        `).join('');
+      }
     }
 
     function exportCsvFile() {
       const headers = ['id', 'docNumber', 'subject', 'department', 'status', 'date', 'notes', 'createdAt', 'updatedAt'];
-      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [
+      const escCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const rows = [
         headers.join(','),
-        ...documents.map(d => headers.map(h => esc(d[h])).join(','))
+        ...documents.map(d => headers.map(h => escCsv(d[h])).join(','))
       ];
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `CGMC_OutgoingDocs_${getTodayIso()}.csv`;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       URL.revokeObjectURL(url);
-      showToast('បានទាញយកឯកសារ CSV រួចរាល់', 'success');
+      showToast(`បានទាញយក CSV (${documents.length} ឯកសារ)`, 'success');
     }
 
     // =========================================================================
-    // 12. WEBHOOK, GOOGLE SHEETS SYNC & CODE.GS GENERATOR
+    // 12. WEBHOOK CONFIGURATION & GOOGLE SHEETS SYNC
     // =========================================================================
-    function saveWebhookConfig() {
+    function saveWebhookConfig(silent = false) {
+      const getVal = id => (document.getElementById(id)?.value || '').trim();
+      const getChk = id => !!document.getElementById(id)?.checked;
+
+      const prevUrl = webhookConfig.sheetUrl;
+      let rawSheetUrl = getVal('cfgSheetUrl');
+      if (rawSheetUrl) {
+        rawSheetUrl = rawSheetUrl
+          .replace(/\/macros\/u\/\d+\/s\//i, '/macros/s/')
+          .replace(/\/exec\/+$/i, '/exec');
+        const urlEl = document.getElementById('cfgSheetUrl');
+        if (urlEl && urlEl.value.trim() !== rawSheetUrl) urlEl.value = rawSheetUrl;
+      }
+
+      // Auto-enable Auto-Sync when user first connects a Google Sheets URL
+      let autoSyncVal = getChk('cfgAutoSync');
+      if (!prevUrl && rawSheetUrl && !autoSyncVal) {
+        autoSyncVal = true;
+        const chkEl = document.getElementById('cfgAutoSync');
+        if (chkEl) chkEl.checked = true;
+      }
+
       webhookConfig = {
-        sheetUrl: (document.getElementById('cfgSheetUrl')?.value || '').trim(),
-        sheetTab: (document.getElementById('cfgSheetTab')?.value || 'OutgoingDocs').trim() || 'OutgoingDocs',
-        autoSync: !!document.getElementById('cfgAutoSync')?.checked,
-        tgToken: (document.getElementById('cfgTgToken')?.value || '').trim(),
-        tgChatId: (document.getElementById('cfgTgChatId')?.value || '').trim(),
-        tgThreadId: (document.getElementById('cfgTgThreadId')?.value || '').trim(),
-        tgRelay: !!document.getElementById('cfgTgRelay')?.checked,
-        geminiKey: (document.getElementById('cfgGeminiKey')?.value || '').trim()
+        sheetUrl: rawSheetUrl,
+        sheetTab: getVal('cfgSheetTab') || 'OutgoingDocs',
+        autoSync: autoSyncVal,
+        tgToken: getVal('cfgTgToken'),
+        tgChatId: getVal('cfgTgChatId'),
+        tgThreadId: getVal('cfgTgThreadId'),
+        tgRelay: getChk('cfgTgRelay'),
+        useDefaultGeminiKey: webhookConfig.useDefaultGeminiKey !== false,
+        geminiKey: getVal('cfgGeminiKey')
       };
-      ocrServerReady = null;
-      localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(webhookConfig));
+
+      if (webhookConfig.sheetUrl !== prevUrl) {
+        ocrServerReady = null;
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(webhookConfig));
+      } catch (e) {
+        // Ignore storage error
+      }
+
+      updateGeminiKeyModeUi();
       updateSyncIndicators();
       updateOcrEngineBadge();
-      showToast('បានរក្សាទុកការកំណត់រួចរាល់', 'success');
+      if (!silent) showToast('បានរក្សាទុកការកំណត់ Webhook រួចរាល់', 'success');
     }
 
     function updateSyncIndicators() {
       const connected = !!webhookConfig.sheetUrl;
       const heroDot = document.getElementById('heroSyncDot');
-      const sidebarTxt = document.getElementById('sidebarSyncText');
-      const badgeDot = document.getElementById('sheetConnDot');
-      const badgeTxt = document.getElementById('sheetConnText');
+      const sidebarText = document.getElementById('sidebarSyncText');
+      const connDot = document.getElementById('sheetConnDot');
+      const connText = document.getElementById('sheetConnText');
 
       if (heroDot) {
         heroDot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${connected ? 'bg-emerald-500' : 'bg-slate-300'}`;
       }
-      if (sidebarTxt) {
-        sidebarTxt.textContent = connected
-          ? (webhookConfig.autoSync ? 'ភ្ជាប់ Auto-Sync រួចរាល់' : 'បានភ្ជាប់ Webhook')
+      if (sidebarText) {
+        sidebarText.textContent = connected
+          ? (webhookConfig.autoSync ? 'Auto-Sync ភ្ជាប់រួចរាល់' : 'ភ្ជាប់ Google Sheets រួចរាល់')
           : 'រក្សាទុកក្នុងឧបករណ៍';
       }
-      if (badgeDot) {
-        badgeDot.className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-500' : 'bg-slate-400'}`;
+      if (connDot) {
+        connDot.className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-500' : 'bg-slate-400'}`;
       }
-      if (badgeTxt) {
-        badgeTxt.textContent = connected ? 'បានភ្ជាប់' : 'ក្នុងឧបករណ៍';
+      if (connText) {
+        connText.textContent = connected ? 'បានភ្ជាប់ Webhook' : 'ក្នុងឧបករណ៍';
       }
     }
 
     async function autoSyncSingleDoc(action, doc) {
       if (!webhookConfig.sheetUrl || !webhookConfig.autoSync) return;
-      try {
-        await fetch(webhookConfig.sheetUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action,
-            sheetTab: webhookConfig.sheetTab || 'OutgoingDocs',
-            doc,
-            id: doc.id
-          })
-        });
-      } catch (e) {
-        // Silent fail on background auto-sync; user can push manually
+      const data = await appsScriptWriteAction(webhookConfig.sheetUrl, {
+        action,
+        sheetTab: webhookConfig.sheetTab || 'OutgoingDocs',
+        doc,
+        id: doc.id
+      });
+      if (data && data.ok) {
+        const label = action === 'delete' ? 'បានលុបលើ Google Sheets' : 'បានធ្វើបច្ចុប្បន្នភាពលើ Google Sheets';
+        showToast(label, 'success');
+      } else {
+        showToast(`Sync Sheets បរាជ័យ៖ ${(data && data.error) || 'សូមពិនិត្យ Code.gs v2.0 & Deploy New version'}`, 'error');
       }
     }
 
     async function quickHeaderSync() {
+      saveWebhookConfig(true);
       if (!webhookConfig.sheetUrl) {
         showToast('សូមដាក់ Google Apps Script URL ក្នុងផ្ទាំង «Webhook & ការកំណត់» ជាមុនសិន', 'warning');
         switchView('webhook');
@@ -3726,126 +4349,247 @@
     }
 
     async function testSheetConnection() {
-      saveWebhookConfig();
-      if (!webhookConfig.sheetUrl) {
-        showToast('សូមបញ្ចូល Google Apps Script Web App URL ជាមុនសិន', 'warning');
+      saveWebhookConfig(true);
+      const check = validateAppsScriptUrl(webhookConfig.sheetUrl);
+      if (!check.valid) {
+        renderSheetDiagnostic('warning', check.message);
+        showToast(check.message, 'warning');
         return;
       }
+      renderSheetDiagnostic('loading', 'កំពុងសាកល្បងតភ្ជាប់ Google Apps Script Web App...');
       showToast('កំពុងសាកល្បងតភ្ជាប់ Google Sheets...', 'info');
-      try {
-        const sep = webhookConfig.sheetUrl.includes('?') ? '&' : '?';
-        const resp = await fetch(`${webhookConfig.sheetUrl}${sep}action=ping&sheetTab=${encodeURIComponent(webhookConfig.sheetTab || 'OutgoingDocs')}`);
-        const data = await resp.json();
-        if (data && data.ok) {
-          ocrServerReady = !!data.ocrReady;
-          updateOcrEngineBadge();
-          showToast(
-            `តភ្ជាប់ជោគជ័យ! OCR: ${data.ocrReady ? 'រួចរាល់' : 'មិនទាន់ដាក់ Key'} | Telegram: ${data.telegramReady ? 'រួចរាល់' : 'មិនទាន់ដាក់'}`,
-            'success'
-          );
-        } else {
-          showToast(`តភ្ជាប់មិនជោគជ័យ៖ ${(data && data.error) || 'សូមពិនិត្យ URL'}`, 'error');
-        }
-      } catch (err) {
-        showToast('មិនអាចភ្ជាប់ទៅ Apps Script URL បានទេ — សូមពិនិត្យសិទ្ធិ Anyone', 'error');
+
+      const data = await appsScriptGet(check.url, {
+        action: 'ping',
+        sheetTab: webhookConfig.sheetTab || 'OutgoingDocs'
+      });
+
+      if (data && data.ok) {
+        ocrServerReady = !!data.ocrReady;
+        updateOcrEngineBadge();
+        const rowInfo = typeof data.rowCount === 'number' ? ` • ឯកសារលើ Sheet: ${data.rowCount}` : '';
+        const modeTag = data._transport === 'jsonp' ? ' (JSONP)' : '';
+        const isV2 = String(data.version || '').startsWith('2.');
+        const verNote = isV2
+          ? `<p class="text-emerald-700 font-semibold">✓ កូដ Code.gs ជំនាន់ថ្មី (${escapeHtml(data.version)}) — គាំទ្រ Read/Write/Update/Delete ពេញលេញ</p>`
+          : `<p class="text-amber-800 font-semibold">⚠ កូដលើ Apps Script នៅជាជំនាន់ចាស់! សូមចម្លង Code.gs v2.0 ខាងក្រោម ហើយចុច Deploy &gt; Manage deployments &gt; Edit &gt; ជ្រើស New version</p>`;
+        renderSheetDiagnostic(
+          isV2 ? 'success' : 'warning',
+          `✓ តភ្ជាប់ Google Apps Script ជោគជ័យ!${modeTag}`,
+          `<p>Sheet Tab: <strong>${escapeHtml(data.sheetTab || 'OutgoingDocs')}</strong>${escapeHtml(rowInfo)}</p>
+           <p>OCR Webhook Key: <strong>${data.ocrReady ? 'រួចរាល់' : 'មិនទាន់ដាក់'}</strong> • Telegram Properties: <strong>${data.telegramReady ? 'រួចរាល់' : 'មិនទាន់ដាក់'}</strong></p>
+           ${verNote}`
+        );
+        showToast(isV2 ? `តភ្ជាប់ជោគជ័យ! (${data.sheetTab || 'OutgoingDocs'})` : 'តភ្ជាប់បាន ប៉ុន្តែត្រូវ Update Code.gs v2.0 New version', isV2 ? 'success' : 'warning');
+      } else {
+        const errMsg = (data && data.error) || 'មិនអាចភ្ជាប់ទៅ Apps Script URL បានទេ';
+        renderSheetDiagnostic(
+          'error',
+          `✕ តភ្ជាប់មិនជោគជ័យ៖ ${errMsg}`,
+          `<p><strong>វិធីដោះស្រាយ៖</strong></p>
+           <p>១. ចម្លង <strong>Code.gs v2.0</strong> ខាងក្រោមទៅបិទភ្ជាប់ក្នុង Apps Script ហើយចុច <strong>Run → testAuthorize_</strong> ម្តង។</p>
+           <p>២. ចុច <strong>Deploy &gt; Manage deployments &gt; ✎ Edit &gt; Version: New version</strong>។</p>
+           <p>៣. ពិនិត្យឱ្យប្រាកដថា <strong>Execute as: Me</strong> និង <strong>Who has access: Anyone</strong> រួចចុច <strong>បើក URL សាកល្បង ↗</strong>។</p>`
+        );
+        showToast('តភ្ជាប់ Apps Script មិនជោគជ័យ — សូមមើលការណែនាំខាងក្រោម', 'error');
       }
     }
 
-    async function testOcrWebhook() {
-      saveWebhookConfig();
-      if (!webhookConfig.sheetUrl) {
-        showToast('សូមបញ្ចូល Google Apps Script Web App URL ជាមុនសិន', 'warning');
+    async function testFullCrudConnection() {
+      saveWebhookConfig(true);
+      const check = validateAppsScriptUrl(webhookConfig.sheetUrl);
+      if (!check.valid) {
+        renderSheetDiagnostic('warning', check.message);
+        showToast(check.message, 'warning');
         return;
       }
-      showToast('កំពុងពិនិត្យស្ថានភាព OCR Webhook...', 'info');
-      try {
-        const sep = webhookConfig.sheetUrl.includes('?') ? '&' : '?';
-        const resp = await fetch(`${webhookConfig.sheetUrl}${sep}action=ping`);
-        const data = await resp.json();
-        if (data && data.ok && data.ocrReady) {
-          ocrServerReady = true;
-          updateOcrEngineBadge();
-          showToast('OCR Webhook ក្រុមការងារ (Gemini 2.5 Flash) រួចរាល់សម្រាប់ប្រើប្រាស់!', 'success');
-        } else {
+
+      const sheetTab = webhookConfig.sheetTab || 'OutgoingDocs';
+      const testId = `DOC-CRUD-TEST-${Date.now()}`;
+      const steps = [];
+      const renderProgress = (status, title) => {
+        renderSheetDiagnostic(status, title, steps.map(s => `<p>${s}</p>`).join(''));
+      };
+
+      steps.push('⏳ ១. កំពុងសាកល្បងអានទិន្នន័យ (Read / list)...');
+      renderProgress('loading', 'កំពុងសាកល្បង CRUD លើ Google Sheets...');
+
+      // 1. READ
+      const readRes = await appsScriptGet(check.url, { action: 'list', sheetTab });
+      if (!readRes || !readRes.ok || !Array.isArray(readRes.docs)) {
+        steps[0] = `✕ ១. Read បរាជ័យ៖ ${escapeHtml((readRes && readRes.error) || 'មិនអាចអាន Sheet បាន')}`;
+        renderProgress('error', 'ការសាកល្បង CRUD បរាជ័យនៅជំហាន Read');
+        showToast('Read Google Sheets បរាជ័យ', 'error');
+        return;
+      }
+      steps[0] = `✓ ១. Read ជោគជ័យ (អានបាន ${readRes.docs.length} ឯកសារ • ${readRes._transport || 'fetch'})`;
+      steps.push('⏳ ២. កំពុងសាកល្បងសរសេរថ្មី (Write / upsert)...');
+      renderProgress('loading', 'កំពុងសាកល្បង CRUD លើ Google Sheets...');
+
+      // 2. WRITE
+      const testDoc = {
+        id: testId,
+        docNumber: '9999',
+        subject: 'សាកល្បង Write CRUD (នឹងលុបចេញស្វ័យប្រវត្តិ)',
+        department: 'D2',
+        status: 'នៅ 13F',
+        date: getTodayIso(),
+        notes: 'CRUD_TEST',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      const writeRes = await appsScriptWriteAction(check.url, { action: 'upsert', sheetTab, doc: testDoc });
+      if (!writeRes || !writeRes.ok) {
+        steps[1] = `✕ ២. Write បរាជ័យ៖ ${escapeHtml((writeRes && writeRes.error) || 'មិនអាចសរសេរបាន (សូម Deploy Code.gs v2.0 New version)')}`;
+        renderProgress('error', 'ការសាកល្បង CRUD បរាជ័យនៅជំហាន Write');
+        showToast('Write Google Sheets បរាជ័យ', 'error');
+        return;
+      }
+      steps[1] = `✓ ២. Write ជោគជ័យ (${writeRes._transport || 'post'}${writeRes.mode ? ' • ' + writeRes.mode : ''})`;
+      steps.push('⏳ ៣. កំពុងសាកល្បងកែសម្រួល (Update / upsert)...');
+      renderProgress('loading', 'កំពុងសាកល្បង CRUD លើ Google Sheets...');
+
+      // 3. UPDATE
+      testDoc.status = 'នៅ 14F';
+      testDoc.subject = 'សាកល្បង Update CRUD រួចរាល់';
+      testDoc.updatedAt = new Date().toISOString();
+      const updateRes = await appsScriptWriteAction(check.url, { action: 'upsert', sheetTab, doc: testDoc });
+      if (!updateRes || !updateRes.ok) {
+        steps[2] = `✕ ៣. Update បរាជ័យ៖ ${escapeHtml((updateRes && updateRes.error) || 'មិនអាចកែសម្រួលបាន')}`;
+        renderProgress('error', 'ការសាកល្បង CRUD បរាជ័យនៅជំហាន Update');
+        showToast('Update Google Sheets បរាជ័យ', 'error');
+        return;
+      }
+      steps[2] = `✓ ៣. Update ជោគជ័យ (${updateRes._transport || 'post'}${updateRes.mode ? ' • ' + updateRes.mode : ''})`;
+      steps.push('⏳ ៤. កំពុងសាកល្បងលុប (Delete)...');
+      renderProgress('loading', 'កំពុងសាកល្បង CRUD លើ Google Sheets...');
+
+      // 4. DELETE
+      const deleteRes = await appsScriptWriteAction(check.url, { action: 'delete', sheetTab, id: testId });
+      if (!deleteRes || !deleteRes.ok) {
+        steps[3] = `✕ ៤. Delete បរាជ័យ៖ ${escapeHtml((deleteRes && deleteRes.error) || 'មិនអាចលុបបាន')}`;
+        renderProgress('error', 'ការសាកល្បង CRUD បរាជ័យនៅជំហាន Delete');
+        showToast('Delete Google Sheets បរាជ័យ', 'error');
+        return;
+      }
+      steps[3] = `✓ ៤. Delete ជោគជ័យ (លុបជួរសាកល្បងចេញវិញរួចរាល់ • ${deleteRes._transport || 'post'})`;
+      renderProgress('success', '✓ ជោគជ័យទាំង ៤ ជំហាន! (Read / Write / Update / Delete ដំណើរការ ១០០%)');
+      showToast('Google Sheets CRUD ដំណើរការ ១០០%!', 'success');
+    }
+
+    async function testOcrWebhook() {
+      saveWebhookConfig(true);
+      const check = validateAppsScriptUrl(webhookConfig.sheetUrl);
+      if (!check.valid) {
+        renderSheetDiagnostic('warning', check.message);
+        showToast(check.message, 'warning');
+        return;
+      }
+      renderSheetDiagnostic('loading', 'កំពុងផ្ទៀងផ្ទាត់ Gemini API Key លើ Webhook...');
+      showToast('កំពុងផ្ទៀងផ្ទាត់ Gemini API Key លើ Webhook...', 'info');
+
+      const data = await appsScriptGet(check.url, { action: 'ping', verifyKey: '1' });
+      if (data && data.ok && data.ocrReady) {
+        if (data.ocrVerified === false) {
           ocrServerReady = false;
           updateOcrEngineBadge();
-          showToast('Webhook ដំណើរការ ប៉ុន្តែមិនទាន់ដាក់ GEMINI_API_KEY ក្នុង Script Properties ទេ', 'warning');
+          renderSheetDiagnostic('error', `✕ GEMINI_API_KEY លើ Webhook មានបញ្ហា៖ ${data.ocrError || 'Key មិនត្រឹមត្រូវ'}`);
+          showToast(`GEMINI_API_KEY លើ Webhook មានបញ្ហា៖ ${data.ocrError || 'Key មិនត្រឹមត្រូវ'}`, 'error');
+        } else {
+          ocrServerReady = true;
+          updateOcrEngineBadge();
+          renderSheetDiagnostic('success', `✓ OCR Webhook ក្រុមការងារដំណើរការល្អ! (${data.ocrModel || 'Gemini AI'})`);
+          showToast(`OCR Webhook ក្រុមការងារដំណើរការល្អ! (${data.ocrModel || 'Gemini AI'})`, 'success');
         }
-      } catch (e) {
-        showToast('មិនអាចទាក់ទង OCR Webhook បានទេ', 'error');
+      } else if (data && data.ok) {
+        ocrServerReady = false;
+        updateOcrEngineBadge();
+        renderSheetDiagnostic('warning', 'Webhook ដំណើរការ ប៉ុន្តែមិនទាន់ដាក់ GEMINI_API_KEY ក្នុង Script Properties ទេ (កម្មវិធីនឹងប្រើ Default Gemini API Key ជំនួស)');
+        showToast('Webhook ដំណើរការ ប៉ុន្តែមិនទាន់ដាក់ GEMINI_API_KEY ក្នុង Script Properties ទេ', 'warning');
+      } else {
+        const errMsg = (data && data.error) || 'មិនឆ្លើយតប';
+        renderSheetDiagnostic('error', `✕ Webhook មានបញ្ហា៖ ${errMsg}`);
+        showToast(`Webhook មានបញ្ហា៖ ${errMsg}`, 'error');
       }
     }
 
     function copyTeamShareLink() {
-      saveWebhookConfig();
-      if (!webhookConfig.sheetUrl) {
-        showToast('សូមដាក់ Google Apps Script Web App URL មុនពេលចម្លងតំណក្រុមការងារ', 'warning');
+      saveWebhookConfig(true);
+      const check = validateAppsScriptUrl(webhookConfig.sheetUrl);
+      if (!check.valid) {
+        showToast(check.message, 'warning');
         return;
       }
       const baseUrl = window.location.href.split('?')[0];
-      const shareLink = `${baseUrl}?webhook=${encodeURIComponent(webhookConfig.sheetUrl)}`;
+      const shareLink = `${baseUrl}?webhook=${encodeURIComponent(check.url)}`;
       copyTextToClipboard(shareLink, 'បានចម្លងតំណចែករំលែកក្រុមការងាររួចរាល់!');
     }
 
     async function pullFromGoogleSheet() {
-      if (!webhookConfig.sheetUrl) {
-        showToast('សូមបញ្ចូល Web App URL ជាមុនសិន', 'warning');
+      saveWebhookConfig(true);
+      const check = validateAppsScriptUrl(webhookConfig.sheetUrl);
+      if (!check.valid) {
+        renderSheetDiagnostic('warning', check.message);
+        showToast(check.message, 'warning');
         return;
       }
+      renderSheetDiagnostic('loading', 'កំពុងទាញទិន្នន័យពី Google Sheets...');
       showToast('កំពុងទាញទិន្នន័យពី Google Sheets...', 'info');
-      try {
-        const sep = webhookConfig.sheetUrl.includes('?') ? '&' : '?';
-        const resp = await fetch(`${webhookConfig.sheetUrl}${sep}action=list&sheetTab=${encodeURIComponent(webhookConfig.sheetTab || 'OutgoingDocs')}`);
-        const data = await resp.json();
-        if (data && data.ok && Array.isArray(data.docs)) {
-          documents = data.docs.map(d => ({
-            id: d.id || generateDocId(),
-            docNumber: String(d.docNumber || '').trim(),
-            subject: String(d.subject ?? ''),
-            department: String(d.department || 'D2').trim(),
-            status: normalizeStatus(d.status),
-            date: String(d.date || getTodayIso()).slice(0, 10),
-            notes: String(d.notes ?? ''),
-            createdAt: d.createdAt || new Date().toISOString(),
-            updatedAt: d.updatedAt || new Date().toISOString()
-          }));
-          saveDocuments();
-          renderHomeView();
-          if (currentView === 'stats') renderStatsView();
-          showToast(`ទាញបាន ${documents.length} ឯកសារពី Google Sheets រួចរាល់`, 'success');
-        } else {
-          showToast(`ទាញទិន្នន័យមិនជោគជ័យ៖ ${(data && data.error) || 'ទម្រង់មិនត្រឹមត្រូវ'}`, 'error');
-        }
-      } catch (e) {
-        showToast('មិនអាចទាញទិន្នន័យពី Google Sheets បានទេ', 'error');
+
+      const data = await appsScriptGet(check.url, {
+        action: 'list',
+        sheetTab: webhookConfig.sheetTab || 'OutgoingDocs'
+      });
+
+      if (data && data.ok && Array.isArray(data.docs)) {
+        documents = data.docs.map(d => ({
+          id: d.id || generateDocId(),
+          docNumber: String(d.docNumber || '').trim(),
+          subject: String(d.subject ?? ''),
+          department: String(d.department || 'D2').trim(),
+          status: normalizeStatus(d.status),
+          date: normalizeDateString(d.date),
+          notes: String(d.notes ?? ''),
+          createdAt: d.createdAt || new Date().toISOString(),
+          updatedAt: d.updatedAt || new Date().toISOString()
+        }));
+        saveDocuments();
+        renderHomeView();
+        if (currentView === 'stats') renderStatsView();
+        renderSheetDiagnostic('success', `✓ ទាញបាន ${documents.length} ឯកសារពី Google Sheets រួចរាល់!`);
+        showToast(`ទាញបាន ${documents.length} ឯកសារពី Google Sheets រួចរាល់`, 'success');
+      } else {
+        const errMsg = (data && data.error) || 'ទម្រង់មិនត្រឹមត្រូវ';
+        renderSheetDiagnostic('error', `✕ ទាញទិន្នន័យមិនជោគជ័យ៖ ${errMsg}`);
+        showToast(`ទាញទិន្នន័យមិនជោគជ័យ៖ ${errMsg}`, 'error');
       }
     }
 
     async function pushToGoogleSheet() {
-      saveWebhookConfig();
-      if (!webhookConfig.sheetUrl) {
-        showToast('សូមបញ្ចូល Web App URL ជាមុនសិន', 'warning');
+      saveWebhookConfig(true);
+      const check = validateAppsScriptUrl(webhookConfig.sheetUrl);
+      if (!check.valid) {
+        renderSheetDiagnostic('warning', check.message);
+        showToast(check.message, 'warning');
         return;
       }
+      renderSheetDiagnostic('loading', `កំពុងរុញ ${documents.length} ឯកសារទៅ Google Sheets...`);
       showToast('កំពុងរុញទិន្នន័យទាំងអស់ទៅ Google Sheets...', 'info');
-      try {
-        const resp = await fetch(webhookConfig.sheetUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'syncAll',
-            sheetTab: webhookConfig.sheetTab || 'OutgoingDocs',
-            docs: documents
-          })
-        });
-        const data = await resp.json();
-        if (data && data.ok) {
-          showToast(`បានរុញ ${documents.length} ឯកសារទៅ Google Sheets រួចរាល់`, 'success');
-        } else {
-          showToast(`រុញទិន្នន័យមិនជោគជ័យ៖ ${(data && data.error) || 'មានកំហុស'}`, 'error');
-        }
-      } catch (e) {
-        showToast('មិនអាចរុញទិន្នន័យទៅ Google Sheets បានទេ', 'error');
+
+      const data = await appsScriptWriteAction(check.url, {
+        action: 'syncAll',
+        sheetTab: webhookConfig.sheetTab || 'OutgoingDocs',
+        docs: documents
+      });
+
+      if (data && data.ok) {
+        const modeLabel = data._transport ? ` (${data._transport})` : '';
+        renderSheetDiagnostic('success', `✓ បានរុញ ${documents.length} ឯកសារទៅ Google Sheets រួចរាល់!${modeLabel}`);
+        showToast(`បានរុញ ${documents.length} ឯកសារទៅ Google Sheets រួចរាល់`, 'success');
+      } else {
+        const errMsg = (data && data.error) || 'មានកំហុស';
+        renderSheetDiagnostic('error', `✕ រុញទិន្នន័យមិនជោគជ័យ៖ ${errMsg}`);
+        showToast(`រុញទិន្នន័យមិនជោគជ័យ៖ ${errMsg}`, 'error');
       }
     }
 
@@ -3867,131 +4611,316 @@
 
     function buildCodeGsSource() {
       const lines = [
+        'const SCRIPT_VERSION = "2.0-CRUD-JSONP";',
+        'const SPREADSHEET_ID = "1VHI2bH63FpNxd93rORfw8Z3a-DI39adPwYTOmqVY6us";',
         'const DEFAULT_SHEET = "OutgoingDocs";',
         'const HEADERS = ["id", "docNumber", "subject", "department", "status", "date", "notes", "createdAt", "updatedAt"];',
         '',
-        'function getSheet_(tabName) {',
-        '  const ss = SpreadsheetApp.getActiveSpreadsheet();',
-        '  let sh = ss.getSheetByName(tabName || DEFAULT_SHEET);',
-        '  if (!sh) {',
-        '    sh = ss.insertSheet(tabName || DEFAULT_SHEET);',
-        '    sh.appendRow(HEADERS);',
+        '// Optional fallback keys (Recommended: set in Project Settings > Script Properties instead)',
+        'const FALLBACK_GEMINI_KEY = "";',
+        'const FALLBACK_TG_TOKEN = "";',
+        'const FALLBACK_TG_CHAT_ID = "";',
+        '',
+        'function getProp_(name, fallbackVal) {',
+        '  const v = PropertiesService.getScriptProperties().getProperty(name);',
+        '  return (v && String(v).trim()) || (fallbackVal && String(fallbackVal).trim()) || "";',
+        '}',
+        '',
+        'function getSpreadsheet_() {',
+        '  try {',
+        '    const active = SpreadsheetApp.getActiveSpreadsheet();',
+        '    if (active) return active;',
+        '  } catch (e) {}',
+        '  if (SPREADSHEET_ID) {',
+        '    return SpreadsheetApp.openById(SPREADSHEET_ID);',
         '  }',
+        '  throw new Error("Missing Spreadsheet: Please set SPREADSHEET_ID or bind script to CGMC_Doc.");',
+        '}',
+        '',
+        'function getSheet_(tabName) {',
+        '  const ss = getSpreadsheet_();',
+        '  const name = (tabName && String(tabName).trim()) || DEFAULT_SHEET;',
+        '  let sh = ss.getSheetByName(name);',
+        '  if (!sh) sh = ss.insertSheet(name);',
+        '  ensureHeaders_(sh);',
         '  return sh;',
         '}',
         '',
-        'function jsonOut_(obj) {',
-        '  return ContentService.createTextOutput(JSON.stringify(obj))',
+        'function ensureHeaders_(sh) {',
+        '  const lastRow = sh.getLastRow();',
+        '  if (lastRow === 0 || String(sh.getRange(1, 1).getValue() || "").trim() === "") {',
+        '    const rng = sh.getRange(1, 1, 1, HEADERS.length);',
+        '    rng.setNumberFormat("@");',
+        '    rng.setValues([HEADERS]);',
+        '    sh.setFrozenRows(1);',
+        '  }',
+        '}',
+        '',
+        '// Run this function ONCE in Apps Script Editor to authorize Spreadsheet & External Request permissions',
+        'function testAuthorize_() {',
+        '  const sh = getSheet_(DEFAULT_SHEET);',
+        '  Logger.log("Authorized OK! Version: " + SCRIPT_VERSION + ", Sheet: " + sh.getName() + ", Rows: " + Math.max(0, sh.getLastRow() - 1));',
+        '}',
+        '',
+        'function formatCellValue_(header, val) {',
+        '  if (val === null || val === undefined) return "";',
+        '  if (val instanceof Date) {',
+        '    if (header === "date") {',
+        '      return Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");',
+        '    }',
+        '    return val.toISOString();',
+        '  }',
+        '  return String(val);',
+        '}',
+        '',
+        'function jsonOut_(obj, callback) {',
+        '  const json = JSON.stringify(obj);',
+        '  if (callback && /^[a-zA-Z_$][0-9a-zA-Z_$.]*$/.test(callback)) {',
+        '    return ContentService.createTextOutput(callback + "(" + json + ");")',
+        '      .setMimeType(ContentService.MimeType.JAVASCRIPT);',
+        '  }',
+        '  return ContentService.createTextOutput(json)',
         '    .setMimeType(ContentService.MimeType.JSON);',
         '}',
         '',
-        'function doGet(e) {',
-        '  try {',
-        '    const params = (e && e.parameter) || {};',
-        '    const action = params.action || "list";',
-        '    const props = PropertiesService.getScriptProperties();',
-        '    if (action === "ping") {',
-        '      return jsonOut_({',
-        '        ok: true,',
-        '        ocrReady: !!props.getProperty("GEMINI_API_KEY"),',
-        '        telegramReady: !!(props.getProperty("TELEGRAM_BOT_TOKEN") && props.getProperty("TELEGRAM_CHAT_ID"))',
-        '      });',
+        'function parsePayload_(e) {',
+        '  const params = (e && e.parameter) || {};',
+        '  if (params.payload) {',
+        '    return JSON.parse(params.payload);',
+        '  }',
+        '  if (e && e.postData && e.postData.contents) {',
+        '    const raw = String(e.postData.contents).trim();',
+        '    if (raw.charAt(0) === "{") return JSON.parse(raw);',
+        '    if (raw.indexOf("payload=") === 0) {',
+        '      return JSON.parse(decodeURIComponent(raw.slice(8).replace(/\\+/g, " ")));',
         '    }',
-        '    const sh = getSheet_(params.sheetTab);',
-        '    const rows = sh.getDataRange().getValues();',
-        '    if (rows.length <= 1) return jsonOut_({ ok: true, docs: [] });',
-        '    const head = rows[0];',
-        '    const docs = rows.slice(1).filter(r => r[0] || r[1]).map(r => {',
-        '      const obj = {};',
-        '      head.forEach((h, i) => obj[h] = r[i] !== undefined ? String(r[i]) : "");',
-        '      return obj;',
+        '  }',
+        '  return params;',
+        '}',
+        '',
+        'function verifyGeminiKey_(apiKey) {',
+        '  const models = ["gemini-2.5-flash", "gemini-3-flash-preview"];',
+        '  let lastErr = "";',
+        '  for (let i = 0; i < models.length; i++) {',
+        '    const m = models[i];',
+        '    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey);',
+        '    const res = UrlFetchApp.fetch(url, {',
+        '      method: "post",',
+        '      contentType: "application/json",',
+        '      payload: JSON.stringify({ contents: [{ parts: [{ text: "OK" }] }], generationConfig: { maxOutputTokens: 4 } }),',
+        '      muteHttpExceptions: true',
         '    });',
-        '    return jsonOut_({ ok: true, docs: docs });',
+        '    const code = res.getResponseCode();',
+        '    const data = JSON.parse(res.getContentText() || "{}");',
+        '    if (code >= 200 && code < 300 && !data.error) {',
+        '      return { verified: true, model: m };',
+        '    }',
+        '    lastErr = (data.error && data.error.message) || ("HTTP " + code);',
+        '    if (code !== 404) break;',
+        '  }',
+        '  return { verified: false, error: lastErr || "Invalid API Key" };',
+        '}',
+        '',
+        'function handleCrudAction_(body, cb) {',
+        '  const action = String(body.action || "").trim();',
+        '  const lock = LockService.getScriptLock();',
+        '  lock.waitLock(20000);',
+        '  try {',
+        '    const sh = getSheet_(body.sheetTab);',
+        '    if (action === "upsert" && body.doc) {',
+        '      const res = upsertDoc_(sh, body.doc);',
+        '      SpreadsheetApp.flush();',
+        '      return jsonOut_({ ok: true, mode: res.mode, row: res.row, rowCount: Math.max(0, sh.getLastRow() - 1) }, cb);',
+        '    }',
+        '    if (action === "delete" && body.id) {',
+        '      const deleted = deleteDoc_(sh, body.id);',
+        '      SpreadsheetApp.flush();',
+        '      return jsonOut_({ ok: true, deleted: deleted, rowCount: Math.max(0, sh.getLastRow() - 1) }, cb);',
+        '    }',
+        '    if (action === "syncAll" && Array.isArray(body.docs)) {',
+        '      sh.clearContents();',
+        '      const allRows = [HEADERS].concat(body.docs.map(d => HEADERS.map(h => d[h] !== undefined && d[h] !== null ? String(d[h]) : "")));',
+        '      const range = sh.getRange(1, 1, allRows.length, HEADERS.length);',
+        '      range.setNumberFormat("@");',
+        '      range.setValues(allRows);',
+        '      sh.setFrozenRows(1);',
+        '      SpreadsheetApp.flush();',
+        '      return jsonOut_({ ok: true, count: body.docs.length }, cb);',
+        '    }',
+        '    if (action === "syncChunk" && Array.isArray(body.docs)) {',
+        '      if (body.reset) {',
+        '        sh.clearContents();',
+        '        ensureHeaders_(sh);',
+        '      }',
+        '      if (body.docs.length > 0) {',
+        '        const rowsToAdd = body.docs.map(d => HEADERS.map(h => d[h] !== undefined && d[h] !== null ? String(d[h]) : ""));',
+        '        const startRow = Math.max(2, sh.getLastRow() + 1);',
+        '        const rng = sh.getRange(startRow, 1, rowsToAdd.length, HEADERS.length);',
+        '        rng.setNumberFormat("@");',
+        '        rng.setValues(rowsToAdd);',
+        '      }',
+        '      SpreadsheetApp.flush();',
+        '      return jsonOut_({ ok: true, written: body.docs.length, rowCount: Math.max(0, sh.getLastRow() - 1) }, cb);',
+        '    }',
+        '    return jsonOut_({ ok: false, error: "Unknown action: " + action }, cb);',
+        '  } finally {',
+        '    lock.releaseLock();',
+        '  }',
+        '}',
+        '',
+        'function doGet(e) {',
+        '  const params = (e && e.parameter) || {};',
+        '  const cb = params.callback || "";',
+        '  try {',
+        '    const body = parsePayload_(e);',
+        '    const action = String(body.action || params.action || "list").trim();',
+        '    const geminiKey = getProp_("GEMINI_API_KEY", FALLBACK_GEMINI_KEY);',
+        '    const tgToken = getProp_("TELEGRAM_BOT_TOKEN", FALLBACK_TG_TOKEN);',
+        '    const tgChatId = getProp_("TELEGRAM_CHAT_ID", FALLBACK_TG_CHAT_ID);',
+        '',
+        '    if (action === "ping") {',
+        '      const sh = getSheet_(body.sheetTab || params.sheetTab);',
+        '      const out = {',
+        '        ok: true,',
+        '        version: SCRIPT_VERSION,',
+        '        sheetTab: sh.getName(),',
+        '        rowCount: Math.max(0, sh.getLastRow() - 1),',
+        '        ocrReady: !!geminiKey,',
+        '        telegramReady: !!(tgToken && tgChatId)',
+        '      };',
+        '      if (params.verifyKey === "1" && geminiKey) {',
+        '        const check = verifyGeminiKey_(geminiKey);',
+        '        out.ocrVerified = check.verified;',
+        '        out.ocrModel = check.model || "";',
+        '        out.ocrError = check.error || "";',
+        '      }',
+        '      return jsonOut_(out, cb);',
+        '    }',
+        '',
+        '    if (action === "upsert" || action === "delete" || action === "syncAll" || action === "syncChunk") {',
+        '      return handleCrudAction_(body, cb);',
+        '    }',
+        '',
+        '    if (action === "sendTelegram") {',
+        '      return handleTelegramSend_(body, cb);',
+        '    }',
+        '',
+        '    // Default: Read (list)',
+        '    const sh = getSheet_(body.sheetTab || params.sheetTab);',
+        '    const rows = sh.getDataRange().getValues();',
+        '    if (rows.length <= 1) return jsonOut_({ ok: true, version: SCRIPT_VERSION, docs: [] }, cb);',
+        '    const head = rows[0].map(h => String(h || "").trim());',
+        '    const docs = rows.slice(1)',
+        '      .filter(r => r.some(cell => String(cell || "").trim() !== ""))',
+        '      .map(r => {',
+        '        const obj = {};',
+        '        head.forEach((h, i) => {',
+        '          if (h) obj[h] = formatCellValue_(h, r[i]);',
+        '        });',
+        '        return obj;',
+        '      });',
+        '    return jsonOut_({ ok: true, version: SCRIPT_VERSION, docs: docs }, cb);',
         '  } catch (err) {',
-        '    return jsonOut_({ ok: false, error: String(err) });',
+        '    return jsonOut_({ ok: false, error: String(err) }, cb);',
         '  }',
         '}',
         '',
         'function doPost(e) {',
         '  try {',
-        '    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");',
-        '    const action = body.action || "";',
+        '    const body = parsePayload_(e);',
+        '    const action = String(body.action || "").trim();',
         '    if (action === "ocr") {',
-        '      return handleGeminiOcr_(body.imageBase64, body.mimeType || "image/jpeg", !!body.extractSubjectOnly);',
+        '      return handleGeminiOcr_(body.imageBase64, body.mimeType || "image/jpeg", !!body.extractSubjectOnly, body.apiKey || "");',
         '    }',
         '    if (action === "sendTelegram") {',
-        '      return handleTelegramSend_(body);',
+        '      return handleTelegramSend_(body, "");',
         '    }',
-        '    const sh = getSheet_(body.sheetTab);',
-        '    if (action === "upsert" && body.doc) {',
-        '      upsertDoc_(sh, body.doc);',
-        '      return jsonOut_({ ok: true });',
-        '    }',
-        '    if (action === "delete" && body.id) {',
-        '      deleteDoc_(sh, body.id);',
-        '      return jsonOut_({ ok: true });',
-        '    }',
-        '    if (action === "syncAll" && Array.isArray(body.docs)) {',
-        '      sh.clearContents();',
-        '      sh.appendRow(HEADERS);',
-        '      body.docs.forEach(d => sh.appendRow(HEADERS.map(h => d[h] || "")));',
-        '      return jsonOut_({ ok: true, count: body.docs.length });',
-        '    }',
-        '    return jsonOut_({ ok: false, error: "Unknown action" });',
+        '    return handleCrudAction_(body, "");',
         '  } catch (err) {',
-        '    return jsonOut_({ ok: false, error: String(err) });',
+        '    return jsonOut_({ ok: false, error: String(err) }, "");',
         '  }',
         '}',
         '',
         'function upsertDoc_(sh, doc) {',
+        '  ensureHeaders_(sh);',
         '  const rows = sh.getDataRange().getValues();',
-        '  const rowVals = HEADERS.map(h => doc[h] !== undefined ? doc[h] : "");',
+        '  const targetId = String(doc.id || "").trim();',
+        '  const rowVals = HEADERS.map(h => doc[h] !== undefined && doc[h] !== null ? String(doc[h]) : "");',
         '  for (let i = 1; i < rows.length; i++) {',
-        '    if (String(rows[i][0]) === String(doc.id)) {',
-        '      sh.getRange(i + 1, 1, 1, HEADERS.length).setValues([rowVals]);',
-        '      return;',
+        '    if (targetId && String(rows[i][0] || "").trim() === targetId) {',
+        '      const rng = sh.getRange(i + 1, 1, 1, HEADERS.length);',
+        '      rng.setNumberFormat("@");',
+        '      rng.setValues([rowVals]);',
+        '      return { mode: "updated", row: i + 1 };',
         '    }',
         '  }',
-        '  sh.appendRow(rowVals);',
+        '  const nextRow = Math.max(2, sh.getLastRow() + 1);',
+        '  const rng = sh.getRange(nextRow, 1, 1, HEADERS.length);',
+        '  rng.setNumberFormat("@");',
+        '  rng.setValues([rowVals]);',
+        '  return { mode: "inserted", row: nextRow };',
         '}',
         '',
         'function deleteDoc_(sh, id) {',
+        '  const targetId = String(id || "").trim();',
+        '  if (!targetId) return 0;',
         '  const rows = sh.getDataRange().getValues();',
+        '  let deleted = 0;',
         '  for (let i = rows.length - 1; i >= 1; i--) {',
-        '    if (String(rows[i][0]) === String(id)) {',
-        '      sh.deleteRow(i + 1);',
+        '    if (String(rows[i][0] || "").trim() === targetId) {',
+        '      // Avoid Apps Script crash when deleting the only remaining non-frozen row',
+        '      if (sh.getMaxRows() <= 2) {',
+        '        sh.getRange(i + 1, 1, 1, Math.max(HEADERS.length, sh.getLastColumn())).clearContent();',
+        '      } else {',
+        '        sh.deleteRow(i + 1);',
+        '      }',
+        '      deleted++;',
         '    }',
         '  }',
+        '  return deleted;',
         '}',
         '',
-        'function handleGeminiOcr_(base64Img, mimeType, extractSubjectOnly) {',
-        '  const key = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
-        '  if (!key) return jsonOut_({ ok: false, ocrConfigured: false, error: "Missing GEMINI_API_KEY in Script Properties" });',
+        'function handleGeminiOcr_(base64Img, mimeType, extractSubjectOnly, clientApiKey) {',
+        '  const key = getProp_("GEMINI_API_KEY", FALLBACK_GEMINI_KEY) || String(clientApiKey || "").trim();',
+        '  if (!key) {',
+        '    return jsonOut_({ ok: false, ocrConfigured: false, error: "Missing GEMINI_API_KEY in Script Properties" });',
+        '  }',
+        '  if (!base64Img) {',
+        '    return jsonOut_({ ok: false, error: "Missing imageBase64 payload" });',
+        '  }',
         '  const prompt = extractSubjectOnly',
         '    ? "Extract ONLY the Khmer/English text between \\"កម្មវត្ថុ ៖\\" and \\"។\\". Omit the prefix and ending period. Plain text only."',
         '    : "Extract all Khmer and English text accurately as plain text only.";',
-        '  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);',
         '  const payload = {',
-        '    contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64Img } }] }],',
+        '    contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: mimeType, data: base64Img } }] }],',
         '    generationConfig: { temperature: 0.1 }',
         '  };',
-        '  const res = UrlFetchApp.fetch(url, {',
-        '    method: "post",',
-        '    contentType: "application/json",',
-        '    payload: JSON.stringify(payload),',
-        '    muteHttpExceptions: true',
-        '  });',
-        '  const data = JSON.parse(res.getContentText() || "{}");',
-        '  const text = (data.candidates && data.candidates[0] && data.candidates[0].content.parts[0].text) || "";',
-        '  if (!text) return jsonOut_({ ok: false, error: (data.error && data.error.message) || "Empty OCR response" });',
-        '  return jsonOut_({ ok: true, text: text.trim() });',
+        '  const models = ["gemini-2.5-flash", "gemini-3-flash-preview"];',
+        '  let lastErr = "Empty OCR response";',
+        '  for (let i = 0; i < models.length; i++) {',
+        '    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent?key=" + encodeURIComponent(key);',
+        '    const res = UrlFetchApp.fetch(url, {',
+        '      method: "post",',
+        '      contentType: "application/json",',
+        '      payload: JSON.stringify(payload),',
+        '      muteHttpExceptions: true',
+        '    });',
+        '    const code = res.getResponseCode();',
+        '    const data = JSON.parse(res.getContentText() || "{}");',
+        '    const text = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";',
+        '    if (code >= 200 && code < 300 && text.trim()) {',
+        '      return jsonOut_({ ok: true, text: text.trim(), model: models[i] });',
+        '    }',
+        '    lastErr = (data.error && data.error.message) || ("HTTP " + code);',
+        '    if (code !== 404) break;',
+        '  }',
+        '  return jsonOut_({ ok: false, error: lastErr });',
         '}',
         '',
-        'function handleTelegramSend_(body) {',
-        '  const props = PropertiesService.getScriptProperties();',
-        '  const token = body.botToken || props.getProperty("TELEGRAM_BOT_TOKEN");',
-        '  const chatId = body.chatId || props.getProperty("TELEGRAM_CHAT_ID");',
-        '  if (!token || !chatId) return jsonOut_({ ok: false, error: "Missing Telegram Bot Token or Chat ID" });',
+        'function handleTelegramSend_(body, cb) {',
+        '  const token = (body.botToken && String(body.botToken).trim()) || getProp_("TELEGRAM_BOT_TOKEN", FALLBACK_TG_TOKEN);',
+        '  const chatId = (body.chatId && String(body.chatId).trim()) || getProp_("TELEGRAM_CHAT_ID", FALLBACK_TG_CHAT_ID);',
+        '  if (!token || !chatId) return jsonOut_({ ok: false, error: "Missing Telegram Bot Token or Chat ID" }, cb);',
         '  const payload = { chat_id: chatId, text: body.text || "" };',
         '  if (body.messageThreadId) payload.message_thread_id = Number(body.messageThreadId) || body.messageThreadId;',
         '  const res = UrlFetchApp.fetch("https://api.telegram.org/bot" + encodeURIComponent(token) + "/sendMessage", {',
@@ -4001,7 +4930,7 @@
         '    muteHttpExceptions: true',
         '  });',
         '  const data = JSON.parse(res.getContentText() || "{}");',
-        '  return jsonOut_({ ok: !!data.ok, error: data.description || "" });',
+        '  return jsonOut_({ ok: !!data.ok, error: data.description || "" }, cb);',
         '}'
       ];
       return lines.join('\n');
@@ -4065,6 +4994,31 @@
       renderDeptBuilder('ocr');
       renderWorkflowBtns('ocr');
       switchView('home');
+
+      // Auto-read latest documents from Google Sheets on startup if connected
+      if (webhookConfig.sheetUrl && webhookConfig.autoSync) {
+        appsScriptGet(webhookConfig.sheetUrl, {
+          action: 'list',
+          sheetTab: webhookConfig.sheetTab || 'OutgoingDocs'
+        }).then(data => {
+          if (data && data.ok && Array.isArray(data.docs)) {
+            documents = data.docs.map(d => ({
+              id: d.id || generateDocId(),
+              docNumber: String(d.docNumber || '').trim(),
+              subject: String(d.subject ?? ''),
+              department: String(d.department || 'D2').trim(),
+              status: normalizeStatus(d.status),
+              date: normalizeDateString(d.date),
+              notes: String(d.notes ?? ''),
+              createdAt: d.createdAt || new Date().toISOString(),
+              updatedAt: d.updatedAt || new Date().toISOString()
+            }));
+            saveDocuments();
+            renderHomeView();
+            if (currentView === 'stats') renderStatsView();
+          }
+        }).catch(() => {});
+      }
     });
   </script>
 </body>
