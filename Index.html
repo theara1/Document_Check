@@ -1,0 +1,4071 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CGMC តាមដានឯកសារចេញ — Outgoing Document Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Google Sans, Google Sans Text + Kantumruy Pro (Khmer) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Text:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tesseract.js Fallback for Client-Side Khmer + English OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Google Sans"', '"Google Sans Text"', '"Kantumruy Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Google Sans"', '"Kantumruy Pro"', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            stageBg: '#F4F5F7',
+            sheetBase: '#F7F8FA',
+            cardWarm: '#FFFFFF',
+            ink: '#0F1115',
+            mutedInk: '#6E7480',
+            limeBright: '#CEFA49',
+            limeSoft: '#ECFDAD',
+            goldBanner: '#FFD400',
+            tealAccent: '#0EA5E9',
+            ochreAccent: '#F59E0B',
+            sageAccent: '#10B981',
+            iconNavy: '#0F1115',
+            iconBlue: '#3B82F6',
+            iconPink: '#D946EF'
+          },
+          screens: {
+            'desk': '960px'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --stage-bg: #F3F4F6;
+      --sheet-base: #F8F9FB;
+      --card-warm: #FFFFFF;
+      --ink: #0F1115;
+      --lime-bright: #CEFA49;
+      --lime-mid: #DFF97B;
+      --gold-banner: #FFD400;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body, button, input, select, textarea {
+      font-family: 'Google Sans', 'Google Sans Text', 'Kantumruy Pro', system-ui, -apple-system, sans-serif;
+      letter-spacing: 0;
+    }
+
+    body {
+      background-color: var(--stage-bg);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(206, 250, 73, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(224, 245, 255, 0.55), transparent 38%),
+        linear-gradient(180deg, #F4F6F4 0%, #F2F3F5 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      margin: 0;
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* Signature Lime-Chartreuse Gradient Hero Card */
+    .lime-hero {
+      position: relative;
+      background-color: #DDF971;
+      background-image:
+        radial-gradient(95% 85% at 14% 6%, #C8F83F 0%, rgba(200, 248, 63, 0.92) 45%, transparent 80%),
+        radial-gradient(90% 80% at 88% 12%, #E2FB7C 0%, rgba(226, 251, 124, 0.85) 45%, transparent 78%),
+        radial-gradient(110% 75% at 50% 98%, #F7FDE8 0%, rgba(247, 253, 232, 0.94) 48%, transparent 85%),
+        linear-gradient(180deg, #CCF948 0%, #DEF97C 54%, #F2FCDA 100%);
+      overflow: hidden;
+      box-shadow: 0 14px 34px -18px rgba(132, 184, 18, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    .lime-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 18% 82%, rgba(167, 224, 58, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 86% 78%, rgba(182, 235, 72, 0.28) 0%, transparent 48%);
+      pointer-events: none;
+    }
+
+    /* Signature Golden Yellow Spotlight Banner */
+    .gold-spotlight-card {
+      background: linear-gradient(100deg, #FFD400 0%, #FFDC26 60%, #FFE55C 100%);
+      box-shadow: 0 10px 24px -14px rgba(217, 160, 0, 0.45);
+    }
+
+    /* Clean Light Main Workspace Container */
+    .alabaster-sheet {
+      background-color: #FFFFFF;
+      border-radius: 32px;
+      border: 1px solid rgba(15, 17, 21, 0.05);
+      box-shadow: 0 14px 36px -22px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Crisp White Card with Subtle Right-Edge Lime Wash */
+    .doc-event-card {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(55% 120% at 100% 50%, rgba(210, 248, 88, 0.16) 0%, transparent 65%);
+      border-radius: 24px;
+      border: 1px solid rgba(15, 17, 21, 0.06);
+      box-shadow: 0 4px 18px -10px rgba(15, 23, 42, 0.09);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .doc-event-card:hover {
+      transform: translateY(-1px);
+      border-color: rgba(15, 17, 21, 0.12);
+      box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Glossy Colorful Squircle Badges */
+    .squircle-blue {
+      background: linear-gradient(145deg, #62ACFF 0%, #90C8FF 100%);
+      box-shadow: 0 8px 16px -8px rgba(59, 130, 246, 0.55);
+    }
+    .squircle-amber {
+      background: linear-gradient(145deg, #FFD400 0%, #FFDF40 100%);
+      box-shadow: 0 8px 16px -8px rgba(234, 179, 8, 0.55);
+    }
+    .squircle-mint {
+      background: linear-gradient(145deg, #2FD19B 0%, #73E8BF 100%);
+      box-shadow: 0 8px 16px -8px rgba(16, 185, 129, 0.5);
+    }
+    .squircle-magenta {
+      background: linear-gradient(145deg, #D946EF 0%, #F080FF 100%);
+      box-shadow: 0 8px 16px -8px rgba(217, 70, 239, 0.5);
+    }
+
+    /* Highlighted Document Number Display Pill */
+    .doc-num-badge {
+      background: #0F1115;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px -6px rgba(15, 17, 21, 0.38);
+    }
+
+    /* Highlighted Workflow Status Pills (High Contrast, No Percentages) */
+    .stage-pill-13f {
+      background: linear-gradient(135deg, #E2F4FF 0%, #CBEAFF 100%);
+      color: #0369A1;
+      border: 1px solid rgba(14, 165, 233, 0.3);
+    }
+    .stage-pill-14f {
+      background: linear-gradient(135deg, #FFF3B0 0%, #FFE46B 100%);
+      color: #854D0E;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+    }
+    .stage-pill-done {
+      background: linear-gradient(135deg, #DDFCE9 0%, #BBF7D0 100%);
+      color: #047857;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    /* Clean Lime-Glow Detail Sheet Modal */
+    .pearl-modal-sheet {
+      background:
+        radial-gradient(110% 45% at 50% 0%, rgba(206, 250, 73, 0.42) 0%, transparent 72%),
+        linear-gradient(180deg, #F9FDF0 0%, #FFFFFF 36%, #F8F9FB 100%);
+      border-radius: 34px;
+      box-shadow: 0 28px 65px -18px rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .frosted-row {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 17, 21, 0.06);
+      border-radius: 20px;
+      box-shadow: 0 2px 10px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Crisp White Circle Icon Buttons inside Lime Hero */
+    .hero-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #0F1115;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 17, 21, 0.06);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .hero-icon-btn:hover {
+      background: #F4F6F8;
+    }
+    .hero-icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Interactive OCR Crop Canvas */
+    #ocrCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+      max-width: 100%;
+    }
+
+    @keyframes scanLaser {
+      0% { top: 6%; opacity: 0.7; }
+      50% { top: 90%; opacity: 1; }
+      100% { top: 6%; opacity: 0.7; }
+    }
+    .scan-laser-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #CEFA49, #FFFFFF, #FFD400, transparent);
+      box-shadow: 0 0 14px 3px rgba(206, 250, 73, 0.85);
+      animation: scanLaser 1.35s ease-in-out infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeUp 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ==================== MAIN RESPONSIVE SHELL ==================== -->
+  <div class="max-w-[1240px] mx-auto px-3 sm:px-5 desk:px-7 py-3.5 sm:py-5 desk:py-6 pb-28 desk:pb-12">
+    <div class="grid grid-cols-1 desk:grid-cols-12 gap-3.5 desk:gap-5 items-start">
+
+      <!-- =================================================================== -->
+      <!-- LEFT RAIL (Mobile: Top Stack | Desktop: Sticky 4-Col Lime Hero)     -->
+      <!-- =================================================================== -->
+      <aside class="desk:col-span-4 desk:sticky desk:top-6 space-y-3.5">
+
+        <!-- 1. SIGNATURE LIME-CHARTREUSE HERO CARD -->
+        <div class="lime-hero rounded-[32px] p-5 text-ink">
+          <div class="relative z-10 space-y-4">
+            <!-- Top Row: Brand Chip + Black Primary Pill + White Circle Action Icons -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center font-bold text-xs text-ink border border-black/5">
+                  CG
+                </div>
+                <div class="leading-tight">
+                  <p class="text-[11px] font-semibold text-ink/65">CGMC</p>
+                  <p id="heroDateModePill" class="text-[11.5px] font-bold text-ink tnum">គ្រប់ថ្ងៃ • 0 ឯកសារ</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openDocModal()"
+                  class="px-3.5 py-2 rounded-full bg-ink hover:bg-black/85 text-white text-xs font-semibold shadow-sm active:scale-95 transition">
+                  + ឯកសារថ្មី
+                </button>
+                <button type="button" onclick="quickHeaderSync()" title="ធ្វើសមកាលកម្ម Google Sheets" class="hero-icon-btn relative">
+                  <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                    <path d="M16 16h5v5"/>
+                  </svg>
+                  <span id="heroSyncDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-300 border-2 border-white"></span>
+                </button>
+                <button type="button" onclick="focusHomeSearch()" title="ស្វែងរកឯកសារ" class="hero-icon-btn">
+                  <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7.5"/>
+                    <path d="m20 20-3.8-3.8"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Centered Mascot / Headline -->
+            <div class="text-center py-1 space-y-1.5">
+              <div class="w-12 h-12 mx-auto rounded-[18px] bg-white/65 backdrop-blur-sm flex items-center justify-center shadow-sm border border-white/80">
+                <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="8" y1="13" x2="16" y2="13"/>
+                  <line x1="8" y1="17" x2="13" y2="17"/>
+                </svg>
+              </div>
+              <h1 class="text-[20px] sm:text-[22px] font-bold tracking-tight text-ink leading-snug">
+                គ្រប់គ្រងតាមដានឯកសារចេញ
+              </h1>
+              <p id="heroOcrModeSub" class="text-[11.5px] text-ink/70 font-medium px-2">
+                ថតរូប ឬគូសប្រអប់ស្គេនអក្សរខ្មែរភ្លាមៗ
+              </p>
+            </div>
+
+            <!-- Signature White Pill Slider Action Bar -->
+            <button type="button" onclick="switchView('ocr')"
+              class="w-full p-1.5 pl-4 rounded-full bg-white shadow-md hover:shadow-lg flex items-center justify-between gap-2 active:scale-[0.985] transition group">
+              <span class="text-xs font-bold text-ink/50 tracking-tighter">»</span>
+              <span class="text-xs sm:text-[13px] font-bold text-ink">ស្គេន OCR កម្មវត្ថុឥឡូវនេះ</span>
+              <span class="px-5 py-2 rounded-full bg-ink text-white text-xs font-bold group-hover:translate-x-0.5 transition">»</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. SIGNATURE GOLDEN YELLOW SPOTLIGHT CARD -->
+        <button type="button" onclick="setHomeStatusFilter(filterStatus === 'នៅ 14F' ? 'ALL' : 'នៅ 14F')"
+          class="gold-spotlight-card w-full rounded-[26px] p-3.5 text-left flex items-center justify-between gap-3 active:scale-[0.985] transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-2xl bg-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-5 h-5 text-ink" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="7.5" r="2.6"/>
+                <circle cx="7.8" cy="14.8" r="2.6"/>
+                <circle cx="16.2" cy="14.8" r="2.6"/>
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[13px] font-bold text-ink truncate">សង្ខេបលំហូរឯកសារបច្ចុប្បន្ន</p>
+              <p id="goldBannerSummary" class="text-[11.5px] font-semibold text-ink/75 tnum truncate">
+                នៅ 13F: 0 • នៅ 14F: 0 • រួចរាល់: 0
+              </p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-ink shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+
+        <!-- 3. SIGNATURE PASTEL CALENDAR STRIP CARD -->
+        <div class="alabaster-sheet p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-medium text-mutedInk">ប្រតិទិនឯកសារ</p>
+              <button type="button" onclick="toggleCalendarDateMode()" class="flex items-baseline gap-1.5 text-left group">
+                <span id="heroMonthLabel" class="text-base font-bold text-ink">ធ្នូ</span>
+                <span id="heroYearLabel" class="text-sm font-bold text-ink tnum">2026</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="shiftHeroWeek(-7)" title="សប្តាហ៍មុន"
+                class="w-8 h-8 rounded-full bg-[#F3F4F6] hover:bg-ink hover:text-white text-ink flex items-center justify-center transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" onclick="shiftHeroWeek(7)" title="សប្តាហ៍បន្ទាប់"
+                class="w-8 h-8 rounded-full bg-[#F3F4F6] hover:bg-ink hover:text-white text-ink flex items-center justify-center transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="heroWeekStrip" class="grid grid-cols-7 gap-1.5 text-center">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 4. DESKTOP NAVIGATION & SYNC CARD -->
+        <div class="hidden desk:block alabaster-sheet p-4 space-y-3">
+          <nav class="space-y-1.5" aria-label="ម៉ឺនុយចម្បង">
+            <button type="button" id="deskNav-home" onclick="switchView('home')"
+              class="w-full px-3.5 py-2.5 rounded-[20px] flex items-center justify-between gap-3 transition">
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-xl squircle-blue text-white shrink-0 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </span>
+                <span class="text-[13.5px] font-semibold truncate">បញ្ជីឯកសារចេញ</span>
+              </span>
+              <span id="navCountTotal" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold tnum">0</span>
+            </button>
+
+            <button type="button" id="deskNav-ocr" onclick="switchView('ocr')"
+              class="w-full px-3.5 py-2.5 rounded-[20px] flex items-center justify-between gap-3 transition">
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-xl squircle-magenta text-white shrink-0 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+                </span>
+                <span class="text-[13.5px] font-semibold truncate">ស្គេន OCR គូសតំបន់</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-limeBright text-ink text-[10px] font-bold">AI</span>
+            </button>
+
+            <button type="button" id="deskNav-stats" onclick="switchView('stats')"
+              class="w-full px-3.5 py-2.5 rounded-[20px] flex items-center justify-between gap-3 transition">
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-xl squircle-mint text-white shrink-0 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </span>
+                <span class="text-[13.5px] font-semibold truncate">សង្ខេបទិន្នន័យ</span>
+              </span>
+            </button>
+
+            <button type="button" id="deskNav-webhook" onclick="switchView('webhook')"
+              class="w-full px-3.5 py-2.5 rounded-[20px] flex items-center justify-between gap-3 transition">
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-xl squircle-amber text-ink shrink-0 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                </span>
+                <span class="text-[13.5px] font-semibold truncate">Webhook &amp; ការកំណត់</span>
+              </span>
+            </button>
+          </nav>
+
+          <!-- Live Google Sheets Status Card -->
+          <div class="doc-event-card p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="icon-slot-sheets w-9 h-9 shrink-0 flex items-center justify-center"></span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-ink truncate">CGMC_Doc / OutgoingDocs</p>
+                <p id="sidebarSyncText" class="text-[11px] text-mutedInk truncate">រក្សាទុកក្នុងឧបករណ៍</p>
+              </div>
+            </div>
+            <button type="button" onclick="quickHeaderSync()"
+              class="px-3.5 py-1.5 rounded-full bg-ink hover:bg-black/80 text-white text-[11px] font-semibold shrink-0 transition">
+              Sync
+            </button>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT WORKSPACE: CLEAN WHITE ROUNDED SHEET                          -->
+      <!-- =================================================================== -->
+      <main class="desk:col-span-8 alabaster-sheet p-4 sm:p-5 desk:p-6 min-h-[620px]">
+
+        <!-- ================================================================= -->
+        <!-- VIEW 1: បញ្ជីឯកសារចេញ (DOCUMENT DASHBOARD)                        -->
+        <!-- ================================================================= -->
+        <section id="view-home" class="view-enter space-y-4">
+
+          <!-- Signature Pill Segmented Workflow Filter Tabs (Exact Counts — NO %) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" id="stageTab-ALL" onclick="setHomeStatusFilter('ALL')"
+              class="py-2.5 px-3.5 rounded-full text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition">
+              <span>ទាំងអស់</span>
+              <span id="kpiTotal" class="tnum text-[11px] opacity-80">(0)</span>
+            </button>
+
+            <button type="button" id="stageTab-នៅ 13F" onclick="setHomeStatusFilter('នៅ 13F')"
+              class="relative py-2.5 px-3.5 rounded-full text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition">
+              <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+              <span>នៅ 13F</span>
+              <span id="kpi13F" class="tnum text-[11px] opacity-75">(0)</span>
+            </button>
+
+            <button type="button" id="stageTab-នៅ 14F" onclick="setHomeStatusFilter('នៅ 14F')"
+              class="relative py-2.5 px-3.5 rounded-full text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition">
+              <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              <span>នៅ 14F</span>
+              <span id="kpi14F" class="tnum text-[11px] opacity-75">(0)</span>
+            </button>
+
+            <button type="button" id="stageTab-រួចរាល់" onclick="setHomeStatusFilter('រួចរាល់')"
+              class="relative py-2.5 px-3.5 rounded-full text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span>រួចរាល់</span>
+              <span id="kpiDone" class="tnum text-[11px] opacity-75">(0)</span>
+            </button>
+          </div>
+
+          <!-- Search & Date Filter Strip -->
+          <div class="rounded-[24px] bg-[#F5F6F8] p-3 space-y-2.5 border border-black/[0.04]">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 text-mutedInk absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7.5"/>
+                  <path d="m20 20-3.8-3.8"/>
+                </svg>
+                <input type="text" id="homeSearchInput" oninput="renderHomeView()"
+                  placeholder="ស្វែងរកតាម លេខលិខិត កម្មវត្ថុ នាយកដ្ឋាន ឬកំណត់ចំណាំ..."
+                  class="w-full pl-10 pr-8 py-2.5 rounded-full bg-white text-xs sm:text-[13px] text-ink placeholder-mutedInk focus:outline-none focus:ring-2 focus:ring-ink/15 transition" />
+                <button type="button" id="homeSearchClearBtn" onclick="clearHomeSearch()"
+                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-black/10 hover:bg-ink hover:text-white text-ink flex items-center justify-center text-[10px] transition">
+                  ✕
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input type="date" id="homeDateFilter" onchange="onDateFilterChange()"
+                  class="flex-1 sm:w-[148px] px-3 py-2 rounded-full bg-white text-xs tnum text-ink focus:outline-none focus:ring-2 focus:ring-ink/15" />
+                <button type="button" id="homeDateClearBtn" onclick="clearDateFilter()"
+                  class="hidden px-3 py-2 rounded-full bg-ink text-white text-[11px] font-semibold transition">
+                  គ្រប់ថ្ងៃ
+                </button>
+                <button type="button" onclick="openDocModal()"
+                  class="px-4 py-2 rounded-full bg-ink hover:bg-black/80 text-white text-xs font-semibold flex items-center gap-1 transition">
+                  <span>+ ថ្មី</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Department Filter Chips -->
+            <div id="homeDeptChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Section Header Bar -->
+          <div class="px-1 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-[15px] font-bold text-ink">បញ្ជីឯកសារចេញ</h2>
+              <span id="homeResultCount" class="px-2.5 py-0.5 rounded-full bg-limeSoft text-ink text-[11px] font-bold tnum">0 ឯកសារ</span>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs">
+              <button type="button" onclick="toggleSelectAllVisible()" id="selectAllVisibleLink"
+                class="font-semibold text-ink hover:text-emerald-600 transition flex items-center gap-1">
+                <span>ជ្រើសទាំងអស់ (Telegram)</span>
+              </button>
+              <span class="text-black/15">|</span>
+              <button type="button" onclick="toggleDisplayMode()" id="inlineViewModeLabel"
+                class="font-medium text-mutedInk hover:text-ink transition">
+                ទម្រង់តារាង
+              </button>
+            </div>
+          </div>
+
+          <!-- Document List (Card View or Table View) -->
+          <div id="homeDocContainer">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Empty State (Style 03 Outlined Icon) -->
+          <div id="homeEmptyState" class="hidden doc-event-card p-10 text-center space-y-3">
+            <div class="icon-slot-empty w-16 h-16 mx-auto flex items-center justify-center"></div>
+            <h3 class="text-sm font-bold text-ink">មិនមានឯកសារត្រូវនឹងតម្រងទេ</h3>
+            <p class="text-xs text-mutedInk">សូមសាកល្បងបង្ហាញគ្រប់ថ្ងៃ សម្អាតតម្រង ឬបន្ថែមឯកសារថ្មី។</p>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button type="button" onclick="resetHomeFilters()"
+                class="px-4 py-2 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-xs font-semibold text-ink transition">
+                បង្ហាញទាំងអស់
+              </button>
+              <button type="button" onclick="openDocModal()"
+                class="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold transition">
+                + បន្ថែមឯកសារ
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 2: ស្គេន OCR (DRAW-TO-SCAN STUDIO)                            -->
+        <!-- ================================================================= -->
+        <section id="view-ocr" class="hidden view-enter space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div class="flex items-center gap-3">
+              <span class="icon-slot-ocr w-11 h-11 shrink-0 flex items-center justify-center"></span>
+              <div>
+                <h2 class="text-lg font-bold text-ink leading-tight">ស្គេន OCR កម្មវត្ថុឯកសារ</h2>
+                <p class="text-xs text-mutedInk">ថតរូប ឬគូសប្រអប់ — ចាប់យកកម្មវត្ថុចន្លោះ «កម្មវត្ថុ ៖» និង «។» ដោយស្វ័យប្រវត្តិ</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="ocrEngineBadge" class="px-3 py-1 rounded-full bg-cardWarm border border-black/10 text-ink text-[11px] font-semibold">
+                ប្រើ Tesseract.js
+              </span>
+              <span id="ocrSpeedBadge" class="hidden px-2.5 py-1 rounded-full bg-ink text-white text-[11px] font-semibold tnum">
+                0.0s
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Image & Interactive Crop Canvas (7 cols) -->
+            <div class="lg:col-span-7 doc-event-card p-4 space-y-3.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="startLiveCamera()"
+                  class="px-3.5 py-2 rounded-full bg-ink hover:bg-black/80 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                    <circle cx="12" cy="13" r="3"/>
+                  </svg>
+                  <span>ថតរូបផ្ទាល់</span>
+                </button>
+
+                <label class="px-3.5 py-2 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold cursor-pointer transition">
+                  ជ្រើសរូបភាព
+                  <input type="file" accept="image/*" class="hidden" onchange="handleOcrFileInput(event)" />
+                </label>
+
+                <label class="px-3.5 py-2 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold cursor-pointer transition">
+                  កាមេរ៉ាទូរស័ព្ទ
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleOcrFileInput(event)" />
+                </label>
+
+                <span class="text-[11px] text-mutedInk ml-auto hidden sm:inline">
+                  គាំទ្រ <kbd class="px-1.5 py-0.5 rounded bg-[#ECEAE5] text-ink font-semibold tnum">Ctrl+V</kbd>
+                </span>
+              </div>
+
+              <!-- Stage -->
+              <div id="ocrStageContainer" class="relative rounded-[20px] bg-[#161E29] min-h-[280px] flex flex-col items-center justify-center p-3 overflow-hidden">
+                <div id="ocrEmptyState" class="text-center py-8 px-4 space-y-2.5">
+                  <div class="icon-slot-ocr w-14 h-14 mx-auto flex items-center justify-center bg-white/95 rounded-2xl p-1.5"></div>
+                  <p class="text-xs sm:text-sm font-semibold text-white">ថតរូប ជ្រើសរូបភាព ឬបិទភ្ជាប់ (Ctrl+V)</p>
+                  <p class="text-[11px] text-slate-300 max-w-xs mx-auto leading-relaxed">
+                    ថតរូបរួចស្គេនភ្លាមៗ ឬអូសគូសប្រអប់លើតំបន់ «កម្មវត្ថុ» ដើម្បីស្គេនអក្សរខ្មែរបានសុក្រឹត
+                  </p>
+                </div>
+
+                <!-- Live Camera -->
+                <div id="ocrCameraWrap" class="hidden w-full space-y-3">
+                  <video id="ocrVideoEl" autoplay playsinline class="w-full max-h-[340px] object-cover rounded-xl bg-black"></video>
+                  <div class="flex items-center justify-center gap-2">
+                    <button type="button" onclick="flipLiveCamera()"
+                      class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">
+                      ប្តូរកាមេរ៉ា
+                    </button>
+                    <button type="button" onclick="captureLivePhoto()"
+                      class="px-5 py-2 rounded-full bg-limeBright hover:bg-[#bdef33] text-ink text-xs font-bold">
+                      ថតរូប &amp; ស្គេនភ្លាម
+                    </button>
+                    <button type="button" onclick="stopLiveCamera()"
+                      class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-rose-600 text-white text-xs font-semibold">
+                      បិទ
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Cropper Canvas -->
+                <div id="ocrCanvasWrap" class="hidden w-full flex flex-col items-center gap-3">
+                  <canvas id="ocrCanvas" class="rounded-xl border border-white/15"></canvas>
+                  <div class="flex flex-wrap items-center justify-center gap-1.5">
+                    <button type="button" onclick="rotateOcrImage(-90)"
+                      class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white text-white hover:text-ink text-[11px] font-semibold transition">
+                      ↺ ឆ្វេង
+                    </button>
+                    <button type="button" onclick="rotateOcrImage(90)"
+                      class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white text-white hover:text-ink text-[11px] font-semibold transition">
+                      ↻ ស្តាំ
+                    </button>
+                    <button type="button" id="ocrEnhanceBtn" onclick="toggleOcrEnhance()"
+                      class="px-3 py-1.5 rounded-full bg-white/10 text-white text-[11px] font-semibold transition">
+                      បង្កើនភាពច្បាស់
+                    </button>
+                    <button type="button" onclick="clearOcrCrop()"
+                      class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-rose-500 text-white text-[11px] font-semibold transition">
+                      សម្អាតប្រអប់
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Scanning Busy Overlay -->
+                <div id="ocrBusyOverlay" class="hidden absolute inset-0 bg-[#161E29]/88 z-20 flex flex-col items-center justify-center text-white p-4">
+                  <div class="scan-laser-line"></div>
+                  <div class="w-9 h-9 rounded-full border-2 border-limeBright border-t-transparent animate-spin mb-3"></div>
+                  <p id="ocrBusyLabel" class="text-xs font-semibold text-white text-center">កំពុងស្គេនអក្សរខ្មែរ...</p>
+                  <p id="ocrBusyTimer" class="tnum text-[11px] text-limeBright mt-1">0.0s</p>
+                </div>
+              </div>
+
+              <!-- OCR Scan Options: Auto-Scan Immediately + Boundary Extraction -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-limeSoft/60 border border-black/[0.05] cursor-pointer">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-ink shrink-0"></span>
+                    <span class="text-xs font-semibold text-ink truncate">ថតរូបរួច ស្គេនតែម្តង</span>
+                  </div>
+                  <input type="checkbox" id="ocrAutoScanToggle" checked class="w-4 h-4 accent-ink cursor-pointer shrink-0" />
+                </label>
+
+                <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[#F5F6F8] border border-black/[0.05] cursor-pointer">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="text-xs font-semibold text-ink truncate">យកចន្លោះ «កម្មវត្ថុ ៖» ដល់ «។»</span>
+                  </div>
+                  <input type="checkbox" id="ocrExtractBoundaryToggle" checked class="w-4 h-4 accent-ink cursor-pointer shrink-0" />
+                </label>
+              </div>
+
+              <!-- Scan Action Buttons -->
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btnScanCropped" onclick="runOcrScan(true)"
+                  class="py-3 px-4 rounded-full bg-limeBright hover:bg-[#c0f030] text-ink text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-50">
+                  <span>ស្គេនតំបន់គូស</span>
+                </button>
+                <button type="button" id="btnScanFull" onclick="runOcrScan(false)"
+                  class="py-3 px-4 rounded-full bg-ink hover:bg-black/80 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition disabled:opacity-50">
+                  <span>ស្គេនរូបទាំងមូល</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- OCR Entry Form (5 cols) -->
+            <form id="ocrForm" onsubmit="handleOcrFormSubmit(event)" class="lg:col-span-5 doc-event-card p-4 space-y-3.5">
+              <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
+                <div>
+                  <h3 class="text-sm font-bold text-ink">ព័ត៌មានឯកសារ</h3>
+                  <p class="text-[11px] text-mutedInk">កម្មវត្ថុអាចទុកទំនេរបាន</p>
+                </div>
+                <button type="button" onclick="copyOcrSubject()"
+                  class="px-3 py-1 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-[11px] font-semibold text-ink transition">
+                  ចម្លងកម្មវត្ថុ
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-ink mb-1">លេខលិខិត <span class="text-iconPink">*</span></label>
+                  <input type="text" id="ocrDocNumber" required placeholder="ឧ. 2125"
+                    class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-ink tnum font-semibold text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-ink mb-1">កាលបរិច្ឆេទ</label>
+                  <input type="date" id="ocrDocDate" required
+                    class="w-full px-3 py-2 rounded-2xl bg-[#ECEAE5]/75 text-ink tnum text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15" />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="ocrDocSubject" class="text-xs font-semibold text-ink">
+                    កម្មវត្ថុ <span class="font-normal text-mutedInk">(អាចទំនេរបាន)</span>
+                  </label>
+                  <button type="button" onclick="clearOcrSubjectField()"
+                    class="text-[11px] text-mutedInk hover:text-ink">សម្អាត</button>
+                </div>
+                <textarea id="ocrDocSubject" rows="4"
+                  placeholder="លទ្ធផលអក្សរ OCR ចន្លោះ «កម្មវត្ថុ ៖» និង «។» នឹងបង្ហាញនៅទីនេះ... (ឬទុកទំនេរបាន)"
+                  class="w-full p-3 rounded-2xl bg-[#ECEAE5]/75 text-ink placeholder-mutedInk text-xs leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15"></textarea>
+                <div id="ocrBoundaryHint" class="hidden mt-1.5 px-3 py-1.5 rounded-xl bg-limeSoft/75 text-[11px] text-ink flex items-center justify-between gap-2">
+                  <span id="ocrBoundaryHintText" class="font-semibold truncate">បានកាត់យកចន្លោះ «កម្មវត្ថុ ៖» ដល់ «។»</span>
+                  <button type="button" id="ocrUseFullRawBtn" onclick="useFullRawOcrText()"
+                    class="hidden text-[11px] font-bold underline shrink-0 hover:text-emerald-800">
+                    ប្រើអក្សរពេញ
+                  </button>
+                </div>
+              </div>
+
+              <!-- Combinable Department (+) Builder -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold text-ink">នាយកដ្ឋាន (បូក <span class="tnum">+</span>) <span class="text-iconPink">*</span></label>
+                  <button type="button" onclick="clearDeptList('ocr')" class="text-[11px] text-mutedInk hover:text-ink">សម្អាត</button>
+                </div>
+                <div id="ocrDeptChips" class="flex flex-wrap gap-1.5"></div>
+                <div class="flex gap-1.5">
+                  <input type="text" id="ocrCustomDeptInput" placeholder="+ នាយកដ្ឋានផ្សេង (ឧ. D6)"
+                    class="flex-1 px-3 py-2 rounded-full bg-[#ECEAE5]/75 text-xs text-ink focus:outline-none focus:bg-white" />
+                  <button type="button" onclick="addDeptToList('ocr')"
+                    class="px-3.5 py-2 rounded-full bg-ink text-white text-xs font-semibold shrink-0">+ បន្ថែម</button>
+                </div>
+                <div id="ocrDeptPreview" class="px-3 py-2 rounded-2xl bg-[#ECEAE5]/60 flex flex-wrap items-center gap-1.5 min-h-[36px]"></div>
+              </div>
+
+              <!-- 3-Stage Workflow Selector (NO %) -->
+              <div>
+                <label class="block text-xs font-semibold text-ink mb-1.5">លំហូរឯកសារ</label>
+                <div id="ocrWorkflowBtns" class="grid grid-cols-3 gap-1.5"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-ink mb-1">កំណត់ចំណាំ</label>
+                <input type="text" id="ocrDocNotes" value="បញ្ចូលតាមរយៈ OCR"
+                  class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink focus:outline-none focus:bg-white" />
+              </div>
+
+              <button type="submit"
+                class="w-full py-3 px-4 rounded-full bg-ink hover:bg-black/80 text-white text-xs font-semibold transition">
+                រក្សាទុកចូលបញ្ជីឯកសារ
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 3: សង្ខេបទិន្នន័យ (ANALYTICS — STRICTLY NO PERCENTAGES)        -->
+        <!-- ================================================================= -->
+        <section id="view-stats" class="hidden view-enter space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div class="flex items-center gap-3">
+              <span class="icon-slot-stats w-11 h-11 shrink-0 flex items-center justify-center"></span>
+              <div>
+                <h2 class="text-lg font-bold text-ink leading-tight">សង្ខេបទិន្នន័យឯកសារចេញ</h2>
+                <p class="text-xs text-mutedInk">បង្ហាញចំនួនឯកសារតាមលំហូរ នាយកដ្ឋាន និងកាលបរិច្ឆេទ</p>
+              </div>
+            </div>
+            <button type="button" onclick="exportCsvFile()"
+              class="px-4 py-2 rounded-full bg-ink hover:bg-black/80 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <span>ទាញយក CSV</span>
+            </button>
+          </div>
+
+          <!-- 3 Stage Count Cards (Exact Counts — NO %) -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="doc-event-card p-4 relative overflow-hidden">
+              <div class="absolute left-0 top-3 bottom-3 w-1.5 rounded-r-full bg-sky-500"></div>
+              <p class="text-[11px] font-bold text-sky-700 pl-2">នៅ 13F</p>
+              <div class="flex items-baseline gap-1.5 mt-1.5 pl-2">
+                <span id="stat13F" class="tnum text-2xl sm:text-3xl font-bold text-ink">0</span>
+                <span class="text-[11px] text-mutedInk">ឯកសារ</span>
+              </div>
+            </div>
+
+            <div class="doc-event-card p-4 relative overflow-hidden">
+              <div class="absolute left-0 top-3 bottom-3 w-1.5 rounded-r-full bg-amber-400"></div>
+              <p class="text-[11px] font-bold text-amber-700 pl-2">នៅ 14F</p>
+              <div class="flex items-baseline gap-1.5 mt-1.5 pl-2">
+                <span id="stat14F" class="tnum text-2xl sm:text-3xl font-bold text-ink">0</span>
+                <span class="text-[11px] text-mutedInk">ឯកសារ</span>
+              </div>
+            </div>
+
+            <div class="doc-event-card p-4 relative overflow-hidden">
+              <div class="absolute left-0 top-3 bottom-3 w-1.5 rounded-r-full bg-emerald-500"></div>
+              <p class="text-[11px] font-bold text-emerald-700 pl-2">រួចរាល់</p>
+              <div class="flex items-baseline gap-1.5 mt-1.5 pl-2">
+                <span id="statDone" class="tnum text-2xl sm:text-3xl font-bold text-ink">0</span>
+                <span class="text-[11px] text-mutedInk">ឯកសារ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Department Counts Chart -->
+            <div class="lg:col-span-7 doc-event-card p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-ink">ចំនួនឯកសារតាមនាយកដ្ឋាន</h3>
+                  <p class="text-[11px] text-mutedInk">រាប់ទាំងនាយកដ្ឋានទោល និងនាយកដ្ឋានបូក (+)</p>
+                </div>
+                <span id="statTotalBadge" class="px-3 py-1 rounded-full bg-limeSoft text-ink text-xs font-bold tnum">0 ឯកសារ</span>
+              </div>
+              <div id="statsDeptBars" class="space-y-3 pt-1"></div>
+            </div>
+
+            <!-- Activity by Date -->
+            <div class="lg:col-span-5 doc-event-card p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center gap-2.5">
+                <span class="icon-slot-calendar w-9 h-9 shrink-0 flex items-center justify-center"></span>
+                <div>
+                  <h3 class="text-sm font-bold text-ink">សកម្មភាពតាមកាលបរិច្ឆេទ</h3>
+                  <p class="text-[11px] text-mutedInk">ចំនួនឯកសារចេញប្រចាំថ្ងៃ</p>
+                </div>
+              </div>
+              <div id="statsByDateList" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 4: WEBHOOK & កំណត់ (GOOGLE SHEETS, TELEGRAM, GEMINI, CODE.GS) -->
+        <!-- ================================================================= -->
+        <section id="view-webhook" class="hidden view-enter space-y-4">
+          <div class="flex items-center gap-3 px-1">
+            <span class="icon-slot-webhook w-11 h-11 shrink-0 flex items-center justify-center"></span>
+            <div>
+              <h2 class="text-lg font-bold text-ink leading-tight">ការកំណត់ Webhook &amp; ការណែនាំ</h2>
+              <p class="text-xs text-mutedInk">តភ្ជាប់ Google Sheets (CGMC_Doc / OutgoingDocs), Shared OCR &amp; Telegram Bot</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+            <!-- Google Sheets + Shared OCR Webhook Card -->
+            <div class="doc-event-card p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="icon-slot-sheets w-10 h-10 shrink-0 flex items-center justify-center"></span>
+                  <div>
+                    <p class="text-[11px] font-semibold text-iconBlue">Google Sheets + Shared OCR</p>
+                    <h3 class="text-sm font-bold text-ink">CGMC_Doc / OutgoingDocs</h3>
+                  </div>
+                </div>
+                <span id="sheetConnBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECEAE5] text-[11px] font-semibold text-ink shrink-0">
+                  <span id="sheetConnDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                  <span id="sheetConnText">ក្នុងឧបករណ៍</span>
+                </span>
+              </div>
+
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-ink mb-1">Google Apps Script Web App URL</label>
+                  <input type="url" id="cfgSheetUrl" placeholder="https://script.google.com/macros/s/.../exec"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-ink mb-1">ឈ្មោះ Sheet Tab</label>
+                    <input type="text" id="cfgSheetTab" value="OutgoingDocs"
+                      class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs font-semibold text-ink focus:outline-none focus:bg-white" />
+                  </div>
+                  <label class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 cursor-pointer self-end">
+                    <span class="text-xs font-semibold text-ink">Auto-Sync</span>
+                    <input type="checkbox" id="cfgAutoSync" class="w-4 h-4 accent-ink cursor-pointer" />
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button type="button" onclick="saveWebhookConfig()"
+                    class="py-2.5 px-3 rounded-full bg-ink hover:bg-black/80 text-white text-xs font-semibold transition">
+                    រក្សាទុកការកំណត់
+                  </button>
+                  <button type="button" onclick="testSheetConnection()"
+                    class="py-2.5 px-3 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold transition">
+                    សាកល្បងតភ្ជាប់
+                  </button>
+                  <button type="button" onclick="testOcrWebhook()"
+                    class="py-2.5 px-3 rounded-full bg-limeSoft hover:bg-limeBright text-ink text-xs font-bold transition">
+                    សាកល្បង OCR Webhook
+                  </button>
+                  <button type="button" onclick="copyTeamShareLink()"
+                    class="py-2.5 px-3 rounded-full bg-amber-100 hover:bg-amber-200/80 text-amber-900 text-xs font-semibold transition">
+                    ចម្លងតំណក្រុមការងារ
+                  </button>
+                  <button type="button" onclick="pullFromGoogleSheet()"
+                    class="py-2.5 px-3 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-semibold transition">
+                    ទាញពី Sheets (Pull)
+                  </button>
+                  <button type="button" onclick="pushToGoogleSheet()"
+                    class="py-2.5 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                    រុញទៅ Sheets (Push)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Telegram Selective Bot Card -->
+            <div class="doc-event-card p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="icon-slot-telegram w-10 h-10 shrink-0 flex items-center justify-center"></span>
+                  <div>
+                    <p class="text-[11px] font-semibold text-iconPink">Selective Send Only</p>
+                    <h3 class="text-sm font-bold text-ink">Telegram Bot API</h3>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-pink-50 text-iconPink text-[10.5px] font-semibold shrink-0">
+                  ជ្រើសផ្ញើប៉ុណ្ណោះ
+                </span>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-[#ECEAE5]/70 text-xs text-ink/80 leading-relaxed">
+                ប្រព័ន្ធ<strong>មិនផ្ញើឯកសារទាំងអស់ដោយស្វ័យប្រវត្តិទេ</strong>។ អ្នកប្រើប្រាស់ត្រូវធីកជ្រើសរើសឯកសារដែលចង់ដឹងព័ត៌មាន រួចចុចផ្ញើ។
+              </div>
+
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-ink mb-1">Bot Token</label>
+                  <input type="password" id="cfgTgToken" placeholder="123456789:AAH..."
+                    class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-ink mb-1">Chat ID / Group ID</label>
+                    <input type="text" id="cfgTgChatId" placeholder="-1001234567890"
+                      class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-ink mb-1">Topic ID (បើមាន)</label>
+                    <input type="text" id="cfgTgThreadId" placeholder="ទុកទំនេរបើគ្មាន"
+                      class="w-full px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white" />
+                  </div>
+                </div>
+
+                <label class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-[#ECEAE5]/75 cursor-pointer">
+                  <div>
+                    <p class="text-xs font-semibold text-ink">ផ្ញើតាម Apps Script Proxy</p>
+                    <p class="text-[10.5px] text-mutedInk">ប្រើ Token/Chat ID ពី Script Properties</p>
+                  </div>
+                  <input type="checkbox" id="cfgTgRelay" class="w-4 h-4 accent-ink cursor-pointer" />
+                </label>
+
+                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                  <button type="button" onclick="saveWebhookConfig()"
+                    class="py-2.5 px-3 rounded-full bg-ink text-white text-xs font-semibold">
+                    រក្សាទុក Bot
+                  </button>
+                  <button type="button" onclick="testTelegramMessage()"
+                    class="py-2.5 px-3 rounded-full bg-limeBright hover:bg-[#c0f030] text-ink text-xs font-bold">
+                    សាកល្បងផ្ញើសារ
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Personal Gemini Key -->
+            <div class="doc-event-card p-4 sm:p-5 space-y-2.5 lg:col-span-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm font-bold text-ink">Gemini Vision API Key ផ្ទាល់ខ្លួន (ស្រេចចិត្ត)</h3>
+                    <span id="settingsOcrModePill" class="px-2.5 py-0.5 rounded-full bg-limeSoft text-ink text-[11px] font-bold">
+                      Tesseract.js
+                    </span>
+                  </div>
+                  <p class="text-xs text-mutedInk mt-0.5">
+                    លំដាប់អាទិភាព OCR៖ <strong>១)</strong> Webhook ក្រុមការងារ (Gemini 2.5 Flash) → <strong>២)</strong> API Key ផ្ទាល់ខ្លួន → <strong>៣)</strong> Tesseract.js (khm+eng)
+                  </p>
+                </div>
+                <button type="button" onclick="saveWebhookConfig()"
+                  class="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold">
+                  រក្សាទុក Key
+                </button>
+              </div>
+              <input type="password" id="cfgGeminiKey" placeholder="AIzaSy... (ទុកទំនេរប្រសិនបើប្រើ Webhook ក្រុមការងារ)"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white" />
+            </div>
+
+            <!-- Copyable Code.gs -->
+            <div class="doc-event-card p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-ink">កូដ Google Apps Script (Code.gs)</h3>
+                  <p class="text-[11px] text-mutedInk">doGet (list, ping) &amp; doPost (ocr, upsert, delete, syncAll, sendTelegram)</p>
+                </div>
+                <button type="button" onclick="copyCodeGs()"
+                  class="px-3.5 py-2 rounded-full bg-ink text-white text-xs font-semibold shrink-0">
+                  ចម្លង Code.gs
+                </button>
+              </div>
+              <pre id="codeGsDisplay" class="p-3.5 rounded-2xl bg-[#161E29] text-slate-100 text-[11px] tnum overflow-x-auto max-h-[340px] leading-relaxed"></pre>
+            </div>
+
+            <!-- Khmer Setup Guide -->
+            <div class="doc-event-card p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-ink">ការណែនាំដំឡើងលម្អិត</h3>
+                <button type="button" onclick="requestResetSampleData()"
+                  class="text-xs font-semibold text-rose-600 hover:underline">
+                  ទិន្នន័យគំរូ 9
+                </button>
+              </div>
+
+              <div class="space-y-2 text-xs text-ink/85 leading-relaxed">
+                <div class="p-3 rounded-2xl bg-[#ECEAE5]/75">
+                  <p class="font-bold text-ink">១. បង្កើត Gemini API Key (aistudio.google.com)</p>
+                  <p class="text-[11px] text-mutedInk mt-0.5">ចូល Get API key &gt; Create API key រួចចម្លងកូដ <code class="tnum font-semibold text-ink">AIzaSy...</code> ទុក។</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#ECEAE5]/75">
+                  <p class="font-bold text-ink">២. បិទភ្ជាប់ Code.gs ក្នុង Google Sheet (CGMC_Doc)</p>
+                  <p class="text-[11px] text-mutedInk mt-0.5">ចូល Extensions &gt; Apps Script លើ Sheet Tab <code class="font-semibold text-ink">OutgoingDocs</code> រួចបិទភ្ជាប់ Code.gs។</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#ECEAE5]/75">
+                  <p class="font-bold text-ink">៣. កំណត់ Script Properties (សុវត្ថិភាពខ្ពស់)</p>
+                  <p class="text-[11px] text-mutedInk mt-0.5">Project Settings &gt; Script Properties៖ បន្ថែម <code class="tnum font-semibold text-ink">GEMINI_API_KEY</code>, <code class="tnum font-semibold text-ink">TELEGRAM_BOT_TOKEN</code>, <code class="tnum font-semibold text-ink">TELEGRAM_CHAT_ID</code>។</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#ECEAE5]/75">
+                  <p class="font-bold text-ink">៤. Deploy Web App (Anyone) និងចែករំលែកក្រុម</p>
+                  <p class="text-[11px] text-mutedInk mt-0.5">Deploy &gt; New deployment &gt; Web app (Execute as: Me, Access: Anyone) → ដាក់ URL ខាងលើ រួចចុច <strong>ចម្លងតំណក្រុមការងារ</strong>។</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING SELECTIVE TELEGRAM BAR ==================== -->
+  <div id="floatingTgBar" class="hidden fixed bottom-[84px] desk:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-[520px]">
+    <div class="bg-ink text-white px-4 py-3 rounded-full shadow-2xl border border-white/15 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="icon-slot-telegram w-8 h-8 rounded-full bg-white p-1 flex items-center justify-center shrink-0"></span>
+        <span id="floatingTgCountText" class="text-xs sm:text-[13px] font-semibold truncate tnum">បានជ្រើសរើស 0 ឯកសារ</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="clearSelectedDocs()"
+          class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-semibold transition">
+          សម្អាត
+        </button>
+        <button type="button" onclick="openTelegramModal()"
+          class="px-4 py-1.5 rounded-full bg-limeBright hover:bg-[#c0f030] text-ink text-xs font-bold transition">
+          ផ្ញើ Telegram
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE FLOATING BOTTOM NAV (< 960px) ==================== -->
+  <div class="desk:hidden fixed bottom-4 inset-x-3 z-30 flex items-center justify-center pointer-events-none">
+    <nav class="pointer-events-auto bg-white/95 backdrop-blur-md border border-black/[0.06] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.22)] rounded-full p-1.5 flex items-center gap-1.5" aria-label="ការរុករកទូរស័ព្ទ">
+      <button type="button" id="mobNav-home" onclick="switchView('home')"
+        class="h-11 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>ឯកសារ</span>
+      </button>
+
+      <button type="button" id="mobNav-ocr" onclick="switchView('ocr')"
+        class="h-11 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        <span>OCR</span>
+      </button>
+
+      <button type="button" id="mobNav-stats" onclick="switchView('stats')"
+        class="h-11 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>ស្ថិតិ</span>
+      </button>
+
+      <button type="button" id="mobNav-webhook" onclick="switchView('webhook')"
+        class="h-11 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>កំណត់</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL 0: LIME-GLOW FROSTED DETAIL SHEET ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeDetailModal()">
+    <div class="pearl-modal-sheet w-full max-w-[430px] max-h-[92vh] flex flex-col overflow-hidden p-5 sm:p-6 relative">
+      <!-- Top Grabber Handle -->
+      <div class="w-9 h-1 rounded-full bg-black/20 mx-auto mb-3"></div>
+
+      <!-- Top Circular Close & Edit Controls -->
+      <div class="flex items-center justify-between mb-2">
+        <button type="button" onclick="closeDetailModal()"
+          class="w-10 h-10 rounded-full bg-black/[0.06] hover:bg-black/15 text-ink flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+        <button type="button" id="detailEditBtn" onclick="editFromDetailModal()"
+          class="w-10 h-10 rounded-full bg-black/[0.06] hover:bg-black/15 text-ink flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Pearl Content -->
+      <div class="overflow-y-auto no-scrollbar space-y-4 pb-16">
+        <!-- Centered Highlighted Document Number + Workflow Status + Department -->
+        <div class="text-center space-y-3 px-2">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <span id="detailDeptPill" class="inline-block px-3.5 py-1 rounded-full bg-ink text-white text-xs font-semibold tnum">
+              D2
+            </span>
+            <span id="detailHeroStatusBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold stage-pill-14f">
+              នៅ 14F
+            </span>
+          </div>
+
+          <div class="inline-flex flex-col items-center px-6 py-2.5 rounded-[22px] doc-num-badge">
+            <span class="text-[10px] font-medium text-white/70 tracking-wide">លេខលិខិត</span>
+            <h3 id="detailDocNumberTitle" class="text-[30px] font-bold text-white tracking-tight tnum leading-tight">#2093</h3>
+          </div>
+
+          <!-- Interactive 3-Step Workflow Status Switcher (No Percentages) -->
+          <div id="detailWorkflowStepper" class="grid grid-cols-3 gap-1.5 p-1.5 rounded-full bg-white/75 border border-black/5 max-w-[330px] mx-auto shadow-sm"></div>
+
+          <p id="detailSubjectText" class="text-[13px] text-ink/85 leading-relaxed pt-0.5"></p>
+
+          <!-- Centered Overlapping Circular Chips -->
+          <div id="detailDeptAvatars" class="flex items-center justify-center -space-x-2 pt-0.5"></div>
+        </div>
+
+        <!-- Stacked Translucent Frosted Rows -->
+        <div class="space-y-2.5 pt-1">
+          <!-- Row 1: Date & Timestamp -->
+          <div class="frosted-row px-4 py-3.5 flex items-center gap-3.5">
+            <span class="icon-slot-calendar w-9 h-9 shrink-0 flex items-center justify-center"></span>
+            <div class="min-w-0 flex-1">
+              <p id="detailDateRow" class="text-xs font-bold text-ink tnum">2026-12-08</p>
+              <p id="detailUpdatedRow" class="text-[11px] text-mutedInk tnum truncate">បច្ចុប្បន្នភាពចុងក្រោយ</p>
+            </div>
+          </div>
+
+          <!-- Row 2: Selective Telegram Send Row -->
+          <div class="frosted-row px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="icon-slot-telegram w-9 h-9 shrink-0 flex items-center justify-center"></span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-ink">Telegram Bot</p>
+                <p id="detailTgStatusRow" class="text-[11px] text-mutedInk truncate">ផ្ញើតែឯកសារនេះទៅ Telegram</p>
+              </div>
+            </div>
+            <button type="button" onclick="sendSingleDocFromDetail()"
+              class="px-4 py-1.5 rounded-full bg-limeBright hover:bg-ink hover:text-white text-ink text-xs font-bold shrink-0 transition">
+              ផ្ញើ
+            </button>
+          </div>
+
+          <!-- Row 3: Notes & Document ID -->
+          <div class="frosted-row px-4 py-3.5 flex items-center gap-3.5">
+            <span class="icon-slot-docs w-9 h-9 shrink-0 flex items-center justify-center"></span>
+            <div class="min-w-0 flex-1">
+              <p id="detailNotesRow" class="text-xs font-bold text-ink truncate">បញ្ចូលតាមរយៈ OCR</p>
+              <p id="detailIdRow" class="text-[10.5px] text-mutedInk tnum truncate">DOC-...</p>
+            </div>
+          </div>
+
+          <!-- Row 4: Delete Action -->
+          <div class="frosted-row px-4 py-3 flex items-center justify-between gap-3">
+            <span class="text-xs font-semibold text-rose-600">លុបឯកសារនេះចេញពីបញ្ជី</span>
+            <button type="button" onclick="deleteFromDetailModal()"
+              class="px-3.5 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-semibold transition">
+              លុប
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Floating Black Stage Switcher Pill -->
+      <div class="absolute bottom-5 inset-x-0 flex justify-center pointer-events-none">
+        <button type="button" id="detailStagePillBtn" onclick="cycleStageFromDetail()"
+          class="pointer-events-auto px-6 py-3 rounded-full bg-ink hover:bg-black/85 text-white text-xs sm:text-[13px] font-semibold shadow-2xl flex items-center gap-2 active:scale-95 transition">
+          <span id="detailStagePillDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="detailStagePillText">នៅ 14F</span>
+          <svg class="w-4 h-4 text-white/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: ADD / EDIT DOCUMENT (OPTIONAL SUBJECT) ==================== -->
+  <div id="docModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeDocModal()">
+    <div class="w-full max-w-[500px] max-h-[92vh] bg-[#FAF9F6] rounded-[30px] shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-black/5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="icon-slot-add w-9 h-9 flex items-center justify-center"></span>
+          <div>
+            <h3 id="docModalTitle" class="text-sm font-bold text-ink">បន្ថែមឯកសារចេញថ្មី</h3>
+            <p class="text-[11px] text-mutedInk">កម្មវត្ថុអាចទុកទំនេរបាន</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDocModal()"
+          class="w-8 h-8 rounded-full bg-[#ECEAE5] hover:bg-black/15 text-ink flex items-center justify-center text-xs transition">
+          ✕
+        </button>
+      </div>
+
+      <form id="docForm" onsubmit="handleSaveModalDoc(event)" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="editDocId" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1">លេខលិខិត <span class="text-iconPink">*</span></label>
+            <input type="text" id="modalDocNumber" required placeholder="ឧ. 2125"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#ECEAE5]/75 text-ink tnum font-semibold text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1">កាលបរិច្ឆេទ <span class="text-iconPink">*</span></label>
+            <input type="date" id="modalDocDate" required
+              class="w-full px-3 py-2.5 rounded-2xl bg-[#ECEAE5]/75 text-ink tnum text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="modalDocSubject" class="text-xs font-semibold text-ink">
+              កម្មវត្ថុ <span class="font-normal text-mutedInk">(អាចទំនេរបាន)</span>
+            </label>
+            <button type="button" onclick="openOcrFromDocModal()"
+              class="px-3 py-1 rounded-full bg-limeBright hover:bg-[#c0f030] text-ink text-[11px] font-bold transition">
+              ✦ ស្គេន OCR
+            </button>
+          </div>
+          <textarea id="modalDocSubject" rows="3" placeholder="បញ្ចូលកម្មវត្ថុ ឬទុកទំនេរ..."
+            class="w-full p-3.5 rounded-2xl bg-[#ECEAE5]/75 text-ink placeholder-mutedInk text-xs leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15"></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-ink">នាយកដ្ឋាន (ចុចដើម្បីបូក <span class="tnum">+</span>) <span class="text-iconPink">*</span></label>
+            <button type="button" onclick="clearDeptList('modal')" class="text-[11px] text-mutedInk hover:text-ink">សម្អាត</button>
+          </div>
+          <div id="modalDeptChips" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-1.5">
+            <input type="text" id="modalCustomDeptInput" placeholder="+ នាយកដ្ឋានផ្សេង (ឧ. D6)"
+              class="flex-1 px-3.5 py-2 rounded-full bg-[#ECEAE5]/75 text-xs text-ink focus:outline-none focus:bg-white" />
+            <button type="button" onclick="addDeptToList('modal')"
+              class="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold shrink-0">+ បន្ថែម</button>
+          </div>
+          <div id="modalDeptPreview" class="px-3 py-2 rounded-2xl bg-[#ECEAE5]/60 flex flex-wrap items-center gap-1.5 min-h-[38px]"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1.5">លំហូរឯកសារ</label>
+          <div id="modalWorkflowBtns" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1">កំណត់ចំណាំ</label>
+          <input type="text" id="modalDocNotes" placeholder="ឧ. បញ្ចូលតាមរយៈ OCR ឬកំណត់ចំណាំផ្សេងៗ"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink focus:outline-none focus:bg-white" />
+        </div>
+
+        <div class="pt-2 flex items-center gap-2">
+          <button type="button" id="modalDeleteDocBtn" onclick="deleteCurrentModalDoc()"
+            class="hidden px-4 py-2.5 rounded-full bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-semibold transition">
+            លុប
+          </button>
+          <button type="button" onclick="closeDocModal()"
+            class="px-4 py-2.5 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold transition">
+            បោះបង់
+          </button>
+          <button type="submit" id="modalSaveSubmitBtn"
+            class="flex-1 py-2.5 px-4 rounded-full bg-ink hover:bg-black/80 text-white text-xs font-semibold transition">
+            រក្សាទុកឯកសារ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: SELECTIVE TELEGRAM PREVIEW & SEND ==================== -->
+  <div id="telegramModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeTelegramModal()">
+    <div class="w-full max-w-[500px] max-h-[90vh] bg-[#FAF9F6] rounded-[30px] shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-ink text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="icon-slot-telegram w-10 h-10 rounded-full bg-white p-1 flex items-center justify-center shrink-0"></span>
+          <div>
+            <p id="tgModalCountBadge" class="text-[11px] font-bold text-limeBright tnum">បានជ្រើសរើស 0 ឯកសារ</p>
+            <h3 class="text-sm font-bold">ពិនិត្យ និងផ្ញើសារទៅ Telegram</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeTelegramModal()"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+        <div id="tgSelectedDocChips" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Telegram Connection Status & Quick Setup Notice -->
+        <div id="tgStatusReadyBanner" class="hidden px-3.5 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-semibold flex items-center justify-between gap-2">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span id="tgStatusReadyText" class="truncate">ភ្ជាប់ Telegram Bot រួចរាល់</span>
+          </span>
+          <button type="button" onclick="goToTelegramSettings()" class="text-[11px] underline shrink-0 hover:text-emerald-950">កែសម្រួល</button>
+        </div>
+
+        <div id="tgConfigNotice" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 space-y-2.5 transition-all">
+          <div class="flex items-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+            <div class="text-xs leading-relaxed">
+              <p class="font-bold">មិនទាន់បានកំណត់ Telegram Bot ទេ</p>
+              <p class="text-[11px] text-amber-800 mt-0.5">
+                សូមដាក់ <strong>Bot Token &amp; Chat ID</strong> ឬភ្ជាប់ <strong>Apps Script Webhook</strong> ដើម្បីផ្ញើដោយស្វ័យប្រវត្តិ ឬចុចផ្ញើតាមកម្មវិធី Telegram ផ្ទាល់។
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="goToTelegramSettings()"
+              class="px-3.5 py-1.5 rounded-full bg-ink hover:bg-black/80 text-white text-[11px] font-semibold transition">
+              ទៅកំណត់ Bot / Webhook
+            </button>
+            <button type="button" onclick="shareViaTelegramApp()"
+              class="px-3.5 py-1.5 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-semibold transition">
+              បើកផ្ញើក្នុង Telegram ផ្ទាល់
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1">ចំណងជើងសារ (ស្រេចចិត្ត)</label>
+          <input type="text" id="tgHeaderInput" oninput="refreshTelegramMessagePreview()"
+            value="📋 របាយការណ៍តាមដានឯកសារចេញ (CGMC)"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#ECEAE5]/75 text-xs font-semibold text-ink focus:outline-none focus:bg-white" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-ink">ខ្លឹមសារសារ (អាចកែមុនផ្ញើ)</label>
+            <button type="button" onclick="copyTelegramMessage()"
+              class="px-3 py-1 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-[11px] font-semibold">
+              ចម្លងសារ
+            </button>
+          </div>
+          <textarea id="tgMessageTextarea" rows="8"
+            class="w-full p-3.5 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink leading-relaxed focus:outline-none focus:bg-white"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="closeTelegramModal()"
+            class="px-4 py-2.5 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold">
+            បិទ
+          </button>
+          <button type="button" id="tgSendNowBtn" onclick="executeTelegramSend()"
+            class="flex-1 py-2.5 px-4 rounded-full bg-limeBright hover:bg-[#c0f030] text-ink text-xs font-bold transition">
+            ផ្ញើទៅ Telegram ឥឡូវនេះ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: CONFIRMATION DIALOG ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-[4px] flex items-center justify-center p-4">
+    <div class="w-full max-w-[360px] bg-[#FAF9F6] rounded-[28px] shadow-2xl p-6 space-y-4">
+      <div class="space-y-1">
+        <h3 id="confirmTitle" class="text-sm font-bold text-ink">បញ្ជាក់សកម្មភាព</h3>
+        <p id="confirmDesc" class="text-xs text-mutedInk leading-relaxed">តើអ្នកពិតជាចង់បន្តមែនទេ?</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeConfirmModal()"
+          class="py-2.5 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold">
+          បោះបង់
+        </button>
+        <button type="button" onclick="runConfirmCallback()"
+          class="py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">
+          បញ្ជាក់
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST STACK ==================== -->
+  <div id="toastStack" class="fixed top-4 right-4 z-[80] w-[90%] max-w-[360px] space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. STYLE 03 OUTLINED DUOTONE SVG ICONS REGISTRY
+    // =========================================================================
+    const STYLE_03_ICONS = {
+      docs: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#EFF6FF"/>
+        <rect x="13" y="10" width="18" height="24" rx="4" fill="#FFFFFF" stroke="#0F1115" stroke-width="2"/>
+        <rect x="17" y="14" width="18" height="24" rx="4" fill="#FFFFFF" stroke="#0F1115" stroke-width="2"/>
+        <path d="M21 21H31M21 26H31M21 31H27" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="34" cy="14" r="4" fill="#CEFA49" stroke="#0F1115" stroke-width="1.8"/>
+      </svg>`,
+      ocr: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#FDF2F8"/>
+        <path d="M12 18V14C12 12.9 12.9 12 14 12H18M30 12H34C35.1 12 36 12.9 36 14V18M36 30V34C36 35.1 35.1 36 34 36H30M18 36H14C12.9 36 12 35.1 12 34V30" stroke="#0F1115" stroke-width="2.2" stroke-linecap="round"/>
+        <rect x="17" y="16" width="14" height="16" rx="2.5" fill="#FFFFFF" stroke="#0F1115" stroke-width="1.8"/>
+        <path d="M14 24H34" stroke="#D946EF" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="34" cy="14" r="3.5" fill="#CEFA49" stroke="#0F1115" stroke-width="1.6"/>
+      </svg>`,
+      stats: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#ECFDF5"/>
+        <rect x="11" y="12" width="26" height="22" rx="4" fill="#FFFFFF" stroke="#0F1115" stroke-width="2"/>
+        <rect x="16" y="23" width="4" height="7" rx="1.5" fill="#93C5FD" stroke="#0F1115" stroke-width="1.5"/>
+        <rect x="22" y="18" width="4" height="12" rx="1.5" fill="#CEFA49" stroke="#0F1115" stroke-width="1.5"/>
+        <rect x="28" y="15" width="4" height="15" rx="1.5" fill="#34D399" stroke="#0F1115" stroke-width="1.5"/>
+        <path d="M19 37H29" stroke="#0F1115" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+      webhook: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#FEFCE8"/>
+        <path d="M14 29C11.8 29 10 27.2 10 25C10 23 11.4 21.4 13.3 21.1C14.2 17.1 17.8 14 22 14C26.7 14 30.6 17.6 31 22.2C33.3 22.6 35 24.6 35 27C35 29.7 32.8 32 30 32H15" fill="#FFFFFF" stroke="#0F1115" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="24" r="5" fill="#FFD400" stroke="#0F1115" stroke-width="1.8"/>
+        <path d="M24 21.5V26.5M21.5 24H26.5" stroke="#0F1115" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>`,
+      sheets: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#ECFDF5"/>
+        <path d="M15 10H27L34 17V36C34 37.1 33.1 38 32 38H15C13.9 38 13 37.1 13 36V12C13 10.9 13.9 10 15 10Z" fill="#FFFFFF" stroke="#0F1115" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M27 10V17H34" stroke="#0F1115" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="17" y="21" width="13" height="12" rx="1.5" fill="#D1FAE5" stroke="#0F1115" stroke-width="1.6"/>
+        <path d="M17 25H30M17 29H30M23 21V33" stroke="#0F1115" stroke-width="1.4"/>
+      </svg>`,
+      telegram: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#E0F2FE"/>
+        <path d="M35.5 14.5L11.5 23.2C10.5 23.6 10.5 24.9 11.4 25.3L17.6 27.6L30.8 18.8L20.8 28.8L20.5 34.4C20.5 35.3 21.5 35.8 22.2 35.2L25.6 32.1L31.4 36.2C32.2 36.7 33.3 36.3 33.5 35.3L37.1 16.1C37.3 15 36.4 14.1 35.5 14.5Z" fill="#38BDF8" stroke="#0F1115" stroke-width="2" stroke-linejoin="round"/>
+      </svg>`,
+      calendar: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#F7FEE7"/>
+        <rect x="12" y="14" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#0F1115" stroke-width="2"/>
+        <path d="M12 20H36" stroke="#0F1115" stroke-width="2"/>
+        <path d="M18 11V16M30 11V16" stroke="#0F1115" stroke-width="2" stroke-linecap="round"/>
+        <rect x="17" y="24" width="5" height="5" rx="1.2" fill="#CEFA49" stroke="#0F1115" stroke-width="1.4"/>
+        <rect x="26" y="24" width="5" height="5" rx="1.2" fill="#FFD400" stroke="#0F1115" stroke-width="1.4"/>
+      </svg>`,
+      add: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#F7FEE7"/>
+        <path d="M12 16C12 14.3 13.3 13 15 13H21L24 16H33C34.7 16 36 17.3 36 19V32C36 33.7 34.7 35 33 35H15C13.3 35 12 33.7 12 32V16Z" fill="#FFFFFF" stroke="#0F1115" stroke-width="2"/>
+        <circle cx="32" cy="31" r="6" fill="#CEFA49" stroke="#0F1115" stroke-width="2"/>
+        <path d="M32 28.5V33.5M29.5 31H34.5" stroke="#0F1115" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+      empty: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#F3F4F6"/>
+        <rect x="13" y="13" width="22" height="22" rx="5" fill="#FFFFFF" stroke="#0F1115" stroke-width="2"/>
+        <circle cx="22.5" cy="22.5" r="5" fill="#ECFDAD" stroke="#0F1115" stroke-width="2"/>
+        <path d="M26.5 26.5L31 31" stroke="#0F1115" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`
+    };
+
+    function mountStyle03Icons() {
+      Object.entries(STYLE_03_ICONS).forEach(([key, svgMarkup]) => {
+        document.querySelectorAll(`.icon-slot-${key}`).forEach(el => {
+          el.innerHTML = svgMarkup;
+        });
+      });
+    }
+
+    // =========================================================================
+    // 2. CONSTANTS & PRELOADED 9 REAL RECORDS FROM CGMC_Doc / OutgoingDocs
+    // =========================================================================
+    const STORAGE_KEY_DOCS = 'cgmc_outgoing_docs_v4';
+    const STORAGE_KEY_CFG = 'cgmc_webhook_cfg_v4';
+
+    const DEFAULT_DEPTS = ['D2', 'D3', 'D4', 'D5', 'DSG', 'Chantha'];
+    const WORKFLOW_STAGES = ['នៅ 13F', 'នៅ 14F', 'រួចរាល់'];
+
+    const KH_MONTHS = [
+      'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា',
+      'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'
+    ];
+    const KH_DAYS_SHORT = ['អា', 'ច', 'អ', 'ព', 'ព្រ', 'សុ', 'ស'];
+
+    const SEED_DOCUMENTS = [
+      {
+        id: 'DOC-1796711058052-94150',
+        docNumber: '2093',
+        subject: 'ស្តីពីការស្នើសុំកែសម្រួលតួនាទីបុគ្គលិកពិសេសកាស៊ីណូរបស់ សាខាក្រុមហ៊ុន ណាហ្គាវើលដ៏ - លីមីធីត',
+        department: 'D2',
+        status: 'នៅ 14F',
+        date: '2026-12-08',
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        createdAt: '2026-12-08T06:24:18.052Z',
+        updatedAt: '2026-12-08T09:34:05.487Z'
+      },
+      {
+        id: 'DOC-1796722123826-56810',
+        docNumber: '2103',
+        subject: 'ស្តីពីការស្នើសុំលុបឈ្មោះបុគ្គលិកពិសេសកាស៊ីណូរបស់សាខាក្រុមហ៊ុន ណាហ្គាវើលដ៏ លីមីធីត',
+        department: 'D2',
+        status: 'នៅ 14F',
+        date: '2026-12-08',
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        createdAt: '2026-12-08T09:28:43.826Z',
+        updatedAt: '2026-12-08T09:33:30.548Z'
+      },
+      {
+        id: 'DOC-1796722252422-80030',
+        docNumber: '2124',
+        subject: 'របាយការណ៍តាមដានការផ្សព្វផ្សាយវីដេអូអប់រំ និងសាអប់រំអំពីផលប៉ះពាល់ពីល្បែងប្រចាំ | ខែវិច្ឆិកា ឆ្នាំ២០២៦',
+        department: 'D2',
+        status: 'នៅ 14F',
+        date: '2026-12-08',
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        createdAt: '2026-12-08T09:30:52.421Z',
+        updatedAt: '2026-12-08T09:34:09.619Z'
+      },
+      {
+        id: 'DOC-1796722547336-63120',
+        docNumber: '2106',
+        subject: 'សំណើសុំកែសម្រួលទីតាំងឧបករណ៍ និងពង្រីកទីតាំងបន្ថៃមរបស់ក្រុមហ៊ុន ឡាយអិនហាត ខមភេនី លីមីគីត',
+        department: 'D2',
+        status: 'នៅ 14F',
+        date: '2026-12-08',
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        createdAt: '2026-12-08T09:35:47.336Z',
+        updatedAt: '2026-12-08T09:36:46.264Z'
+      },
+      {
+        id: 'DOC-1796722693325-1320',
+        docNumber: '2104',
+        subject: 'ស្តីពីការបញ្ជាក់ពីទំនាក់ទំនងគោល (primary contact), ទំនាក់ទំ នងផ្នែករដ្ឋំបាលសម្រាប់ _វិក័យបត្របង់ប្រាក់ និងបច្ចប្បន្នភាពសមាជិកភាព នៃសមាគមនិយ័តករល្បែងអន្តរជាតិ',
+        department: 'D2',
+        status: 'នៅ 14F',
+        date: '2026-12-08',
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        createdAt: '2026-12-08T09:38:13.325Z',
+        updatedAt: '2026-12-08T09:38:47.384Z'
+      },
+      {
+        id: 'DOC-1796722776287-32540',
+        docNumber: '2092',
+        subject: 'ស្តីពីការស្ទើសុំលុបឈ្មោះបុគ្គលិកពិសេសកាស៊ីណូរបស់ក្រុមហ៊ុន ឌីយ៉ាម៉ង់ រីហ្សត លីមីគឺត',
+        department: 'D2',
+        status: 'នៅ 14F',
+        date: '2026-12-08',
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        createdAt: '2026-12-08T09:39:36.287Z',
+        updatedAt: '2026-12-08T09:41:20.897Z'
+      },
+      {
+        id: 'DOC-1796722945360-84420',
+        docNumber: '2105',
+        subject: 'ស្តីពីករណីមន្ត្រី ប្រគិបត្តិរបស់កាស៊ីណូ ភីភីគឺអេសភី អ៊ិនវេសម៉ិន និងមន្ត្រី RSAC ពិភពថ្មី លាឈប់',
+        department: 'D2',
+        status: 'នៅ 14F',
+        date: '2026-12-08',
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        createdAt: '2026-12-08T09:42:25.360Z',
+        updatedAt: '2026-12-08T09:42:53.102Z'
+      },
+      {
+        id: 'DOC-1796723124097-67140',
+        docNumber: '2091',
+        subject: 'ស្តីពីការស្នើសុំលុបឈ្មោះបុគ្គលិកពិសេសកាស៊ីណូរបស់ក្រុមហ៊ុន wie ហូប៉ែល ឯ.ក',
+        department: 'D2',
+        status: 'នៅ 14F',
+        date: '2026-12-08',
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        createdAt: '2026-12-08T09:45:24.097Z',
+        updatedAt: '2026-12-08T09:45:57.884Z'
+      },
+      {
+        id: 'DOC-1796723198443-89730',
+        docNumber: '2090',
+        subject: 'ស្តីពីការស្នើសុំលុបឈ្មោះបុគ្គលិកពិសេសកាស៊ីណូរបស់ក្រុមហ៊ុន ណាន ហៃ រៀល អ៊ីស្ទេត _ឌីវេឡុបមិន ឯ.ក',
+        department: 'D2',
+        status: 'នៅ 14F',
+        date: '2026-12-08',
+        notes: 'បញ្ចូលតាមរយៈ OCR',
+        createdAt: '2026-12-08T09:46:38.443Z',
+        updatedAt: '2026-12-08T09:47:00.637Z'
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    let documents = [];
+    let webhookConfig = {
+      sheetUrl: '',
+      sheetTab: 'OutgoingDocs',
+      autoSync: false,
+      tgToken: '',
+      tgChatId: '',
+      tgThreadId: '',
+      tgRelay: false,
+      geminiKey: ''
+    };
+
+    let currentView = 'home';
+    let filterStatus = 'ALL';
+    let filterDept = 'ALL';
+    let displayMode = 'cards'; // 'cards' | 'table'
+    let heroAnchorDate = '2026-12-08';
+
+    const selectedDocIds = new Set();
+    let tgModalDocIds = [];
+    let currentDetailDocId = null;
+    let confirmPendingAction = null;
+
+    const formState = {
+      modal: { depts: ['D2'], stage: 'នៅ 13F' },
+      ocr: { depts: ['D2'], stage: 'នៅ 13F' }
+    };
+
+    // OCR Canvas & Camera State
+    let ocrImage = null;
+    let ocrRotation = 0;
+    let ocrEnhance = true;
+    let ocrCropRect = null; // { x, y, w, h } in canvas CSS coordinates
+    let ocrIsDrawing = false;
+    let ocrDrawStart = { x: 0, y: 0 };
+    let liveCameraStream = null;
+    let cameraFacingMode = 'environment';
+    let ocrTimerInterval = null;
+    let ocrServerReady = null; // null = unknown, true/false from ping
+    let lastRawOcrText = '';
+    let ocrIsScanning = false;
+
+    function isAutoScanEnabled() {
+      const toggle = document.getElementById('ocrAutoScanToggle');
+      return toggle ? toggle.checked : true;
+    }
+
+    // =========================================================================
+    // 4. CORE HELPERS (TOAST, CLIPBOARD, STORAGE, NORMALIZERS)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+
+      const styles = {
+        success: 'bg-ink text-white border-limeBright/50',
+        error: 'bg-rose-600 text-white border-rose-400',
+        warning: 'bg-amber-400 text-ink border-amber-500',
+        info: 'bg-ink text-white border-white/15'
+      };
+      const dotColors = {
+        success: 'bg-limeBright',
+        error: 'bg-white',
+        warning: 'bg-ink',
+        info: 'bg-sky-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-200 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span><span class="leading-snug">${escapeHtml(message)}</span>`;
+      stack.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    async function copyTextToClipboard(text, successMsg = 'បានចម្លងរួចរាល់') {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('មិនអាចចម្លងបានទេ — សូមជ្រើសរើសចម្លងដោយដៃ', 'warning');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function generateDocId() {
+      return `DOC-${Date.now()}-${Math.floor(10000 + Math.random() * 90000)}`;
+    }
+
+    function normalizeStatus(rawStatus) {
+      const s = String(rawStatus || '').trim();
+      if (!s) return 'នៅ 13F';
+      if (s.includes('13F') || s.includes('13f')) return 'នៅ 13F';
+      if (s.includes('14F') || s.includes('14f')) return 'នៅ 14F';
+      if (s.includes('រួចរាល់') || s.toLowerCase() === 'done' || s.toLowerCase() === 'completed') return 'រួចរាល់';
+      return WORKFLOW_STAGES.includes(s) ? s : 'នៅ 13F';
+    }
+
+    function getNextStage(stage) {
+      const normalized = normalizeStatus(stage);
+      const idx = WORKFLOW_STAGES.indexOf(normalized);
+      return WORKFLOW_STAGES[(idx + 1) % WORKFLOW_STAGES.length];
+    }
+
+    function getStageMeta(stage) {
+      const s = normalizeStatus(stage);
+      if (s === 'នៅ 13F') {
+        return {
+          label: 'នៅ 13F',
+          short: '13F',
+          pillClass: 'stage-pill-13f',
+          squircleClass: 'squircle-blue text-white',
+          dotClass: 'bg-sky-500',
+          barColor: 'bg-sky-500',
+          activeBtnClass: 'bg-sky-500 text-white shadow-sm'
+        };
+      }
+      if (s === 'នៅ 14F') {
+        return {
+          label: 'នៅ 14F',
+          short: '14F',
+          pillClass: 'stage-pill-14f',
+          squircleClass: 'squircle-amber text-ink',
+          dotClass: 'bg-amber-400',
+          barColor: 'bg-amber-400',
+          activeBtnClass: 'bg-amber-400 text-ink shadow-sm'
+        };
+      }
+      return {
+        label: 'រួចរាល់',
+        short: '✓',
+        pillClass: 'stage-pill-done',
+        squircleClass: 'squircle-mint text-white',
+        dotClass: 'bg-emerald-500',
+        barColor: 'bg-emerald-500',
+        activeBtnClass: 'bg-emerald-500 text-white shadow-sm'
+      };
+    }
+
+    function splitDepartments(deptStr) {
+      return String(deptStr || '')
+        .split('+')
+        .map(d => d.trim())
+        .filter(Boolean);
+    }
+
+    function loadDocuments() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DOCS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            documents = parsed.map(d => ({
+              id: d.id || generateDocId(),
+              docNumber: String(d.docNumber || '').trim(),
+              subject: String(d.subject ?? ''),
+              department: String(d.department || 'D2').trim(),
+              status: normalizeStatus(d.status),
+              date: String(d.date || getTodayIso()).slice(0, 10),
+              notes: String(d.notes ?? ''),
+              createdAt: d.createdAt || new Date().toISOString(),
+              updatedAt: d.updatedAt || new Date().toISOString()
+            }));
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to seed records
+      }
+      documents = SEED_DOCUMENTS.map(d => ({ ...d }));
+      saveDocuments();
+    }
+
+    function saveDocuments() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DOCS, JSON.stringify(documents));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function loadWebhookConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CFG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          webhookConfig = { ...webhookConfig, ...parsed };
+        }
+      } catch (e) {
+        // Ignore corrupt config
+      }
+
+      // Auto-load team shared webhook URL from query string (?webhook=...)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const sharedUrl = params.get('webhook');
+        if (sharedUrl && /^https?:\/\//i.test(sharedUrl.trim())) {
+          webhookConfig.sheetUrl = sharedUrl.trim();
+          webhookConfig.autoSync = true;
+          localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(webhookConfig));
+          showToast('បានភ្ជាប់ Webhook ក្រុមការងារដោយស្វ័យប្រវត្តិ', 'success');
+        }
+      } catch (e) {
+        // Ignore URL parsing issues
+      }
+
+      syncConfigInputs();
+      updateSyncIndicators();
+      updateOcrEngineBadge();
+    }
+
+    function syncConfigInputs() {
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val || '';
+      };
+      const setChk = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = !!val;
+      };
+      setVal('cfgSheetUrl', webhookConfig.sheetUrl);
+      setVal('cfgSheetTab', webhookConfig.sheetTab || 'OutgoingDocs');
+      setChk('cfgAutoSync', webhookConfig.autoSync);
+      setVal('cfgTgToken', webhookConfig.tgToken);
+      setVal('cfgTgChatId', webhookConfig.tgChatId);
+      setVal('cfgTgThreadId', webhookConfig.tgThreadId);
+      setChk('cfgTgRelay', webhookConfig.tgRelay);
+      setVal('cfgGeminiKey', webhookConfig.geminiKey);
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & HERO CALENDAR STRIP
+    // =========================================================================
+    function switchView(viewName) {
+      const validViews = ['home', 'ocr', 'stats', 'webhook'];
+      if (!validViews.includes(viewName)) return;
+
+      if (currentView === 'ocr' && viewName !== 'ocr') {
+        stopLiveCamera();
+      }
+      currentView = viewName;
+
+      validViews.forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        if (sec) sec.classList.toggle('hidden', v !== viewName);
+
+        const deskBtn = document.getElementById(`deskNav-${v}`);
+        if (deskBtn) {
+          if (v === viewName) {
+            deskBtn.className = 'w-full px-3.5 py-2.5 rounded-[20px] bg-ink text-white flex items-center justify-between gap-3 transition shadow-sm';
+          } else {
+            deskBtn.className = 'w-full px-3.5 py-2.5 rounded-[20px] hover:bg-[#F3F4F6] text-ink flex items-center justify-between gap-3 transition';
+          }
+        }
+
+        const mobBtn = document.getElementById(`mobNav-${v}`);
+        if (mobBtn) {
+          if (v === viewName) {
+            mobBtn.className = 'h-11 px-3.5 rounded-full bg-ink text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm';
+          } else {
+            mobBtn.className = 'h-11 px-3.5 rounded-full text-mutedInk hover:text-ink text-xs font-semibold flex items-center gap-1.5 transition';
+          }
+        }
+      });
+
+      if (viewName === 'home') renderHomeView();
+      if (viewName === 'ocr') {
+        updateOcrEngineBadge();
+        renderDeptBuilder('ocr');
+        renderWorkflowBtns('ocr');
+      }
+      if (viewName === 'stats') renderStatsView();
+      if (viewName === 'webhook') {
+        syncConfigInputs();
+        updateSyncIndicators();
+        updateOcrEngineBadge();
+      }
+      updateFloatingTgBar();
+    }
+
+    function parseIsoDateLocal(isoStr) {
+      const parts = String(isoStr || '2026-12-08').split('-').map(Number);
+      return new Date(parts[0] || 2026, (parts[1] || 12) - 1, parts[2] || 8);
+    }
+
+    function formatDateIsoLocal(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftHeroWeek(deltaDays) {
+      const base = parseIsoDateLocal(heroAnchorDate);
+      base.setDate(base.getDate() + deltaDays);
+      heroAnchorDate = formatDateIsoLocal(base);
+      renderHeroCalendarStrip();
+    }
+
+    function toggleCalendarDateMode() {
+      const dateInput = document.getElementById('homeDateFilter');
+      if (!dateInput) return;
+      if (dateInput.value) {
+        clearDateFilter();
+      } else {
+        dateInput.value = heroAnchorDate;
+        onDateFilterChange();
+      }
+    }
+
+    function selectCalendarDay(dateIso) {
+      const dateInput = document.getElementById('homeDateFilter');
+      if (!dateInput) return;
+      if (dateInput.value === dateIso) {
+        dateInput.value = '';
+      } else {
+        dateInput.value = dateIso;
+        heroAnchorDate = dateIso;
+      }
+      onDateFilterChange();
+      if (currentView !== 'home') switchView('home');
+    }
+
+    function renderHeroCalendarStrip() {
+      const strip = document.getElementById('heroWeekStrip');
+      if (!strip) return;
+
+      const selectedDate = document.getElementById('homeDateFilter')?.value || '';
+      const anchor = parseIsoDateLocal(selectedDate || heroAnchorDate);
+
+      const monthEl = document.getElementById('heroMonthLabel');
+      const yearEl = document.getElementById('heroYearLabel');
+      if (monthEl) monthEl.textContent = KH_MONTHS[anchor.getMonth()] || 'ធ្នូ';
+      if (yearEl) yearEl.textContent = String(anchor.getFullYear());
+
+      // Start week on Sunday
+      const weekStart = new Date(anchor);
+      weekStart.setDate(anchor.getDate() - anchor.getDay());
+
+      const datesWithDocs = new Set(documents.map(d => d.date));
+
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(weekStart);
+        d.setDate(weekStart.getDate() + i);
+        const iso = formatDateIsoLocal(d);
+        const dayNum = d.getDate();
+        const hasDocs = datesWithDocs.has(iso);
+        const isSelected = selectedDate === iso;
+
+        let pillCls = 'bg-[#F3F5F7] text-ink hover:bg-limeSoft';
+        if (isSelected) {
+          pillCls = 'bg-ink text-white shadow-md scale-[1.03]';
+        } else if (hasDocs) {
+          pillCls = 'bg-limeSoft/90 text-ink hover:bg-limeBright';
+        } else if (i % 2 === 0) {
+          pillCls = 'bg-sky-50 text-ink hover:bg-sky-100';
+        }
+
+        html += `
+          <button type="button" onclick="selectCalendarDay('${iso}')"
+            class="relative flex flex-col items-center justify-center py-2 rounded-2xl transition ${pillCls}">
+            <span class="text-[10px] font-medium ${isSelected ? 'text-white/70' : 'text-mutedInk'}">${KH_DAYS_SHORT[i]}</span>
+            <span class="text-xs font-bold tnum mt-0.5">${dayNum}</span>
+            ${hasDocs ? `<span class="absolute -top-1 -right-0.5 w-3.5 h-3.5 rounded-full ${isSelected ? 'bg-limeBright text-ink' : 'bg-ink text-white'} text-[8px] font-bold flex items-center justify-center">✓</span>` : ''}
+          </button>
+        `;
+      }
+      strip.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. HOME DASHBOARD RENDERING (HIGHLIGHTED DOC NUMBER + WORKFLOW, NO %)
+    // =========================================================================
+    function getFilteredDocuments() {
+      const q = (document.getElementById('homeSearchInput')?.value || '').trim().toLowerCase();
+      const dateFilter = document.getElementById('homeDateFilter')?.value || '';
+
+      return documents
+        .filter(doc => {
+          if (filterStatus !== 'ALL' && normalizeStatus(doc.status) !== filterStatus) return false;
+          if (filterDept !== 'ALL') {
+            const parts = splitDepartments(doc.department);
+            if (!parts.includes(filterDept) && doc.department !== filterDept) return false;
+          }
+          if (dateFilter && doc.date !== dateFilter) return false;
+          if (q) {
+            const hay = `${doc.docNumber} ${doc.subject} ${doc.department} ${doc.status} ${doc.notes} ${doc.date}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const da = b.date.localeCompare(a.date);
+          if (da !== 0) return da;
+          return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+        });
+    }
+
+    function setHomeStatusFilter(status) {
+      filterStatus = status;
+      if (currentView !== 'home') switchView('home');
+      else renderHomeView();
+    }
+
+    function setHomeDeptFilter(dept) {
+      filterDept = filterDept === dept ? 'ALL' : dept;
+      renderHomeView();
+    }
+
+    function focusHomeSearch() {
+      if (currentView !== 'home') switchView('home');
+      const input = document.getElementById('homeSearchInput');
+      if (input) {
+        input.focus();
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function clearHomeSearch() {
+      const input = document.getElementById('homeSearchInput');
+      if (input) input.value = '';
+      renderHomeView();
+    }
+
+    function onDateFilterChange() {
+      const val = document.getElementById('homeDateFilter')?.value || '';
+      const clearBtn = document.getElementById('homeDateClearBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+      if (val) heroAnchorDate = val;
+      renderHomeView();
+    }
+
+    function clearDateFilter() {
+      const input = document.getElementById('homeDateFilter');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('homeDateClearBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderHomeView();
+    }
+
+    function resetHomeFilters() {
+      filterStatus = 'ALL';
+      filterDept = 'ALL';
+      const search = document.getElementById('homeSearchInput');
+      if (search) search.value = '';
+      const dateInput = document.getElementById('homeDateFilter');
+      if (dateInput) dateInput.value = '';
+      const dateBtn = document.getElementById('homeDateClearBtn');
+      if (dateBtn) dateBtn.classList.add('hidden');
+      renderHomeView();
+    }
+
+    function toggleDisplayMode() {
+      displayMode = displayMode === 'cards' ? 'table' : 'cards';
+      const lbl = document.getElementById('inlineViewModeLabel');
+      if (lbl) lbl.textContent = displayMode === 'cards' ? 'ទម្រង់តារាង' : 'ទម្រង់កាត';
+      renderHomeView();
+    }
+
+    function renderHomeView() {
+      // Counts (Exact counts — ZERO percentages)
+      const countTotal = documents.length;
+      const count13F = documents.filter(d => normalizeStatus(d.status) === 'នៅ 13F').length;
+      const count14F = documents.filter(d => normalizeStatus(d.status) === 'នៅ 14F').length;
+      const countDone = documents.filter(d => normalizeStatus(d.status) === 'រួចរាល់').length;
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt('kpiTotal', `(${countTotal})`);
+      setTxt('kpi13F', `(${count13F})`);
+      setTxt('kpi14F', `(${count14F})`);
+      setTxt('kpiDone', `(${countDone})`);
+      setTxt('navCountTotal', String(countTotal));
+      setTxt('goldBannerSummary', `នៅ 13F: ${count13F} • នៅ 14F: ${count14F} • រួចរាល់: ${countDone}`);
+
+      const dateFilter = document.getElementById('homeDateFilter')?.value || '';
+      setTxt(
+        'heroDateModePill',
+        dateFilter ? `${dateFilter} • ${getFilteredDocuments().length} ឯកសារ` : `គ្រប់ថ្ងៃ • ${countTotal} ឯកសារ`
+      );
+
+      // Update search clear button visibility
+      const searchVal = (document.getElementById('homeSearchInput')?.value || '').trim();
+      document.getElementById('homeSearchClearBtn')?.classList.toggle('hidden', !searchVal);
+
+      // Style Stage Filter Tabs
+      const tabActiveMap = {
+        'ALL': 'bg-ink text-white shadow-sm',
+        'នៅ 13F': 'bg-sky-500 text-white shadow-sm',
+        'នៅ 14F': 'bg-goldBanner text-ink shadow-sm',
+        'រួចរាល់': 'bg-emerald-500 text-white shadow-sm'
+      };
+      ['ALL', 'នៅ 13F', 'នៅ 14F', 'រួចរាល់'].forEach(st => {
+        const btn = document.getElementById(`stageTab-${st}`);
+        if (!btn) return;
+        const base = 'relative py-2.5 px-3.5 rounded-full text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition';
+        btn.className = `${base} ${filterStatus === st ? tabActiveMap[st] : 'bg-[#F3F4F6] text-ink hover:bg-[#E7E9ED]'}`;
+      });
+
+      // Render Department Filter Chips
+      const allDeptSet = new Set(DEFAULT_DEPTS);
+      documents.forEach(d => splitDepartments(d.department).forEach(p => allDeptSet.add(p)));
+      const deptWrap = document.getElementById('homeDeptChips');
+      if (deptWrap) {
+        const chips = ['ALL', ...Array.from(allDeptSet)];
+        deptWrap.innerHTML = chips.map(dep => {
+          const isAct = filterDept === dep;
+          const label = dep === 'ALL' ? 'គ្រប់នាយកដ្ឋាន' : dep;
+          return `
+            <button type="button" onclick="setHomeDeptFilter('${escapeHtml(dep)}')"
+              class="px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition ${isAct ? 'bg-ink text-white shadow-sm' : 'bg-white text-ink/80 hover:bg-limeSoft border border-black/5'}">
+              ${escapeHtml(label)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Render Calendar Strip
+      renderHeroCalendarStrip();
+
+      // Filtered Documents
+      const list = getFilteredDocuments();
+      setTxt('homeResultCount', `${list.length} ឯកសារ`);
+
+      const container = document.getElementById('homeDocContainer');
+      const emptyEl = document.getElementById('homeEmptyState');
+      if (!container || !emptyEl) return;
+
+      if (list.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        if (displayMode === 'cards') {
+          container.innerHTML = `<div class="space-y-2.5">${list.map(buildDocCardHtml).join('')}</div>`;
+        } else {
+          container.innerHTML = buildDocTableHtml(list);
+        }
+      }
+
+      // Update "Select All Visible" Link Label
+      const allVisibleSelected = list.length > 0 && list.every(d => selectedDocIds.has(d.id));
+      const selLink = document.getElementById('selectAllVisibleLink');
+      if (selLink) {
+        selLink.innerHTML = allVisibleSelected
+          ? '<span class="text-emerald-700">✓ ដកការជ្រើសទាំងអស់</span>'
+          : '<span>ជ្រើសទាំងអស់ (Telegram)</span>';
+      }
+
+      updateFloatingTgBar();
+    }
+
+    function buildDocCardHtml(doc) {
+      const stage = normalizeStatus(doc.status);
+      const meta = getStageMeta(stage);
+      const isSelected = selectedDocIds.has(doc.id);
+      const hasSubject = !!(doc.subject && doc.subject.trim());
+      const depts = splitDepartments(doc.department);
+
+      const deptBadges = depts.map(d =>
+        `<span class="px-2 py-0.5 rounded-full bg-[#F3F4F6] text-ink text-[10.5px] font-bold tnum">${escapeHtml(d)}</span>`
+      ).join('<span class="text-[10px] font-bold text-mutedInk">+</span>');
+
+      const workflowStepper = WORKFLOW_STAGES.map(st => {
+        const active = st === stage;
+        const stMeta = getStageMeta(st);
+        const cls = active
+          ? `${stMeta.activeBtnClass} font-bold`
+          : 'text-mutedInk hover:text-ink hover:bg-black/5 font-medium';
+        return `
+          <button type="button" onclick="setDocStage('${doc.id}', '${st}', event)"
+            class="py-1 px-2.5 rounded-full text-[10.5px] transition ${cls}">
+            ${st === 'រួចរាល់' ? '✓ រួចរាល់' : st}
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <article onclick="openDetailModal('${doc.id}')"
+          class="doc-event-card p-3.5 sm:p-4 cursor-pointer relative overflow-hidden ${isSelected ? 'ring-2 ring-ink bg-limeSoft/25' : ''}">
+          <!-- Left Stage Accent Bar -->
+          <div class="absolute left-0 top-3.5 bottom-3.5 w-1.5 rounded-r-full ${meta.barColor}"></div>
+
+          <div class="pl-2.5 space-y-2.5">
+            <!-- Top Row: Squircle + Highlighted Doc Number + Highlighted Stage Pill + Telegram Select Circle -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 flex-wrap min-w-0">
+                <div class="w-10 h-10 rounded-2xl ${meta.squircleClass} flex items-center justify-center text-xs font-bold shrink-0 tnum">
+                  ${meta.short}
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="doc-num-badge px-3 py-1 rounded-full text-xs sm:text-[13px] font-bold tnum tracking-tight">
+                    លេខលិខិត #${escapeHtml(doc.docNumber || '—')}
+                  </span>
+                  <span class="${meta.pillClass} px-2.5 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full ${meta.dotClass}"></span>
+                    <span>${meta.label}</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Selective Telegram Check Circle -->
+              <button type="button" onclick="toggleSelectDoc('${doc.id}', event)"
+                title="ជ្រើសរើសផ្ញើ Telegram"
+                class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition ${isSelected ? 'bg-ink text-limeBright shadow-sm scale-105' : 'bg-[#F3F4F6] text-mutedInk hover:bg-limeSoft hover:text-ink border border-black/10'}">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Subject (Optional) -->
+            <p class="text-xs sm:text-[13px] leading-relaxed ${hasSubject ? 'text-ink font-medium' : 'text-mutedInk italic'}">
+              ${hasSubject ? escapeHtml(doc.subject) : '(មិនមានកម្មវត្ថុ / ទំនេរ)'}
+            </p>
+
+            <!-- Bottom Row: Departments + Date + Interactive 3-Stage Switcher -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-black/[0.04]">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${deptBadges}
+                <span class="text-[11px] text-mutedInk tnum ml-1">${escapeHtml(doc.date)}</span>
+              </div>
+
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[#F3F4F6]" onclick="event.stopPropagation()">
+                ${workflowStepper}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function buildDocTableHtml(list) {
+      const rows = list.map(doc => {
+        const stage = normalizeStatus(doc.status);
+        const meta = getStageMeta(stage);
+        const isSelected = selectedDocIds.has(doc.id);
+        const hasSubject = !!(doc.subject && doc.subject.trim());
+
+        return `
+          <tr onclick="openDetailModal('${doc.id}')" class="border-b border-black/[0.05] hover:bg-limeSoft/20 cursor-pointer transition ${isSelected ? 'bg-limeSoft/30' : ''}">
+            <td class="py-3 px-2.5 text-center" onclick="event.stopPropagation()">
+              <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelectDoc('${doc.id}', event)"
+                class="w-4 h-4 accent-ink cursor-pointer" />
+            </td>
+            <td class="py-3 px-2.5 whitespace-nowrap">
+              <span class="doc-num-badge px-2.5 py-1 rounded-full text-xs font-bold tnum">#${escapeHtml(doc.docNumber || '—')}</span>
+            </td>
+            <td class="py-3 px-2.5 max-w-[260px]">
+              <p class="text-xs line-clamp-2 ${hasSubject ? 'text-ink font-medium' : 'text-mutedInk italic'}">
+                ${hasSubject ? escapeHtml(doc.subject) : '(មិនមានកម្មវត្ថុ / ទំនេរ)'}
+              </p>
+            </td>
+            <td class="py-3 px-2.5 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F3F4F6] text-ink text-[11px] font-bold tnum">${escapeHtml(doc.department)}</span>
+            </td>
+            <td class="py-3 px-2.5 whitespace-nowrap" onclick="event.stopPropagation()">
+              <button type="button" onclick="setDocStage('${doc.id}', '${getNextStage(stage)}', event)"
+                class="${meta.pillClass} px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 hover:opacity-85 transition">
+                <span class="w-1.5 h-1.5 rounded-full ${meta.dotClass}"></span>
+                <span>${meta.label}</span>
+              </button>
+            </td>
+            <td class="py-3 px-2.5 whitespace-nowrap text-[11px] text-mutedInk tnum">
+              ${escapeHtml(doc.date)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="doc-event-card overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-black/[0.06] bg-[#F8F9FB] text-[11px] font-bold text-mutedInk">
+                <th class="py-2.5 px-2.5 w-9 text-center">✓</th>
+                <th class="py-2.5 px-2.5">លេខលិខិត</th>
+                <th class="py-2.5 px-2.5">កម្មវត្ថុ</th>
+                <th class="py-2.5 px-2.5">នាយកដ្ឋាន</th>
+                <th class="py-2.5 px-2.5">លំហូរ</th>
+                <th class="py-2.5 px-2.5">កាលបរិច្ឆេទ</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. DOCUMENT CRUD & WORKFLOW STAGE UPDATES
+    // =========================================================================
+    function setDocStage(docId, newStage, event) {
+      if (event) event.stopPropagation();
+      const doc = documents.find(d => d.id === docId);
+      if (!doc) return;
+      const normalized = normalizeStatus(newStage);
+      if (doc.status === normalized) return;
+
+      doc.status = normalized;
+      doc.updatedAt = new Date().toISOString();
+      saveDocuments();
+      renderHomeView();
+      if (currentDetailDocId === docId) populateDetailModal(doc);
+      if (currentView === 'stats') renderStatsView();
+
+      showToast(`ឯកសារ #${doc.docNumber} → ${normalized}`, 'success');
+      autoSyncSingleDoc('upsert', doc);
+    }
+
+    function openDetailModal(docId) {
+      const doc = documents.find(d => d.id === docId);
+      if (!doc) return;
+      currentDetailDocId = docId;
+      populateDetailModal(doc);
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function populateDetailModal(doc) {
+      const stage = normalizeStatus(doc.status);
+      const meta = getStageMeta(stage);
+      const depts = splitDepartments(doc.department);
+      const hasSubject = !!(doc.subject && doc.subject.trim());
+
+      document.getElementById('detailDeptPill').textContent = doc.department || 'D2';
+      const heroBadge = document.getElementById('detailHeroStatusBadge');
+      heroBadge.className = `inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold ${meta.pillClass}`;
+      heroBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${meta.dotClass}"></span><span>${meta.label}</span>`;
+
+      document.getElementById('detailDocNumberTitle').textContent = `#${doc.docNumber || '—'}`;
+      const subjEl = document.getElementById('detailSubjectText');
+      subjEl.textContent = hasSubject ? doc.subject : '(មិនមានកម្មវត្ថុ / ទំនេរ)';
+      subjEl.className = `text-[13px] leading-relaxed pt-0.5 ${hasSubject ? 'text-ink/90 font-medium' : 'text-mutedInk italic'}`;
+
+      // 3-step switcher inside detail modal
+      const stepper = document.getElementById('detailWorkflowStepper');
+      stepper.innerHTML = WORKFLOW_STAGES.map(st => {
+        const active = st === stage;
+        const stMeta = getStageMeta(st);
+        return `
+          <button type="button" onclick="setDocStage('${doc.id}', '${st}')"
+            class="py-1.5 px-2 rounded-full text-[11px] font-bold transition ${active ? stMeta.activeBtnClass : 'text-mutedInk hover:text-ink'}">
+            ${st === 'រួចរាល់' ? '✓ រួចរាល់' : st}
+          </button>
+        `;
+      }).join('');
+
+      // Overlapping Dept Circles
+      const avatarColors = ['bg-sky-100 text-sky-900', 'bg-limeSoft text-ink', 'bg-amber-100 text-amber-900', 'bg-pink-100 text-pink-900', 'bg-emerald-100 text-emerald-900'];
+      document.getElementById('detailDeptAvatars').innerHTML = depts.map((d, i) => `
+        <span class="w-9 h-9 rounded-full ${avatarColors[i % avatarColors.length]} border-2 border-white shadow-sm flex items-center justify-center text-[10px] font-bold tnum">
+          ${escapeHtml(d.slice(0, 4))}
+        </span>
+      `).join('');
+
+      document.getElementById('detailDateRow').textContent = doc.date || '—';
+      const updatedShort = doc.updatedAt ? doc.updatedAt.replace('T', ' ').slice(0, 16) : '';
+      document.getElementById('detailUpdatedRow').textContent = updatedShort ? `កែសម្រួល៖ ${updatedShort}` : 'បច្ចុប្បន្នភាពចុងក្រោយ';
+      document.getElementById('detailNotesRow').textContent = doc.notes ? doc.notes : '(មិនមានកំណត់ចំណាំ)';
+      document.getElementById('detailIdRow').textContent = doc.id;
+
+      document.getElementById('detailStagePillDot').className = `w-2.5 h-2.5 rounded-full ${meta.dotClass}`;
+      document.getElementById('detailStagePillText').textContent = `${meta.label} → ${getNextStage(stage)}`;
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+      currentDetailDocId = null;
+    }
+
+    function cycleStageFromDetail() {
+      if (!currentDetailDocId) return;
+      const doc = documents.find(d => d.id === currentDetailDocId);
+      if (!doc) return;
+      setDocStage(doc.id, getNextStage(doc.status));
+    }
+
+    function editFromDetailModal() {
+      const id = currentDetailDocId;
+      closeDetailModal();
+      if (id) openDocModal(id);
+    }
+
+    function sendSingleDocFromDetail() {
+      const id = currentDetailDocId;
+      if (!id) return;
+      closeDetailModal();
+      openTelegramModal([id]);
+    }
+
+    function deleteFromDetailModal() {
+      const id = currentDetailDocId;
+      const doc = documents.find(d => d.id === id);
+      if (!doc) return;
+      openConfirmModal(
+        `លុបឯកសារ #${doc.docNumber}?`,
+        'ឯកសារនេះនឹងត្រូវលុបចេញពីបញ្ជី។ តើអ្នកពិតជាចង់បន្តមែនទេ?',
+        () => {
+          deleteDocumentById(id);
+          closeDetailModal();
+        }
+      );
+    }
+
+    function deleteDocumentById(docId) {
+      const idx = documents.findIndex(d => d.id === docId);
+      if (idx === -1) return;
+      const [removed] = documents.splice(idx, 1);
+      selectedDocIds.delete(docId);
+      saveDocuments();
+      renderHomeView();
+      if (currentView === 'stats') renderStatsView();
+      showToast(`បានលុបឯកសារ #${removed.docNumber}`, 'info');
+      autoSyncSingleDoc('delete', removed);
+    }
+
+    // =========================================================================
+    // 8. ADD / EDIT MODAL + COMBINABLE DEPARTMENT (+) BUILDER
+    // =========================================================================
+    function openDocModal(docId = null) {
+      const modal = document.getElementById('docModal');
+      const titleEl = document.getElementById('docModalTitle');
+      const deleteBtn = document.getElementById('modalDeleteDocBtn');
+      const editIdInput = document.getElementById('editDocId');
+
+      if (docId) {
+        const doc = documents.find(d => d.id === docId);
+        if (!doc) return;
+        editIdInput.value = doc.id;
+        titleEl.textContent = `កែសម្រួលឯកសារ #${doc.docNumber}`;
+        document.getElementById('modalDocNumber').value = doc.docNumber || '';
+        document.getElementById('modalDocDate').value = doc.date || getTodayIso();
+        document.getElementById('modalDocSubject').value = doc.subject || '';
+        document.getElementById('modalDocNotes').value = doc.notes || '';
+        formState.modal.depts = splitDepartments(doc.department);
+        if (formState.modal.depts.length === 0) formState.modal.depts = ['D2'];
+        formState.modal.stage = normalizeStatus(doc.status);
+        deleteBtn.classList.remove('hidden');
+      } else {
+        editIdInput.value = '';
+        titleEl.textContent = 'បន្ថែមឯកសារចេញថ្មី';
+        document.getElementById('modalDocNumber').value = '';
+        document.getElementById('modalDocDate').value = getTodayIso();
+        document.getElementById('modalDocSubject').value = '';
+        document.getElementById('modalDocNotes').value = '';
+        formState.modal.depts = ['D2'];
+        formState.modal.stage = 'នៅ 13F';
+        deleteBtn.classList.add('hidden');
+      }
+
+      document.getElementById('modalCustomDeptInput').value = '';
+      renderDeptBuilder('modal');
+      renderWorkflowBtns('modal');
+      modal.classList.remove('hidden');
+    }
+
+    function closeDocModal() {
+      document.getElementById('docModal').classList.add('hidden');
+    }
+
+    function openOcrFromDocModal() {
+      const numVal = document.getElementById('modalDocNumber').value.trim();
+      const dateVal = document.getElementById('modalDocDate').value;
+      closeDocModal();
+      switchView('ocr');
+      if (numVal) document.getElementById('ocrDocNumber').value = numVal;
+      if (dateVal) document.getElementById('ocrDocDate').value = dateVal;
+    }
+
+    function renderDeptBuilder(scope) {
+      const chipsEl = document.getElementById(`${scope}DeptChips`);
+      const previewEl = document.getElementById(`${scope}DeptPreview`);
+      const list = formState[scope].depts;
+
+      if (chipsEl) {
+        chipsEl.innerHTML = DEFAULT_DEPTS.map(dep => {
+          const isSelected = list.includes(dep);
+          return `
+            <button type="button" onclick="toggleDeptChip('${scope}', '${dep}')"
+              class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${isSelected ? 'bg-ink text-limeBright shadow-sm' : 'bg-[#ECEAE5] text-ink hover:bg-limeSoft'}">
+              ${isSelected ? '✓ ' : '+ '}${dep}
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (previewEl) {
+        if (list.length === 0) {
+          previewEl.innerHTML = `<span class="text-[11px] text-mutedInk">សូមជ្រើសរើសយ៉ាងតិច ១ នាយកដ្ឋាន (ឧ. D2+D3+D4)</span>`;
+        } else {
+          previewEl.innerHTML = list.map((d, i) => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-ink text-xs font-bold shadow-sm tnum">
+              <span>${escapeHtml(d)}</span>
+              <button type="button" onclick="removeDeptAtIndex('${scope}', ${i})" class="text-mutedInk hover:text-rose-600 text-[10px]">✕</button>
+            </span>
+          `).join('<span class="text-xs font-bold text-ink">+</span>');
+        }
+      }
+    }
+
+    function toggleDeptChip(scope, dep) {
+      const list = formState[scope].depts;
+      const idx = list.indexOf(dep);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        list.push(dep);
+      }
+      renderDeptBuilder(scope);
+    }
+
+    function addDeptToList(scope) {
+      const input = document.getElementById(`${scope}CustomDeptInput`);
+      if (!input) return;
+      const parts = splitDepartments(input.value);
+      if (parts.length === 0) return;
+      parts.forEach(p => {
+        if (!formState[scope].depts.includes(p)) {
+          formState[scope].depts.push(p);
+        }
+      });
+      input.value = '';
+      renderDeptBuilder(scope);
+    }
+
+    function removeDeptAtIndex(scope, idx) {
+      formState[scope].depts.splice(idx, 1);
+      renderDeptBuilder(scope);
+    }
+
+    function clearDeptList(scope) {
+      formState[scope].depts = [];
+      renderDeptBuilder(scope);
+    }
+
+    function renderWorkflowBtns(scope) {
+      const wrap = document.getElementById(`${scope}WorkflowBtns`);
+      if (!wrap) return;
+      const current = formState[scope].stage;
+      wrap.innerHTML = WORKFLOW_STAGES.map(st => {
+        const active = st === current;
+        const meta = getStageMeta(st);
+        return `
+          <button type="button" onclick="setFormWorkflowStage('${scope}', '${st}')"
+            class="py-2.5 px-2 rounded-2xl text-xs font-bold transition ${active ? meta.activeBtnClass : 'bg-[#ECEAE5] text-ink/75 hover:bg-black/10'}">
+            ${st === 'រួចរាល់' ? '✓ រួចរាល់' : st}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setFormWorkflowStage(scope, stage) {
+      formState[scope].stage = normalizeStatus(stage);
+      renderWorkflowBtns(scope);
+    }
+
+    function handleSaveModalDoc(event) {
+      event.preventDefault();
+      const docNumber = document.getElementById('modalDocNumber').value.trim();
+      const dateVal = document.getElementById('modalDocDate').value || getTodayIso();
+      const subject = document.getElementById('modalDocSubject').value.trim(); // Optional!
+      const notes = document.getElementById('modalDocNotes').value.trim();
+      const editId = document.getElementById('editDocId').value.trim();
+
+      if (!docNumber) {
+        showToast('សូមបញ្ចូលលេខលិខិត', 'warning');
+        return;
+      }
+      if (formState.modal.depts.length === 0) {
+        showToast('សូមជ្រើសរើសនាយកដ្ឋានយ៉ាងតិច ១', 'warning');
+        return;
+      }
+
+      const deptStr = formState.modal.depts.join('+');
+      const nowIso = new Date().toISOString();
+      let savedDoc;
+
+      if (editId) {
+        const existing = documents.find(d => d.id === editId);
+        if (!existing) return;
+        existing.docNumber = docNumber;
+        existing.date = dateVal;
+        existing.subject = subject;
+        existing.department = deptStr;
+        existing.status = formState.modal.stage;
+        existing.notes = notes;
+        existing.updatedAt = nowIso;
+        savedDoc = existing;
+        showToast(`បានកែសម្រួលឯកសារ #${docNumber}`, 'success');
+      } else {
+        savedDoc = {
+          id: generateDocId(),
+          docNumber,
+          subject,
+          department: deptStr,
+          status: formState.modal.stage,
+          date: dateVal,
+          notes,
+          createdAt: nowIso,
+          updatedAt: nowIso
+        };
+        documents.unshift(savedDoc);
+        showToast(`បានបន្ថែមឯកសារ #${docNumber}`, 'success');
+      }
+
+      saveDocuments();
+      closeDocModal();
+      renderHomeView();
+      autoSyncSingleDoc('upsert', savedDoc);
+    }
+
+    function deleteCurrentModalDoc() {
+      const editId = document.getElementById('editDocId').value.trim();
+      const doc = documents.find(d => d.id === editId);
+      if (!doc) return;
+      openConfirmModal(
+        `លុបឯកសារ #${doc.docNumber}?`,
+        'ឯកសារនេះនឹងត្រូវលុបចេញពីបញ្ជី។ តើអ្នកពិតជាចង់បន្តមែនទេ?',
+        () => {
+          deleteDocumentById(editId);
+          closeDocModal();
+        }
+      );
+    }
+
+    // =========================================================================
+    // 9. SELECTIVE TELEGRAM MESSAGING (NEVER AUTO-SENDS ALL)
+    // =========================================================================
+    function toggleSelectDoc(docId, event) {
+      if (event) event.stopPropagation();
+      if (selectedDocIds.has(docId)) {
+        selectedDocIds.delete(docId);
+      } else {
+        selectedDocIds.add(docId);
+      }
+      renderHomeView();
+    }
+
+    function toggleSelectAllVisible() {
+      const visible = getFilteredDocuments();
+      if (visible.length === 0) return;
+      const allSelected = visible.every(d => selectedDocIds.has(d.id));
+      if (allSelected) {
+        visible.forEach(d => selectedDocIds.delete(d.id));
+      } else {
+        visible.forEach(d => selectedDocIds.add(d.id));
+      }
+      renderHomeView();
+    }
+
+    function clearSelectedDocs() {
+      selectedDocIds.clear();
+      renderHomeView();
+    }
+
+    function updateFloatingTgBar() {
+      const bar = document.getElementById('floatingTgBar');
+      const txt = document.getElementById('floatingTgCountText');
+      if (!bar || !txt) return;
+      const count = selectedDocIds.size;
+      if (count > 0 && currentView === 'home') {
+        bar.classList.remove('hidden');
+        txt.textContent = `បានជ្រើសរើស ${count} ឯកសារ`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function getTelegramMode() {
+      const hasDirect = !!(webhookConfig.tgToken && webhookConfig.tgChatId);
+      const hasSheetUrl = !!webhookConfig.sheetUrl;
+      if (webhookConfig.tgRelay && hasSheetUrl) {
+        return { ready: true, mode: 'relay', label: 'ផ្ញើតាម Apps Script Webhook Proxy' };
+      }
+      if (hasDirect) {
+        return { ready: true, mode: 'direct', label: 'ភ្ជាប់ Telegram Bot API ផ្ទាល់' };
+      }
+      if (hasSheetUrl) {
+        return { ready: true, mode: 'relay', label: 'ផ្ញើតាម Apps Script Webhook (Script Properties)' };
+      }
+      return { ready: false, mode: 'none', label: 'មិនទាន់បានកំណត់' };
+    }
+
+    function openTelegramModal(specificIds = null) {
+      const ids = Array.isArray(specificIds) ? [...specificIds] : Array.from(selectedDocIds);
+      if (ids.length === 0) {
+        showToast('សូមធីកជ្រើសរើសឯកសារយ៉ាងតិច ១ សិន', 'warning');
+        return;
+      }
+      tgModalDocIds = ids;
+
+      // Update status banners cleanly (no error thrown)
+      const tgMode = getTelegramMode();
+      const readyBanner = document.getElementById('tgStatusReadyBanner');
+      const readyText = document.getElementById('tgStatusReadyText');
+      const notice = document.getElementById('tgConfigNotice');
+      const sendBtn = document.getElementById('tgSendNowBtn');
+
+      if (tgMode.ready) {
+        readyBanner.classList.remove('hidden');
+        readyText.textContent = tgMode.label;
+        notice.classList.add('hidden');
+        sendBtn.textContent = 'ផ្ញើទៅ Telegram ឥឡូវនេះ';
+      } else {
+        readyBanner.classList.add('hidden');
+        notice.classList.remove('hidden');
+        sendBtn.textContent = 'បើកផ្ញើតាមកម្មវិធី Telegram';
+      }
+
+      renderTgModalChips();
+      refreshTelegramMessagePreview();
+      document.getElementById('telegramModal').classList.remove('hidden');
+    }
+
+    function closeTelegramModal() {
+      document.getElementById('telegramModal').classList.add('hidden');
+    }
+
+    function goToTelegramSettings() {
+      closeTelegramModal();
+      switchView('webhook');
+      setTimeout(() => {
+        const el = document.getElementById('cfgTgToken');
+        if (el) {
+          el.focus();
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 150);
+    }
+
+    function removeTgModalDoc(docId) {
+      tgModalDocIds = tgModalDocIds.filter(id => id !== docId);
+      if (tgModalDocIds.length === 0) {
+        closeTelegramModal();
+        return;
+      }
+      renderTgModalChips();
+      refreshTelegramMessagePreview();
+    }
+
+    function renderTgModalChips() {
+      const badge = document.getElementById('tgModalCountBadge');
+      const wrap = document.getElementById('tgSelectedDocChips');
+      badge.textContent = `បានជ្រើសរើស ${tgModalDocIds.length} ឯកសារ`;
+
+      wrap.innerHTML = tgModalDocIds.map(id => {
+        const doc = documents.find(d => d.id === id);
+        if (!doc) return '';
+        return `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECEAE5] text-ink text-xs font-bold tnum">
+            <span>#${escapeHtml(doc.docNumber)}</span>
+            <button type="button" onclick="removeTgModalDoc('${doc.id}')" class="text-mutedInk hover:text-rose-600 text-[10px]">✕</button>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function refreshTelegramMessagePreview() {
+      const header = (document.getElementById('tgHeaderInput')?.value || '').trim();
+      const chosen = tgModalDocIds
+        .map(id => documents.find(d => d.id === id))
+        .filter(Boolean);
+
+      const lines = [];
+      if (header) lines.push(header);
+      lines.push(`📅 កាលបរិច្ឆេទ៖ ${getTodayIso()} | សរុប៖ ${chosen.length} ឯកសារ`);
+      lines.push('━━━━━━━━━━━━━━━━━━');
+
+      chosen.forEach((doc, idx) => {
+        const subj = doc.subject && doc.subject.trim() ? doc.subject.trim() : '(គ្មាន)';
+        lines.push(`${idx + 1}. លេខលិខិត៖ #${doc.docNumber}`);
+        lines.push(`   🏢 នាយកដ្ឋាន៖ ${doc.department}`);
+        lines.push(`   📍 លំហូរ៖ ${normalizeStatus(doc.status)}`);
+        lines.push(`   📝 កម្មវត្ថុ៖ ${subj}`);
+        lines.push(`   📆 ថ្ងៃចេញ៖ ${doc.date}`);
+        if (doc.notes && doc.notes.trim()) {
+          lines.push(`   🗒 ចំណាំ៖ ${doc.notes.trim()}`);
+        }
+        if (idx < chosen.length - 1) lines.push('');
+      });
+
+      const ta = document.getElementById('tgMessageTextarea');
+      if (ta) ta.value = lines.join('\n');
+    }
+
+    function copyTelegramMessage() {
+      const text = document.getElementById('tgMessageTextarea')?.value || '';
+      if (!text.trim()) return;
+      copyTextToClipboard(text, 'បានចម្លងខ្លឹមសារ Telegram');
+    }
+
+    function shareViaTelegramApp() {
+      const text = (document.getElementById('tgMessageTextarea')?.value || '').trim();
+      if (!text) return;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(text)}`;
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      showToast('បានបើកកម្មវិធី Telegram សម្រាប់ផ្ញើសារ', 'success');
+    }
+
+    async function sendTelegramText(text) {
+      const tgMode = getTelegramMode();
+      if (!tgMode.ready) {
+        return {
+          ok: false,
+          unconfigured: true,
+          error: 'មិនទាន់បានកំណត់ Telegram Bot Token / Chat ID ឬ Apps Script Webhook'
+        };
+      }
+
+      try {
+        if (tgMode.mode === 'relay') {
+          const resp = await fetch(webhookConfig.sheetUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'sendTelegram',
+              text,
+              botToken: webhookConfig.tgToken || '',
+              chatId: webhookConfig.tgChatId || '',
+              messageThreadId: webhookConfig.tgThreadId || ''
+            })
+          });
+          const data = await resp.json();
+          if (data && data.ok) return { ok: true };
+          return { ok: false, error: (data && data.error) || 'Apps Script ផ្ញើ Telegram មិនជោគជ័យ' };
+        }
+
+        const endpoint = `https://api.telegram.org/bot${encodeURIComponent(webhookConfig.tgToken)}/sendMessage`;
+        const payload = {
+          chat_id: webhookConfig.tgChatId,
+          text
+        };
+        if (webhookConfig.tgThreadId) {
+          payload.message_thread_id = Number(webhookConfig.tgThreadId) || webhookConfig.tgThreadId;
+        }
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (data && data.ok) return { ok: true };
+        return { ok: false, error: (data && data.description) || 'Telegram API បដិសេធសំណើ' };
+      } catch (err) {
+        return { ok: false, error: err?.message || 'បញ្ហាតភ្ជាប់បណ្តាញទៅ Telegram' };
+      }
+    }
+
+    async function executeTelegramSend() {
+      const text = (document.getElementById('tgMessageTextarea')?.value || '').trim();
+      if (!text) {
+        showToast('សូមបញ្ចូលខ្លឹមសារសារ', 'warning');
+        return;
+      }
+
+      const tgMode = getTelegramMode();
+      if (!tgMode.ready) {
+        shareViaTelegramApp();
+        return;
+      }
+
+      const btn = document.getElementById('tgSendNowBtn');
+      const prevLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'កំពុងផ្ញើ...';
+
+      const result = await sendTelegramText(text);
+
+      btn.disabled = false;
+      btn.textContent = prevLabel;
+
+      if (result.ok) {
+        showToast(`បានផ្ញើព័ត៌មាន ${tgModalDocIds.length} ឯកសារទៅ Telegram រួចរាល់!`, 'success');
+        closeTelegramModal();
+        clearSelectedDocs();
+      } else {
+        showToast(`ផ្ញើមិនជោគជ័យ៖ ${result.error}`, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 10. INTERACTIVE OCR STUDIO (LIVE CAMERA, DRAW-TO-CROP, AUTO-SCAN, BOUNDARY)
+    // =========================================================================
+    function initOcrCanvasEvents() {
+      const canvas = document.getElementById('ocrCanvas');
+      if (!canvas) return;
+
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: Math.max(0, Math.min(rect.width, clientX - rect.left)),
+          y: Math.max(0, Math.min(rect.height, clientY - rect.top))
+        };
+      };
+
+      const startDraw = e => {
+        if (!ocrImage) return;
+        e.preventDefault();
+        ocrIsDrawing = true;
+        ocrDrawStart = getPos(e);
+        ocrCropRect = { x: ocrDrawStart.x, y: ocrDrawStart.y, w: 0, h: 0 };
+      };
+
+      const moveDraw = e => {
+        if (!ocrIsDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ocrCropRect = {
+          x: Math.min(ocrDrawStart.x, p.x),
+          y: Math.min(ocrDrawStart.y, p.y),
+          w: Math.abs(p.x - ocrDrawStart.x),
+          h: Math.abs(p.y - ocrDrawStart.y)
+        };
+        drawOcrCanvas();
+      };
+
+      const endDraw = () => {
+        if (!ocrIsDrawing) return;
+        ocrIsDrawing = false;
+        if (ocrCropRect && (ocrCropRect.w < 10 || ocrCropRect.h < 10)) {
+          ocrCropRect = null;
+        }
+        drawOcrCanvas();
+      };
+
+      canvas.addEventListener('mousedown', startDraw);
+      window.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+
+      // Clipboard Ctrl+V paste support
+      window.addEventListener('paste', e => {
+        if (currentView !== 'ocr') return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              loadOcrImageFile(file);
+              showToast(
+                isAutoScanEnabled()
+                  ? 'បានបិទភ្ជាប់រូបភាព — កំពុងស្គេនដោយស្វ័យប្រវត្តិ...'
+                  : 'បានបិទភ្ជាប់រូបភាព — អូសគូសប្រអប់ដើម្បីស្គេន',
+                'info'
+              );
+              break;
+            }
+          }
+        }
+      });
+    }
+
+    function handleOcrFileInput(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      stopLiveCamera();
+      loadOcrImageFile(file);
+      event.target.value = '';
+    }
+
+    function loadOcrImageFile(file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          ocrImage = img;
+          ocrRotation = 0;
+          ocrCropRect = null;
+          document.getElementById('ocrEmptyState').classList.add('hidden');
+          document.getElementById('ocrCameraWrap').classList.add('hidden');
+          document.getElementById('ocrCanvasWrap').classList.remove('hidden');
+          drawOcrCanvas();
+          updateEnhanceButtonStyle();
+          if (isAutoScanEnabled()) {
+            runOcrScan(false);
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function startLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('ឧបករណ៍នេះមិនគាំទ្រកាមេរ៉ាផ្ទាល់ទេ — សូមប្រើប៊ូតុង «កាមេរ៉ាទូរស័ព្ទ»', 'warning');
+        return;
+      }
+      stopLiveCamera();
+      try {
+        liveCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: cameraFacingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+        const video = document.getElementById('ocrVideoEl');
+        video.srcObject = liveCameraStream;
+        document.getElementById('ocrEmptyState').classList.add('hidden');
+        document.getElementById('ocrCanvasWrap').classList.add('hidden');
+        document.getElementById('ocrCameraWrap').classList.remove('hidden');
+      } catch (err) {
+        showToast('មិនអាចបើកកាមេរ៉ាបានទេ — សូមអនុញ្ញាតសិទ្ធិកាមេរ៉ា ឬប្រើ «កាមេរ៉ាទូរស័ព្ទ»', 'warning');
+      }
+    }
+
+    function flipLiveCamera() {
+      cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+      startLiveCamera();
+    }
+
+    function stopLiveCamera() {
+      if (liveCameraStream) {
+        liveCameraStream.getTracks().forEach(t => t.stop());
+        liveCameraStream = null;
+      }
+      const video = document.getElementById('ocrVideoEl');
+      if (video) video.srcObject = null;
+      document.getElementById('ocrCameraWrap')?.classList.add('hidden');
+      if (!ocrImage) {
+        document.getElementById('ocrEmptyState')?.classList.remove('hidden');
+      }
+    }
+
+    function captureLivePhoto() {
+      const video = document.getElementById('ocrVideoEl');
+      if (!video || !video.videoWidth) {
+        showToast('កាមេរ៉ាមិនទាន់រួចរាល់ទេ', 'warning');
+        return;
+      }
+      const tmp = document.createElement('canvas');
+      tmp.width = video.videoWidth;
+      tmp.height = video.videoHeight;
+      tmp.getContext('2d').drawImage(video, 0, 0);
+
+      const img = new Image();
+      img.onload = () => {
+        ocrImage = img;
+        ocrRotation = 0;
+        ocrCropRect = null;
+        stopLiveCamera();
+        document.getElementById('ocrEmptyState').classList.add('hidden');
+        document.getElementById('ocrCanvasWrap').classList.remove('hidden');
+        drawOcrCanvas();
+        updateEnhanceButtonStyle();
+        if (isAutoScanEnabled()) {
+          showToast('បានថតរូបរួចរាល់ — កំពុងស្គេនដោយស្វ័យប្រវត្តិ...', 'info');
+          runOcrScan(false);
+        } else {
+          showToast('បានថតរូបរួចរាល់ — អូសគូសប្រអប់លើ «កម្មវត្ថុ» ដើម្បីស្គេន', 'success');
+        }
+      };
+      img.src = tmp.toDataURL('image/jpeg', 0.92);
+    }
+
+    function rotateOcrImage(deltaDeg) {
+      if (!ocrImage) return;
+      ocrRotation = (ocrRotation + deltaDeg + 360) % 360;
+      ocrCropRect = null;
+      drawOcrCanvas();
+    }
+
+    function toggleOcrEnhance() {
+      ocrEnhance = !ocrEnhance;
+      updateEnhanceButtonStyle();
+      drawOcrCanvas();
+    }
+
+    function updateEnhanceButtonStyle() {
+      const btn = document.getElementById('ocrEnhanceBtn');
+      if (!btn) return;
+      if (ocrEnhance) {
+        btn.className = 'px-3 py-1.5 rounded-full bg-limeBright text-ink text-[11px] font-bold transition';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-full bg-white/10 text-white text-[11px] font-semibold transition';
+      }
+    }
+
+    function clearOcrCrop() {
+      ocrCropRect = null;
+      drawOcrCanvas();
+    }
+
+    function drawOcrCanvas() {
+      const canvas = document.getElementById('ocrCanvas');
+      const stage = document.getElementById('ocrStageContainer');
+      if (!canvas || !ocrImage || !stage) return;
+
+      const rot90 = ocrRotation === 90 || ocrRotation === 270;
+      const srcW = rot90 ? ocrImage.naturalHeight : ocrImage.naturalWidth;
+      const srcH = rot90 ? ocrImage.naturalWidth : ocrImage.naturalHeight;
+
+      const maxW = Math.max(260, stage.clientWidth - 28);
+      const maxH = 380;
+      const scale = Math.min(maxW / srcW, maxH / srcH, 1);
+
+      const dispW = Math.round(srcW * scale);
+      const dispH = Math.round(srcH * scale);
+
+      canvas.width = dispW;
+      canvas.height = dispH;
+      canvas.style.width = `${dispW}px`;
+      canvas.style.height = `${dispH}px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.clearRect(0, 0, dispW, dispH);
+      if (ocrEnhance) {
+        ctx.filter = 'contrast(1.22) brightness(1.04)';
+      }
+      ctx.translate(dispW / 2, dispH / 2);
+      ctx.rotate((ocrRotation * Math.PI) / 180);
+      const drawW = rot90 ? dispH : dispW;
+      const drawH = rot90 ? dispW : dispH;
+      ctx.drawImage(ocrImage, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+
+      // Draw crop highlight overlay
+      if (ocrCropRect && ocrCropRect.w > 4 && ocrCropRect.h > 4) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 17, 21, 0.45)';
+        ctx.fillRect(0, 0, dispW, ocrCropRect.y);
+        ctx.fillRect(0, ocrCropRect.y + ocrCropRect.h, dispW, dispH - (ocrCropRect.y + ocrCropRect.h));
+        ctx.fillRect(0, ocrCropRect.y, ocrCropRect.x, ocrCropRect.h);
+        ctx.fillRect(ocrCropRect.x + ocrCropRect.w, ocrCropRect.y, dispW - (ocrCropRect.x + ocrCropRect.w), ocrCropRect.h);
+
+        ctx.strokeStyle = '#CEFA49';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(ocrCropRect.x, ocrCropRect.y, ocrCropRect.w, ocrCropRect.h);
+
+        // Corner accents
+        ctx.fillStyle = '#CEFA49';
+        const c = 6;
+        ctx.fillRect(ocrCropRect.x - 2, ocrCropRect.y - 2, c, c);
+        ctx.fillRect(ocrCropRect.x + ocrCropRect.w - c + 2, ocrCropRect.y - 2, c, c);
+        ctx.fillRect(ocrCropRect.x - 2, ocrCropRect.y + ocrCropRect.h - c + 2, c, c);
+        ctx.fillRect(ocrCropRect.x + ocrCropRect.w - c + 2, ocrCropRect.y + ocrCropRect.h - c + 2, c, c);
+        ctx.restore();
+      }
+    }
+
+    function buildOcrImageDataUrl(useCrop) {
+      const rot90 = ocrRotation === 90 || ocrRotation === 270;
+      const fullW = rot90 ? ocrImage.naturalHeight : ocrImage.naturalWidth;
+      const fullH = rot90 ? ocrImage.naturalWidth : ocrImage.naturalHeight;
+
+      // Render high-res rotated source image (max 1800px)
+      const maxDim = 1800;
+      const hiScale = Math.min(maxDim / Math.max(fullW, fullH), 1);
+      const hiW = Math.round(fullW * hiScale);
+      const hiH = Math.round(fullH * hiScale);
+
+      const fullCanvas = document.createElement('canvas');
+      fullCanvas.width = hiW;
+      fullCanvas.height = hiH;
+      const fctx = fullCanvas.getContext('2d');
+      if (ocrEnhance) {
+        fctx.filter = 'contrast(1.25) brightness(1.05)';
+      }
+      fctx.translate(hiW / 2, hiH / 2);
+      fctx.rotate((ocrRotation * Math.PI) / 180);
+      const drawW = rot90 ? hiH : hiW;
+      const drawH = rot90 ? hiW : hiH;
+      fctx.drawImage(ocrImage, -drawW / 2, -drawH / 2, drawW, drawH);
+
+      if (!useCrop || !ocrCropRect || ocrCropRect.w < 10 || ocrCropRect.h < 10) {
+        return fullCanvas.toDataURL('image/jpeg', 0.9);
+      }
+
+      const dispCanvas = document.getElementById('ocrCanvas');
+      const rx = hiW / dispCanvas.width;
+      const ry = hiH / dispCanvas.height;
+      const sx = Math.max(0, Math.round(ocrCropRect.x * rx));
+      const sy = Math.max(0, Math.round(ocrCropRect.y * ry));
+      const sw = Math.min(hiW - sx, Math.round(ocrCropRect.w * rx));
+      const sh = Math.min(hiH - sy, Math.round(ocrCropRect.h * ry));
+
+      const cropCanvas = document.createElement('canvas');
+      cropCanvas.width = Math.max(20, sw);
+      cropCanvas.height = Math.max(20, sh);
+      cropCanvas.getContext('2d').drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+      return cropCanvas.toDataURL('image/jpeg', 0.92);
+    }
+
+    // Extract text strictly between "កម្មវត្ថុ ៖" (with optional spacing/colons) and "។"
+    function extractSubjectFromOcrText(rawText) {
+      const cleaned = String(rawText || '')
+        .replace(/\r/g, '\n')
+        .replace(/[ \t]+/g, ' ')
+        .trim();
+
+      if (!cleaned) return { extracted: '', matched: false };
+
+      // Normalize line breaks into spaces for clean subject line
+      const singleLine = cleaned.replace(/\n+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+
+      // Match variations of "កម្មវត្ថុ ៖" or "កម្មវត្ថុ:"
+      const startRegex = /កម្មវត្ថុ\s*[៖:：\-–—]*\s*/;
+      const match = singleLine.match(startRegex);
+      if (match) {
+        const afterStart = singleLine.slice(match.index + match[0].length);
+        const endIdx = afterStart.indexOf('។');
+        if (endIdx !== -1) {
+          return {
+            extracted: afterStart.slice(0, endIdx).trim(),
+            matched: true
+          };
+        }
+        return {
+          extracted: afterStart.trim(),
+          matched: true
+        };
+      }
+
+      // If no "កម្មវត្ថុ ៖" found, still stop at first "។" if present
+      const fallbackEnd = singleLine.indexOf('។');
+      if (fallbackEnd !== -1 && fallbackEnd > 6) {
+        return {
+          extracted: singleLine.slice(0, fallbackEnd).trim(),
+          matched: false
+        };
+      }
+
+      return { extracted: singleLine, matched: false };
+    }
+
+    function useFullRawOcrText() {
+      if (!lastRawOcrText) return;
+      document.getElementById('ocrDocSubject').value = lastRawOcrText;
+      document.getElementById('ocrBoundaryHintText').textContent = 'កំពុងបង្ហាញអក្សរពេញពីការស្គេន';
+      document.getElementById('ocrUseFullRawBtn').classList.add('hidden');
+    }
+
+    function clearOcrSubjectField() {
+      document.getElementById('ocrDocSubject').value = '';
+      document.getElementById('ocrBoundaryHint').classList.add('hidden');
+      lastRawOcrText = '';
+    }
+
+    function copyOcrSubject() {
+      const val = document.getElementById('ocrDocSubject')?.value || '';
+      if (!val.trim()) {
+        showToast('មិនមានកម្មវត្ថុសម្រាប់ចម្លងទេ', 'warning');
+        return;
+      }
+      copyTextToClipboard(val, 'បានចម្លងកម្មវត្ថុរួចរាល់');
+    }
+
+    function setOcrBusy(isBusy, label = 'កំពុងស្គេនអក្សរខ្មែរ...') {
+      const overlay = document.getElementById('ocrBusyOverlay');
+      const lbl = document.getElementById('ocrBusyLabel');
+      const timerEl = document.getElementById('ocrBusyTimer');
+      const btnCrop = document.getElementById('btnScanCropped');
+      const btnFull = document.getElementById('btnScanFull');
+
+      if (btnCrop) btnCrop.disabled = isBusy;
+      if (btnFull) btnFull.disabled = isBusy;
+      if (lbl) lbl.textContent = label;
+
+      if (isBusy) {
+        overlay?.classList.remove('hidden');
+        const t0 = performance.now();
+        clearInterval(ocrTimerInterval);
+        ocrTimerInterval = setInterval(() => {
+          if (timerEl) timerEl.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}s`;
+        }, 100);
+      } else {
+        clearInterval(ocrTimerInterval);
+        overlay?.classList.add('hidden');
+      }
+    }
+
+    function updateOcrEngineBadge() {
+      const badge = document.getElementById('ocrEngineBadge');
+      const pill = document.getElementById('settingsOcrModePill');
+      const heroSub = document.getElementById('heroOcrModeSub');
+
+      let label = 'ប្រើ Tesseract.js (ក្នុងឧបករណ៍)';
+      let shortLabel = 'Tesseract.js';
+      let heroDesc = 'ថតរូប ឬគូសប្រអប់ស្គេនអក្សរខ្មែរភ្លាមៗ';
+
+      if (webhookConfig.sheetUrl && ocrServerReady !== false) {
+        label = 'Webhook ក្រុមការងារ (Gemini 2.5 Flash)';
+        shortLabel = 'Shared Gemini Webhook';
+        heroDesc = 'ភ្ជាប់ Gemini 2.5 Flash ក្រុមការងារ — ថតរួចស្គេនភ្លាមៗ';
+      } else if (webhookConfig.geminiKey) {
+        label = 'Gemini 2.5 Flash (API Key ផ្ទាល់ខ្លួន)';
+        shortLabel = 'Personal Gemini Vision';
+        heroDesc = 'ភ្ជាប់ Gemini Vision ល្បឿនលឿន — ថតរួចស្គេនភ្លាមៗ';
+      }
+
+      if (badge) badge.textContent = label;
+      if (pill) pill.textContent = shortLabel;
+      if (heroSub) heroSub.textContent = heroDesc;
+    }
+
+    async function callWebhookOcr(base64Data, mimeType, extractSubjectOnly) {
+      const resp = await fetch(webhookConfig.sheetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'ocr',
+          imageBase64: base64Data,
+          mimeType,
+          extractSubjectOnly: !!extractSubjectOnly
+        })
+      });
+      const data = await resp.json();
+      if (!data || !data.ok) {
+        if (data && data.ocrConfigured === false) ocrServerReady = false;
+        throw new Error((data && data.error) || 'Webhook OCR មិនឆ្លើយតប');
+      }
+      ocrServerReady = true;
+      return String(data.text || '').trim();
+    }
+
+    async function callPersonalGeminiOcr(base64Data, mimeType, extractSubjectOnly) {
+      const prompt = extractSubjectOnly
+        ? 'Extract ONLY the Khmer/English subject line (កម្មវត្ថុ) between "កម្មវត្ថុ ៖" and the Khmer period "។" from this official document image. Do not include the prefix "កម្មវត្ថុ ៖" or the ending "។". Preserve exact Khmer spelling and return only plain text.'
+        : 'Extract all Khmer and English text accurately from this official document image. Return plain text only without markdown or explanation.';
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(webhookConfig.geminiKey)}`;
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: mimeType, data: base64Data } }
+            ]
+          }],
+          generationConfig: { temperature: 0.1 }
+        })
+      });
+
+      const data = await resp.json();
+      if (!resp.ok || data.error) {
+        throw new Error(data?.error?.message || 'Gemini API Key មិនត្រឹមត្រូវ ឬអស់កូតា');
+      }
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return text.trim();
+    }
+
+    async function callTesseractOcr(dataUrl) {
+      if (typeof Tesseract === 'undefined') {
+        throw new Error('Tesseract.js មិនទាន់ផ្ទុករួចរាល់ទេ');
+      }
+      const res = await Tesseract.recognize(dataUrl, 'khm+eng', {
+        logger: m => {
+          if (m.status === 'recognizing text') {
+            const lbl = document.getElementById('ocrBusyLabel');
+            if (lbl) lbl.textContent = 'កំពុងស្គេនអក្សរខ្មែរ (Tesseract)...';
+          }
+        }
+      });
+      return String(res?.data?.text || '').trim();
+    }
+
+    async function runOcrScan(useCrop) {
+      if (ocrIsScanning) return;
+      if (!ocrImage) {
+        showToast('សូមថតរូប ឬជ្រើសរូបភាពជាមុនសិន', 'warning');
+        return;
+      }
+      if (useCrop && (!ocrCropRect || ocrCropRect.w < 12 || ocrCropRect.h < 12)) {
+        showToast('មិនទាន់មានប្រអប់គូសទេ — កំពុងស្គេនរូបទាំងមូលជំនួស', 'info');
+        useCrop = false;
+      }
+
+      ocrIsScanning = true;
+      const extractOnlyBetween = !!document.getElementById('ocrExtractBoundaryToggle')?.checked;
+      const startTs = performance.now();
+      const dataUrl = buildOcrImageDataUrl(useCrop);
+      const commaIdx = dataUrl.indexOf(',');
+      const base64Data = dataUrl.slice(commaIdx + 1);
+      const mimeType = 'image/jpeg';
+
+      let rawText = '';
+      let usedEngine = '';
+
+      try {
+        // Tier 1: Team Shared Apps Script Webhook (Gemini 2.5 Flash)
+        if (webhookConfig.sheetUrl && ocrServerReady !== false) {
+          setOcrBusy(true, 'កំពុងស្គេនតាម Gemini Webhook ក្រុមការងារ...');
+          try {
+            rawText = await callWebhookOcr(base64Data, mimeType, extractOnlyBetween);
+            usedEngine = 'Gemini Webhook';
+          } catch (webhookErr) {
+            // Fall through to Tier 2 or Tier 3
+            rawText = '';
+          }
+        }
+
+        // Tier 2: Personal Gemini Vision API Key
+        if (!rawText && webhookConfig.geminiKey) {
+          setOcrBusy(true, 'កំពុងស្គេនតាម Gemini Vision API Key...');
+          try {
+            rawText = await callPersonalGeminiOcr(base64Data, mimeType, extractOnlyBetween);
+            usedEngine = 'Gemini Vision';
+          } catch (gemErr) {
+            rawText = '';
+          }
+        }
+
+        // Tier 3: Browser Tesseract.js Fallback
+        if (!rawText) {
+          setOcrBusy(true, 'កំពុងស្គេនអក្សរខ្មែរ (Tesseract.js)...');
+          rawText = await callTesseractOcr(dataUrl);
+          usedEngine = 'Tesseract.js';
+        }
+
+        const elapsed = ((performance.now() - startTs) / 1000).toFixed(1);
+        const speedEl = document.getElementById('ocrSpeedBadge');
+        if (speedEl) {
+          speedEl.textContent = `${elapsed}s • ${usedEngine}`;
+          speedEl.classList.remove('hidden');
+        }
+
+        lastRawOcrText = rawText.replace(/\n+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+        let finalText = lastRawOcrText;
+
+        const hintBox = document.getElementById('ocrBoundaryHint');
+        const hintText = document.getElementById('ocrBoundaryHintText');
+        const fullBtn = document.getElementById('ocrUseFullRawBtn');
+
+        if (extractOnlyBetween && lastRawOcrText) {
+          const parsed = extractSubjectFromOcrText(rawText);
+          finalText = parsed.extracted || lastRawOcrText;
+          if (hintBox && hintText && fullBtn) {
+            hintBox.classList.remove('hidden');
+            if (parsed.matched) {
+              hintText.textContent = 'បានចាប់យកឃ្លាចន្លោះ «កម្មវត្ថុ ៖» និង «។»';
+              fullBtn.classList.toggle('hidden', finalText === lastRawOcrText);
+            } else {
+              hintText.textContent = 'រកមិនឃើញពាក្យ «កម្មវត្ថុ ៖» — បង្ហាញលទ្ធផលស្គេន';
+              fullBtn.classList.toggle('hidden', finalText === lastRawOcrText);
+            }
+          }
+        } else if (hintBox) {
+          hintBox.classList.add('hidden');
+        }
+
+        document.getElementById('ocrDocSubject').value = finalText;
+        showToast(`ស្គេនរួចរាល់ (${elapsed}s • ${usedEngine})`, 'success');
+      } catch (err) {
+        showToast(`ស្គេនមិនជោគជ័យ៖ ${err?.message || 'មានបញ្ហាបច្ចេកទេស'}`, 'error');
+      } finally {
+        ocrIsScanning = false;
+        setOcrBusy(false);
+        updateOcrEngineBadge();
+      }
+    }
+
+    function handleOcrFormSubmit(event) {
+      event.preventDefault();
+      const docNumber = document.getElementById('ocrDocNumber').value.trim();
+      const dateVal = document.getElementById('ocrDocDate').value || getTodayIso();
+      const subject = document.getElementById('ocrDocSubject').value.trim(); // Optional!
+      const notes = document.getElementById('ocrDocNotes').value.trim() || 'បញ្ចូលតាមរយៈ OCR';
+
+      if (!docNumber) {
+        showToast('សូមបញ្ចូលលេខលិខិត', 'warning');
+        return;
+      }
+      if (formState.ocr.depts.length === 0) {
+        showToast('សូមជ្រើសរើសនាយកដ្ឋានយ៉ាងតិច ១', 'warning');
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+      const newDoc = {
+        id: generateDocId(),
+        docNumber,
+        subject,
+        department: formState.ocr.depts.join('+'),
+        status: formState.ocr.stage,
+        date: dateVal,
+        notes,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+
+      documents.unshift(newDoc);
+      saveDocuments();
+      showToast(`បានរក្សាទុកឯកសារ #${docNumber} ចូលបញ្ជីរួចរាល់`, 'success');
+      autoSyncSingleDoc('upsert', newDoc);
+
+      // Reset OCR form fields for quick next scan
+      document.getElementById('ocrDocNumber').value = '';
+      clearOcrSubjectField();
+      switchView('home');
+    }
+
+    // =========================================================================
+    // 11. STATISTICS & CSV EXPORT (ZERO PERCENTAGES)
+    // =========================================================================
+    function renderStatsView() {
+      const total = documents.length;
+      const c13 = documents.filter(d => normalizeStatus(d.status) === 'នៅ 13F').length;
+      const c14 = documents.filter(d => normalizeStatus(d.status) === 'នៅ 14F').length;
+      const cDone = documents.filter(d => normalizeStatus(d.status) === 'រួចរាល់').length;
+
+      document.getElementById('stat13F').textContent = String(c13);
+      document.getElementById('stat14F').textContent = String(c14);
+      document.getElementById('statDone').textContent = String(cDone);
+      document.getElementById('statTotalBadge').textContent = `${total} ឯកសារ`;
+
+      // Department breakdown (counting both single & combined '+' appearances)
+      const deptCounts = {};
+      documents.forEach(d => {
+        splitDepartments(d.department).forEach(part => {
+          deptCounts[part] = (deptCounts[part] || 0) + 1;
+        });
+      });
+
+      const deptEntries = Object.entries(deptCounts).sort((a, b) => b[1] - a[1]);
+      const maxDeptCount = Math.max(1, ...deptEntries.map(([, c]) => c));
+      const deptBarsEl = document.getElementById('statsDeptBars');
+
+      if (deptEntries.length === 0) {
+        deptBarsEl.innerHTML = `<p class="text-xs text-mutedInk">មិនទាន់មានទិន្នន័យទេ</p>`;
+      } else {
+        const barColors = ['bg-ink', 'bg-sky-500', 'bg-amber-400', 'bg-emerald-500', 'bg-fuchsia-500'];
+        deptBarsEl.innerHTML = deptEntries.map(([dep, count], idx) => {
+          const widthRatio = Math.max(8, Math.round((count / maxDeptCount) * 100));
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-ink">${escapeHtml(dep)}</span>
+                <span class="font-bold text-ink tnum">${count} ឯកសារ</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#F1F3F5] overflow-hidden">
+                <div class="h-full rounded-full ${barColors[idx % barColors.length]}" style="width: ${widthRatio}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // By Date List
+      const dateCounts = {};
+      documents.forEach(d => {
+        const key = d.date || 'គ្មានកាលបរិច្ឆេទ';
+        dateCounts[key] = (dateCounts[key] || 0) + 1;
+      });
+      const dateEntries = Object.entries(dateCounts).sort((a, b) => b[0].localeCompare(a[0]));
+      const dateListEl = document.getElementById('statsByDateList');
+
+      dateListEl.innerHTML = dateEntries.length === 0
+        ? `<p class="text-xs text-mutedInk">មិនទាន់មានទិន្នន័យទេ</p>`
+        : dateEntries.map(([dt, count]) => `
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F5F6F8]">
+              <span class="text-xs font-semibold text-ink tnum">${escapeHtml(dt)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-limeSoft text-ink text-xs font-bold tnum">${count} ឯកសារ</span>
+            </div>
+          `).join('');
+    }
+
+    function exportCsvFile() {
+      const headers = ['id', 'docNumber', 'subject', 'department', 'status', 'date', 'notes', 'createdAt', 'updatedAt'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [
+        headers.join(','),
+        ...documents.map(d => headers.map(h => esc(d[h])).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CGMC_OutgoingDocs_${getTodayIso()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('បានទាញយកឯកសារ CSV រួចរាល់', 'success');
+    }
+
+    // =========================================================================
+    // 12. WEBHOOK, GOOGLE SHEETS SYNC & CODE.GS GENERATOR
+    // =========================================================================
+    function saveWebhookConfig() {
+      webhookConfig = {
+        sheetUrl: (document.getElementById('cfgSheetUrl')?.value || '').trim(),
+        sheetTab: (document.getElementById('cfgSheetTab')?.value || 'OutgoingDocs').trim() || 'OutgoingDocs',
+        autoSync: !!document.getElementById('cfgAutoSync')?.checked,
+        tgToken: (document.getElementById('cfgTgToken')?.value || '').trim(),
+        tgChatId: (document.getElementById('cfgTgChatId')?.value || '').trim(),
+        tgThreadId: (document.getElementById('cfgTgThreadId')?.value || '').trim(),
+        tgRelay: !!document.getElementById('cfgTgRelay')?.checked,
+        geminiKey: (document.getElementById('cfgGeminiKey')?.value || '').trim()
+      };
+      ocrServerReady = null;
+      localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(webhookConfig));
+      updateSyncIndicators();
+      updateOcrEngineBadge();
+      showToast('បានរក្សាទុកការកំណត់រួចរាល់', 'success');
+    }
+
+    function updateSyncIndicators() {
+      const connected = !!webhookConfig.sheetUrl;
+      const heroDot = document.getElementById('heroSyncDot');
+      const sidebarTxt = document.getElementById('sidebarSyncText');
+      const badgeDot = document.getElementById('sheetConnDot');
+      const badgeTxt = document.getElementById('sheetConnText');
+
+      if (heroDot) {
+        heroDot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${connected ? 'bg-emerald-500' : 'bg-slate-300'}`;
+      }
+      if (sidebarTxt) {
+        sidebarTxt.textContent = connected
+          ? (webhookConfig.autoSync ? 'ភ្ជាប់ Auto-Sync រួចរាល់' : 'បានភ្ជាប់ Webhook')
+          : 'រក្សាទុកក្នុងឧបករណ៍';
+      }
+      if (badgeDot) {
+        badgeDot.className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-500' : 'bg-slate-400'}`;
+      }
+      if (badgeTxt) {
+        badgeTxt.textContent = connected ? 'បានភ្ជាប់' : 'ក្នុងឧបករណ៍';
+      }
+    }
+
+    async function autoSyncSingleDoc(action, doc) {
+      if (!webhookConfig.sheetUrl || !webhookConfig.autoSync) return;
+      try {
+        await fetch(webhookConfig.sheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action,
+            sheetTab: webhookConfig.sheetTab || 'OutgoingDocs',
+            doc,
+            id: doc.id
+          })
+        });
+      } catch (e) {
+        // Silent fail on background auto-sync; user can push manually
+      }
+    }
+
+    async function quickHeaderSync() {
+      if (!webhookConfig.sheetUrl) {
+        showToast('សូមដាក់ Google Apps Script URL ក្នុងផ្ទាំង «Webhook & ការកំណត់» ជាមុនសិន', 'warning');
+        switchView('webhook');
+        return;
+      }
+      await pullFromGoogleSheet();
+    }
+
+    async function testSheetConnection() {
+      saveWebhookConfig();
+      if (!webhookConfig.sheetUrl) {
+        showToast('សូមបញ្ចូល Google Apps Script Web App URL ជាមុនសិន', 'warning');
+        return;
+      }
+      showToast('កំពុងសាកល្បងតភ្ជាប់ Google Sheets...', 'info');
+      try {
+        const sep = webhookConfig.sheetUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${webhookConfig.sheetUrl}${sep}action=ping&sheetTab=${encodeURIComponent(webhookConfig.sheetTab || 'OutgoingDocs')}`);
+        const data = await resp.json();
+        if (data && data.ok) {
+          ocrServerReady = !!data.ocrReady;
+          updateOcrEngineBadge();
+          showToast(
+            `តភ្ជាប់ជោគជ័យ! OCR: ${data.ocrReady ? 'រួចរាល់' : 'មិនទាន់ដាក់ Key'} | Telegram: ${data.telegramReady ? 'រួចរាល់' : 'មិនទាន់ដាក់'}`,
+            'success'
+          );
+        } else {
+          showToast(`តភ្ជាប់មិនជោគជ័យ៖ ${(data && data.error) || 'សូមពិនិត្យ URL'}`, 'error');
+        }
+      } catch (err) {
+        showToast('មិនអាចភ្ជាប់ទៅ Apps Script URL បានទេ — សូមពិនិត្យសិទ្ធិ Anyone', 'error');
+      }
+    }
+
+    async function testOcrWebhook() {
+      saveWebhookConfig();
+      if (!webhookConfig.sheetUrl) {
+        showToast('សូមបញ្ចូល Google Apps Script Web App URL ជាមុនសិន', 'warning');
+        return;
+      }
+      showToast('កំពុងពិនិត្យស្ថានភាព OCR Webhook...', 'info');
+      try {
+        const sep = webhookConfig.sheetUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${webhookConfig.sheetUrl}${sep}action=ping`);
+        const data = await resp.json();
+        if (data && data.ok && data.ocrReady) {
+          ocrServerReady = true;
+          updateOcrEngineBadge();
+          showToast('OCR Webhook ក្រុមការងារ (Gemini 2.5 Flash) រួចរាល់សម្រាប់ប្រើប្រាស់!', 'success');
+        } else {
+          ocrServerReady = false;
+          updateOcrEngineBadge();
+          showToast('Webhook ដំណើរការ ប៉ុន្តែមិនទាន់ដាក់ GEMINI_API_KEY ក្នុង Script Properties ទេ', 'warning');
+        }
+      } catch (e) {
+        showToast('មិនអាចទាក់ទង OCR Webhook បានទេ', 'error');
+      }
+    }
+
+    function copyTeamShareLink() {
+      saveWebhookConfig();
+      if (!webhookConfig.sheetUrl) {
+        showToast('សូមដាក់ Google Apps Script Web App URL មុនពេលចម្លងតំណក្រុមការងារ', 'warning');
+        return;
+      }
+      const baseUrl = window.location.href.split('?')[0];
+      const shareLink = `${baseUrl}?webhook=${encodeURIComponent(webhookConfig.sheetUrl)}`;
+      copyTextToClipboard(shareLink, 'បានចម្លងតំណចែករំលែកក្រុមការងាររួចរាល់!');
+    }
+
+    async function pullFromGoogleSheet() {
+      if (!webhookConfig.sheetUrl) {
+        showToast('សូមបញ្ចូល Web App URL ជាមុនសិន', 'warning');
+        return;
+      }
+      showToast('កំពុងទាញទិន្នន័យពី Google Sheets...', 'info');
+      try {
+        const sep = webhookConfig.sheetUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${webhookConfig.sheetUrl}${sep}action=list&sheetTab=${encodeURIComponent(webhookConfig.sheetTab || 'OutgoingDocs')}`);
+        const data = await resp.json();
+        if (data && data.ok && Array.isArray(data.docs)) {
+          documents = data.docs.map(d => ({
+            id: d.id || generateDocId(),
+            docNumber: String(d.docNumber || '').trim(),
+            subject: String(d.subject ?? ''),
+            department: String(d.department || 'D2').trim(),
+            status: normalizeStatus(d.status),
+            date: String(d.date || getTodayIso()).slice(0, 10),
+            notes: String(d.notes ?? ''),
+            createdAt: d.createdAt || new Date().toISOString(),
+            updatedAt: d.updatedAt || new Date().toISOString()
+          }));
+          saveDocuments();
+          renderHomeView();
+          if (currentView === 'stats') renderStatsView();
+          showToast(`ទាញបាន ${documents.length} ឯកសារពី Google Sheets រួចរាល់`, 'success');
+        } else {
+          showToast(`ទាញទិន្នន័យមិនជោគជ័យ៖ ${(data && data.error) || 'ទម្រង់មិនត្រឹមត្រូវ'}`, 'error');
+        }
+      } catch (e) {
+        showToast('មិនអាចទាញទិន្នន័យពី Google Sheets បានទេ', 'error');
+      }
+    }
+
+    async function pushToGoogleSheet() {
+      saveWebhookConfig();
+      if (!webhookConfig.sheetUrl) {
+        showToast('សូមបញ្ចូល Web App URL ជាមុនសិន', 'warning');
+        return;
+      }
+      showToast('កំពុងរុញទិន្នន័យទាំងអស់ទៅ Google Sheets...', 'info');
+      try {
+        const resp = await fetch(webhookConfig.sheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            sheetTab: webhookConfig.sheetTab || 'OutgoingDocs',
+            docs: documents
+          })
+        });
+        const data = await resp.json();
+        if (data && data.ok) {
+          showToast(`បានរុញ ${documents.length} ឯកសារទៅ Google Sheets រួចរាល់`, 'success');
+        } else {
+          showToast(`រុញទិន្នន័យមិនជោគជ័យ៖ ${(data && data.error) || 'មានកំហុស'}`, 'error');
+        }
+      } catch (e) {
+        showToast('មិនអាចរុញទិន្នន័យទៅ Google Sheets បានទេ', 'error');
+      }
+    }
+
+    async function testTelegramMessage() {
+      saveWebhookConfig();
+      const mode = getTelegramMode();
+      if (!mode.ready) {
+        showToast('សូមបញ្ចូល Bot Token & Chat ID ឬភ្ជាប់ Apps Script Webhook ជាមុនសិន', 'warning');
+        return;
+      }
+      showToast('កំពុងសាកល្បងផ្ញើសារទៅ Telegram...', 'info');
+      const res = await sendTelegramText(`✅ សាកល្បងតភ្ជាប់ប្រព័ន្ធតាមដានឯកសារចេញ CGMC ជោគជ័យ!\n📅 ${getTodayIso()}`);
+      if (res.ok) {
+        showToast('ផ្ញើសារសាកល្បងទៅ Telegram ជោគជ័យ!', 'success');
+      } else {
+        showToast(`ផ្ញើមិនជោគជ័យ៖ ${res.error}`, 'error');
+      }
+    }
+
+    function buildCodeGsSource() {
+      const lines = [
+        'const DEFAULT_SHEET = "OutgoingDocs";',
+        'const HEADERS = ["id", "docNumber", "subject", "department", "status", "date", "notes", "createdAt", "updatedAt"];',
+        '',
+        'function getSheet_(tabName) {',
+        '  const ss = SpreadsheetApp.getActiveSpreadsheet();',
+        '  let sh = ss.getSheetByName(tabName || DEFAULT_SHEET);',
+        '  if (!sh) {',
+        '    sh = ss.insertSheet(tabName || DEFAULT_SHEET);',
+        '    sh.appendRow(HEADERS);',
+        '  }',
+        '  return sh;',
+        '}',
+        '',
+        'function jsonOut_(obj) {',
+        '  return ContentService.createTextOutput(JSON.stringify(obj))',
+        '    .setMimeType(ContentService.MimeType.JSON);',
+        '}',
+        '',
+        'function doGet(e) {',
+        '  try {',
+        '    const params = (e && e.parameter) || {};',
+        '    const action = params.action || "list";',
+        '    const props = PropertiesService.getScriptProperties();',
+        '    if (action === "ping") {',
+        '      return jsonOut_({',
+        '        ok: true,',
+        '        ocrReady: !!props.getProperty("GEMINI_API_KEY"),',
+        '        telegramReady: !!(props.getProperty("TELEGRAM_BOT_TOKEN") && props.getProperty("TELEGRAM_CHAT_ID"))',
+        '      });',
+        '    }',
+        '    const sh = getSheet_(params.sheetTab);',
+        '    const rows = sh.getDataRange().getValues();',
+        '    if (rows.length <= 1) return jsonOut_({ ok: true, docs: [] });',
+        '    const head = rows[0];',
+        '    const docs = rows.slice(1).filter(r => r[0] || r[1]).map(r => {',
+        '      const obj = {};',
+        '      head.forEach((h, i) => obj[h] = r[i] !== undefined ? String(r[i]) : "");',
+        '      return obj;',
+        '    });',
+        '    return jsonOut_({ ok: true, docs: docs });',
+        '  } catch (err) {',
+        '    return jsonOut_({ ok: false, error: String(err) });',
+        '  }',
+        '}',
+        '',
+        'function doPost(e) {',
+        '  try {',
+        '    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");',
+        '    const action = body.action || "";',
+        '    if (action === "ocr") {',
+        '      return handleGeminiOcr_(body.imageBase64, body.mimeType || "image/jpeg", !!body.extractSubjectOnly);',
+        '    }',
+        '    if (action === "sendTelegram") {',
+        '      return handleTelegramSend_(body);',
+        '    }',
+        '    const sh = getSheet_(body.sheetTab);',
+        '    if (action === "upsert" && body.doc) {',
+        '      upsertDoc_(sh, body.doc);',
+        '      return jsonOut_({ ok: true });',
+        '    }',
+        '    if (action === "delete" && body.id) {',
+        '      deleteDoc_(sh, body.id);',
+        '      return jsonOut_({ ok: true });',
+        '    }',
+        '    if (action === "syncAll" && Array.isArray(body.docs)) {',
+        '      sh.clearContents();',
+        '      sh.appendRow(HEADERS);',
+        '      body.docs.forEach(d => sh.appendRow(HEADERS.map(h => d[h] || "")));',
+        '      return jsonOut_({ ok: true, count: body.docs.length });',
+        '    }',
+        '    return jsonOut_({ ok: false, error: "Unknown action" });',
+        '  } catch (err) {',
+        '    return jsonOut_({ ok: false, error: String(err) });',
+        '  }',
+        '}',
+        '',
+        'function upsertDoc_(sh, doc) {',
+        '  const rows = sh.getDataRange().getValues();',
+        '  const rowVals = HEADERS.map(h => doc[h] !== undefined ? doc[h] : "");',
+        '  for (let i = 1; i < rows.length; i++) {',
+        '    if (String(rows[i][0]) === String(doc.id)) {',
+        '      sh.getRange(i + 1, 1, 1, HEADERS.length).setValues([rowVals]);',
+        '      return;',
+        '    }',
+        '  }',
+        '  sh.appendRow(rowVals);',
+        '}',
+        '',
+        'function deleteDoc_(sh, id) {',
+        '  const rows = sh.getDataRange().getValues();',
+        '  for (let i = rows.length - 1; i >= 1; i--) {',
+        '    if (String(rows[i][0]) === String(id)) {',
+        '      sh.deleteRow(i + 1);',
+        '    }',
+        '  }',
+        '}',
+        '',
+        'function handleGeminiOcr_(base64Img, mimeType, extractSubjectOnly) {',
+        '  const key = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
+        '  if (!key) return jsonOut_({ ok: false, ocrConfigured: false, error: "Missing GEMINI_API_KEY in Script Properties" });',
+        '  const prompt = extractSubjectOnly',
+        '    ? "Extract ONLY the Khmer/English text between \\"កម្មវត្ថុ ៖\\" and \\"។\\". Omit the prefix and ending period. Plain text only."',
+        '    : "Extract all Khmer and English text accurately as plain text only.";',
+        '  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);',
+        '  const payload = {',
+        '    contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64Img } }] }],',
+        '    generationConfig: { temperature: 0.1 }',
+        '  };',
+        '  const res = UrlFetchApp.fetch(url, {',
+        '    method: "post",',
+        '    contentType: "application/json",',
+        '    payload: JSON.stringify(payload),',
+        '    muteHttpExceptions: true',
+        '  });',
+        '  const data = JSON.parse(res.getContentText() || "{}");',
+        '  const text = (data.candidates && data.candidates[0] && data.candidates[0].content.parts[0].text) || "";',
+        '  if (!text) return jsonOut_({ ok: false, error: (data.error && data.error.message) || "Empty OCR response" });',
+        '  return jsonOut_({ ok: true, text: text.trim() });',
+        '}',
+        '',
+        'function handleTelegramSend_(body) {',
+        '  const props = PropertiesService.getScriptProperties();',
+        '  const token = body.botToken || props.getProperty("TELEGRAM_BOT_TOKEN");',
+        '  const chatId = body.chatId || props.getProperty("TELEGRAM_CHAT_ID");',
+        '  if (!token || !chatId) return jsonOut_({ ok: false, error: "Missing Telegram Bot Token or Chat ID" });',
+        '  const payload = { chat_id: chatId, text: body.text || "" };',
+        '  if (body.messageThreadId) payload.message_thread_id = Number(body.messageThreadId) || body.messageThreadId;',
+        '  const res = UrlFetchApp.fetch("https://api.telegram.org/bot" + encodeURIComponent(token) + "/sendMessage", {',
+        '    method: "post",',
+        '    contentType: "application/json",',
+        '    payload: JSON.stringify(payload),',
+        '    muteHttpExceptions: true',
+        '  });',
+        '  const data = JSON.parse(res.getContentText() || "{}");',
+        '  return jsonOut_({ ok: !!data.ok, error: data.description || "" });',
+        '}'
+      ];
+      return lines.join('\n');
+    }
+
+    function copyCodeGs() {
+      copyTextToClipboard(buildCodeGsSource(), 'បានចម្លងកូដ Code.gs រួចរាល់!');
+    }
+
+    // =========================================================================
+    // 13. CONFIRMATION MODAL & RESET SAMPLE DATA
+    // =========================================================================
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      confirmPendingAction = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmPendingAction = null;
+    }
+
+    function runConfirmCallback() {
+      const fn = confirmPendingAction;
+      closeConfirmModal();
+      if (typeof fn === 'function') fn();
+    }
+
+    function requestResetSampleData() {
+      openConfirmModal(
+        'ស្តារទិន្នន័យគំរូ 9 ឯកសារ?',
+        'ទិន្នន័យបច្ចុប្បន្នក្នុងឧបករណ៍នឹងត្រូវជំនួសដោយទិន្នន័យដើមទាំង ៩ ពី CGMC_Doc / OutgoingDocs។',
+        () => {
+          documents = SEED_DOCUMENTS.map(d => ({ ...d }));
+          selectedDocIds.clear();
+          saveDocuments();
+          renderHomeView();
+          if (currentView === 'stats') renderStatsView();
+          showToast('បានស្តារទិន្នន័យគំរូទាំង ៩ ឯកសារឡើងវិញរួចរាល់', 'success');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 14. INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      mountStyle03Icons();
+      loadDocuments();
+      loadWebhookConfig();
+
+      const ocrDateEl = document.getElementById('ocrDocDate');
+      if (ocrDateEl) ocrDateEl.value = getTodayIso();
+
+      const codePre = document.getElementById('codeGsDisplay');
+      if (codePre) codePre.textContent = buildCodeGsSource();
+
+      initOcrCanvasEvents();
+      renderDeptBuilder('ocr');
+      renderWorkflowBtns('ocr');
+      switchView('home');
+    });
+  </script>
+</body>
+</html>
