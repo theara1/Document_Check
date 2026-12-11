@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CGMC តាមដានឯកសារចេញ — Outgoing Document Tracker</title>
 
+  <!-- Browser Tab Icon (Style 03: Outlined Duotone Outgoing Document Favicon) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23EBF0FF'/%3E%3Crect x='14' y='12' width='28' height='36' rx='6' fill='%23FFFFFF' stroke='%232A3459' stroke-width='3'/%3E%3Cpath d='M21 23H35M21 31H35M21 39H29' stroke='%237492F8' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='43' r='13' fill='%237492F8' stroke='%232A3459' stroke-width='3'/%3E%3Cpath d='M43 49V37M38 42L43 37L48 42' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='16' r='5' fill='%23EC528B' stroke='%232A3459' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='16' fill='%23EBF0FF'/%3E%3Crect x='14' y='12' width='28' height='36' rx='6' fill='%23FFFFFF' stroke='%232A3459' stroke-width='3'/%3E%3Cpath d='M21 23H35M21 31H35M21 39H29' stroke='%237492F8' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='43' r='13' fill='%237492F8' stroke='%232A3459' stroke-width='3'/%3E%3Cpath d='M43 49V37M38 42L43 37L48 42' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='16' r='5' fill='%23EC528B' stroke='%232A3459' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#CEFA49" />
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -421,6 +426,17 @@
               </span>
             </button>
 
+            <button type="button" id="deskNav-api" onclick="switchView('api')"
+              class="w-full px-3.5 py-2.5 rounded-[20px] flex items-center justify-between gap-3 transition">
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-ink text-limeBright shrink-0 flex items-center justify-center shadow-sm">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </span>
+                <span class="text-[13.5px] font-semibold truncate">API ទទួលលេខលិខិត</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">រួចរាល់</span>
+            </button>
+
             <button type="button" id="deskNav-webhook" onclick="switchView('webhook')"
               class="w-full px-3.5 py-2.5 rounded-[20px] flex items-center justify-between gap-3 transition">
               <span class="flex items-center gap-3 min-w-0">
@@ -498,13 +514,19 @@
                   <circle cx="11" cy="11" r="7.5"/>
                   <path d="m20 20-3.8-3.8"/>
                 </svg>
-                <input type="text" id="homeSearchInput" oninput="renderHomeView()"
-                  placeholder="ស្វែងរកតាម លេខលិខិត កម្មវត្ថុ នាយកដ្ឋាន ឬកំណត់ចំណាំ..."
-                  class="w-full pl-10 pr-8 py-2.5 rounded-full bg-white text-xs sm:text-[13px] text-ink placeholder-mutedInk focus:outline-none focus:ring-2 focus:ring-ink/15 transition" />
-                <button type="button" id="homeSearchClearBtn" onclick="clearHomeSearch()"
-                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-black/10 hover:bg-ink hover:text-white text-ink flex items-center justify-center text-[10px] transition">
-                  ✕
-                </button>
+                <input type="text" id="homeSearchInput" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="renderHomeView()"
+                  placeholder="ស្វែងរកតាម លេខលិខិត (123) ឬប្តូរជាអក្សរ..."
+                  class="w-full pl-10 pr-20 py-2.5 rounded-full bg-white text-xs sm:text-[13px] text-ink tnum placeholder-mutedInk focus:outline-none focus:ring-2 focus:ring-ink/15 transition" />
+                <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                  <button type="button" id="homeSearchClearBtn" onclick="clearHomeSearch()"
+                    class="hidden w-5 h-5 rounded-full bg-black/10 hover:bg-ink hover:text-white text-ink flex items-center justify-center text-[10px] transition">
+                    ✕
+                  </button>
+                  <button type="button" id="homeSearchKbToggle" onclick="toggleSearchKeyboardMode()" title="ប្តូរក្តារចុច លេខ / អក្សរ"
+                    class="px-2 py-1 rounded-full bg-limeSoft hover:bg-limeBright text-ink text-[10.5px] font-bold tnum transition">
+                    123
+                  </button>
+                </div>
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
@@ -871,6 +893,140 @@
         </section>
 
         <!-- ================================================================= -->
+        <!-- VIEW 3.5: API ទទួលលេខលិខិតពីប្រព័ន្ធផ្សេង (DOCFLOW AI RECEIVER)  -->
+        <!-- ================================================================= -->
+        <section id="view-api" class="hidden view-enter space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div class="flex items-center gap-3">
+              <span class="icon-slot-api w-11 h-11 shrink-0 flex items-center justify-center"></span>
+              <div>
+                <h2 class="text-lg font-bold text-ink leading-tight">API ទទួលលេខលិខិតពីប្រព័ន្ធផ្សេង</h2>
+                <p class="text-xs text-mutedInk">ទទួល <code class="tnum font-semibold text-ink">doc_number</code> ពី DocFlow AI រួចកត់ត្រា &amp; ប្តូរលំហូរជា «រួចរាល់» ស្វ័យប្រវត្តិ</p>
+              </div>
+            </div>
+            <span id="apiStatusPill" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+              DocFlow AI Compatible
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Left Column: Live Receiver Simulator / Batch Update (7 cols) -->
+            <div class="lg:col-span-7 doc-event-card p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2 border-b border-black/5 pb-2.5">
+                <div>
+                  <h3 class="text-sm font-bold text-ink">ទទួលលេខលិខិត &amp; ប្តូរលំហូរជា «រួចរាល់» ផ្ទាល់</h3>
+                  <p class="text-[11px] text-mutedInk">បញ្ចូលលេខលិខិត (ឧ. 2093, 2103, ២១២៤) ឬបិទភ្ជាប់ JSON ពី DocFlow AI</p>
+                </div>
+                <button type="button" onclick="fillSampleDocFlowPayload()"
+                  class="px-3 py-1 rounded-full bg-limeSoft hover:bg-limeBright text-ink text-[11px] font-bold shrink-0 transition">
+                  ដាក់គំរូ JSON
+                </button>
+              </div>
+
+              <div class="space-y-2">
+                <textarea id="apiDocInput" rows="4" oninput="previewApiIncomingDocs()"
+                  placeholder='ឧ. 2093, 2103 ឬ JSON: {"doc_number":"2093","source_module":"DocFlow AI"}'
+                  class="w-full p-3.5 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15"></textarea>
+
+                <!-- Live Matching Preview -->
+                <div id="apiMatchPreviewBox" class="hidden p-3 rounded-2xl bg-[#F5F6F8] border border-black/[0.05] space-y-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-1.5" id="apiMatchSummaryBadges"></div>
+                  <div id="apiMatchListChips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnRunApiMarkDone" onclick="executeApiMarkDone()"
+                  class="flex-1 py-3 px-4 rounded-full bg-ink hover:bg-black/85 text-limeBright text-xs font-bold transition">
+                  ✓ ទទួលលេខលិខិត &amp; ប្តូរជា «រួចរាល់»
+                </button>
+                <button type="button" onclick="clearApiInput()"
+                  class="px-4 py-3 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold transition">
+                  សម្អាត
+                </button>
+              </div>
+
+              <!-- Live JSON Response Box -->
+              <div id="apiResponseWrap" class="hidden space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-ink">JSON Response (ឆ្លើយតបទៅប្រព័ន្ធផ្ញើ)</span>
+                  <button type="button" onclick="copyApiResponseJson()" class="text-[11px] font-semibold text-mutedInk hover:text-ink">ចម្លង JSON</button>
+                </div>
+                <pre id="apiResponsePre" class="p-3 rounded-2xl bg-[#161E29] text-limeBright text-[11px] tnum overflow-x-auto leading-relaxed"></pre>
+              </div>
+            </div>
+
+            <!-- Right Column: Endpoint URL & Secret API Key for DocFlow AI (5 cols) -->
+            <div class="lg:col-span-5 doc-event-card p-4 sm:p-5 space-y-3.5">
+              <div>
+                <h3 class="text-sm font-bold text-ink">ការតភ្ជាប់ពី DocFlow AI / ប្រព័ន្ធផ្សេង</h3>
+                <p class="text-[11px] text-mutedInk mt-0.5">ប្រើ Web App URL តែមួយជាមួយ <code class="tnum font-semibold text-ink">Code.gs v2.2</code></p>
+              </div>
+
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-ink mb-1">SECRET_API_KEY (ស្រេចចិត្ត — ការពារសុវត្ថិភាព)</label>
+                  <div class="flex gap-1.5">
+                    <input type="text" id="cfgReceiverApiKey" oninput="saveReceiverApiKey(true)" placeholder="ទុកទំនេរ ឬបង្កើតកូដសម្ងាត់..."
+                      class="flex-1 px-3 py-2 rounded-2xl bg-[#ECEAE5]/75 text-xs text-ink tnum focus:outline-none focus:bg-white focus:ring-2 focus:ring-ink/15" />
+                    <button type="button" onclick="generateReceiverApiKey()"
+                      class="px-3 py-2 rounded-full bg-ink text-white text-[11px] font-semibold shrink-0 hover:bg-black/80 transition">
+                      បង្កើត Key
+                    </button>
+                  </div>
+                  <p class="text-[10.5px] text-mutedInk mt-1">បើដាក់ Key ត្រូវកំណត់ <code class="tnum font-semibold text-ink">SECRET_API_KEY</code> ដូចគ្នាក្នុង Code.gs ឬ Script Properties (<code class="tnum font-semibold text-ink">API_KEY</code>)</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-ink mb-1">Receiver Endpoint URL (សម្រាប់ដាក់ក្នុង DocFlow AI)</label>
+                  <div class="p-2.5 rounded-2xl bg-[#F5F6F8] border border-black/[0.06] text-[11px] tnum text-ink break-all" id="apiEndpointPreview">
+                    សូមដាក់ Google Apps Script URL ក្នុងផ្ទាំង «Webhook &amp; ការកំណត់» ជាមុនសិន
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5 mt-2">
+                    <button type="button" onclick="copyReceiverEndpoint()"
+                      class="py-2 px-3 rounded-full bg-limeBright hover:bg-[#c0f030] text-ink text-xs font-bold transition">
+                      ចម្លង Endpoint URL
+                    </button>
+                    <button type="button" onclick="copyDocFlowPayloadSample()"
+                      class="py-2 px-3 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold transition">
+                      ចម្លង JSON គំរូ
+                    </button>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-limeSoft/45 border border-black/[0.05] text-[11px] text-ink/85 leading-relaxed space-y-1">
+                  <p class="font-bold text-ink">ដំណើរការស្វ័យប្រវត្តិពេល DocFlow AI ផ្ញើមក៖</p>
+                  <p>១. ផ្ទៀងផ្ទាត់ <code class="tnum font-semibold">api_key</code> / <code class="tnum font-semibold">_api_key</code></p>
+                  <p>២. កត់ត្រាចូលតារាង <code class="tnum font-semibold">Received_Doc_Numbers</code></p>
+                  <p>៣. ស្វែងរក <code class="tnum font-semibold">doc_number</code> ក្នុង <code class="tnum font-semibold">OutgoingDocs</code> រួចប្តូរលំហូរជា <strong>«រួចរាល់»</strong> ភ្លាមៗ</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Full-Width Card: Received Doc Numbers History -->
+            <div class="lg:col-span-12 doc-event-card p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-ink">ប្រវត្តិលេខលិខិតដែលបានទទួល (<span class="tnum">Received_Doc_Numbers</span>)</h3>
+                  <p class="text-[11px] text-mutedInk">បង្ហាញលេខលិខិតដែលបានផ្ញើចូល និងលទ្ធផលបច្ចុប្បន្នភាពលំហូរ «រួចរាល់»</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="pullReceivedLogsFromSheet()"
+                    class="px-3.5 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-semibold transition">
+                    ទាញប្រវត្តិពី Sheet
+                  </button>
+                  <button type="button" onclick="clearLocalApiLogs()"
+                    class="px-3 py-1.5 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-xs font-semibold transition">
+                    សម្អាត
+                  </button>
+                </div>
+              </div>
+              <div id="apiLogsContainer" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
         <!-- VIEW 4: WEBHOOK & កំណត់ (GOOGLE SHEETS, TELEGRAM, GEMINI, CODE.GS) -->
         <!-- ================================================================= -->
         <section id="view-webhook" class="hidden view-enter space-y-4">
@@ -1093,8 +1249,8 @@
             <div class="doc-event-card p-4 sm:p-5 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-bold text-ink">កូដ Google Apps Script (Code.gs v2.0)</h3>
-                  <p class="text-[11px] text-mutedInk">គាំទ្រ Read/Write/Update/Delete ទាំង POST និង JSONP Fallback</p>
+                  <h3 class="text-sm font-bold text-ink">កូដ Google Apps Script (Code.gs v2.2)</h3>
+                  <p class="text-[11px] text-mutedInk">គាំទ្រ CRUD + ទទួលលេខលិខិតពី DocFlow AI ប្តូរលំហូរ «រួចរាល់»</p>
                 </div>
                 <button type="button" onclick="copyCodeGs()"
                   class="px-3.5 py-2 rounded-full bg-ink text-white text-xs font-semibold shrink-0">
@@ -1162,28 +1318,34 @@
   </div>
 
   <!-- ==================== MOBILE FLOATING BOTTOM NAV (< 960px) ==================== -->
-  <div class="desk:hidden fixed bottom-4 inset-x-3 z-30 flex items-center justify-center pointer-events-none">
-    <nav class="pointer-events-auto bg-white/95 backdrop-blur-md border border-black/[0.06] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.22)] rounded-full p-1.5 flex items-center gap-1.5" aria-label="ការរុករកទូរស័ព្ទ">
+  <div class="desk:hidden fixed bottom-4 inset-x-2 z-30 flex items-center justify-center pointer-events-none">
+    <nav class="pointer-events-auto bg-white/95 backdrop-blur-md border border-black/[0.06] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.22)] rounded-full p-1.5 flex items-center gap-1 max-w-full overflow-x-auto no-scrollbar" aria-label="ការរុករកទូរស័ព្ទ">
       <button type="button" id="mobNav-home" onclick="switchView('home')"
-        class="h-11 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        class="h-11 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0 transition">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>ឯកសារ</span>
       </button>
 
       <button type="button" id="mobNav-ocr" onclick="switchView('ocr')"
-        class="h-11 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        class="h-11 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0 transition">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
         <span>OCR</span>
       </button>
 
       <button type="button" id="mobNav-stats" onclick="switchView('stats')"
-        class="h-11 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        class="h-11 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0 transition">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span>ស្ថិតិ</span>
       </button>
 
+      <button type="button" id="mobNav-api" onclick="switchView('api')"
+        class="h-11 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0 transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>API</span>
+      </button>
+
       <button type="button" id="mobNav-webhook" onclick="switchView('webhook')"
-        class="h-11 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+        class="h-11 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0 transition">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>កំណត់</span>
       </button>
@@ -1563,6 +1725,13 @@
         <rect x="13" y="13" width="22" height="22" rx="5" fill="#FFFFFF" stroke="#0F1115" stroke-width="2"/>
         <circle cx="22.5" cy="22.5" r="5" fill="#ECFDAD" stroke="#0F1115" stroke-width="2"/>
         <path d="M26.5 26.5L31 31" stroke="#0F1115" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      api: `<svg class="w-full h-full" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="20" fill="#ECFDF5"/>
+        <rect x="11" y="14" width="26" height="20" rx="5" fill="#FFFFFF" stroke="#0F1115" stroke-width="2"/>
+        <path d="M17 24H27M24 20L28 24L24 28" stroke="#0F1115" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="33" cy="16" r="5" fill="#CEFA49" stroke="#0F1115" stroke-width="1.8"/>
+        <path d="M31 16L32.4 17.4L35.2 14.6" stroke="#0F1115" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`
     };
 
@@ -1579,7 +1748,7 @@
     // =========================================================================
     const STORAGE_KEY_DOCS = 'cgmc_outgoing_docs_v4';
     const STORAGE_KEY_CFG = 'cgmc_webhook_cfg_v4';
-
+    const STORAGE_KEY_API_LOGS = 'cgmc_api_logs_v1';
     const DEFAULT_DEPTS = ['D2', 'D3', 'D4', 'D5', 'DSG', 'Chantha'];
     const WORKFLOW_STAGES = ['នៅ 13F', 'នៅ 14F', 'រួចរាល់'];
 
@@ -1704,9 +1873,10 @@
       tgThreadId: '',
       tgRelay: false,
       useDefaultGeminiKey: true,
-      geminiKey: ''
+      geminiKey: '',
+      receiverApiKey: ''
     };
-
+    let apiLogs = [];
     let currentView = 'home';
     let filterStatus = 'ALL';
     let filterDept = 'ALL';
@@ -2211,6 +2381,7 @@
       setVal('cfgTgThreadId', webhookConfig.tgThreadId);
       setChk('cfgTgRelay', webhookConfig.tgRelay);
       setVal('cfgGeminiKey', webhookConfig.geminiKey);
+      setVal('cfgReceiverApiKey', webhookConfig.receiverApiKey);
       updateGeminiKeyModeUi();
     }
 
@@ -2384,7 +2555,7 @@
     // 5. NAVIGATION & HERO CALENDAR STRIP
     // =========================================================================
     function switchView(viewName) {
-      const validViews = ['home', 'ocr', 'stats', 'webhook'];
+      const validViews = ['home', 'ocr', 'stats', 'api', 'webhook'];
       if (!validViews.includes(viewName)) return;
 
       if (currentView === 'ocr' && viewName !== 'ocr') {
@@ -2408,9 +2579,9 @@
         const mobBtn = document.getElementById(`mobNav-${v}`);
         if (mobBtn) {
           if (v === viewName) {
-            mobBtn.className = 'h-11 px-3.5 rounded-full bg-ink text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm';
+            mobBtn.className = 'h-11 px-2.5 sm:px-3.5 rounded-full bg-ink text-white text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0 transition shadow-sm';
           } else {
-            mobBtn.className = 'h-11 px-3.5 rounded-full text-mutedInk hover:text-ink text-xs font-semibold flex items-center gap-1.5 transition';
+            mobBtn.className = 'h-11 px-2.5 sm:px-3.5 rounded-full text-mutedInk hover:text-ink text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0 transition';
           }
         }
       });
@@ -2422,6 +2593,7 @@
         renderWorkflowBtns('ocr');
       }
       if (viewName === 'stats') renderStatsView();
+      if (viewName === 'api') renderApiView();
       if (viewName === 'webhook') {
         syncConfigInputs();
         updateSyncIndicators();
@@ -2573,6 +2745,28 @@
       const input = document.getElementById('homeSearchInput');
       if (input) input.value = '';
       renderHomeView();
+    }
+
+    function toggleSearchKeyboardMode() {
+      const input = document.getElementById('homeSearchInput');
+      const btn = document.getElementById('homeSearchKbToggle');
+      if (!input || !btn) return;
+      const isNumeric = input.getAttribute('inputmode') === 'numeric';
+      if (isNumeric) {
+        input.setAttribute('inputmode', 'text');
+        input.removeAttribute('pattern');
+        input.placeholder = 'ស្វែងរកតាម កម្មវត្ថុ នាយកដ្ឋាន ឬកំណត់ចំណាំ...';
+        btn.textContent = 'អក្សរ';
+        btn.className = 'px-2 py-1 rounded-full bg-[#ECEAE5] hover:bg-black/10 text-ink text-[10.5px] font-bold transition';
+      } else {
+        input.setAttribute('inputmode', 'numeric');
+        input.setAttribute('pattern', '[0-9]*');
+        input.placeholder = 'ស្វែងរកតាម លេខលិខិត (123) ឬប្តូរជាអក្សរ...';
+        btn.textContent = '123';
+        btn.className = 'px-2 py-1 rounded-full bg-limeSoft hover:bg-limeBright text-ink text-[10.5px] font-bold tnum transition';
+      }
+      input.blur();
+      setTimeout(() => input.focus(), 40);
     }
 
     function onDateFilterChange() {
@@ -4280,7 +4474,8 @@
         tgThreadId: getVal('cfgTgThreadId'),
         tgRelay: getChk('cfgTgRelay'),
         useDefaultGeminiKey: webhookConfig.useDefaultGeminiKey !== false,
-        geminiKey: getVal('cfgGeminiKey')
+        geminiKey: getVal('cfgGeminiKey'),
+        receiverApiKey: getVal('cfgReceiverApiKey') || webhookConfig.receiverApiKey || ''
       };
 
       if (webhookConfig.sheetUrl !== prevUrl) {
@@ -4296,6 +4491,7 @@
       updateGeminiKeyModeUi();
       updateSyncIndicators();
       updateOcrEngineBadge();
+      if (currentView === 'api') renderApiView();
       if (!silent) showToast('បានរក្សាទុកការកំណត់ Webhook រួចរាល់', 'success');
     }
 
@@ -4610,11 +4806,15 @@
     }
 
     function buildCodeGsSource() {
+      const secretKeyVal = String(webhookConfig.receiverApiKey || '').replace(/"/g, '\\"');
       const lines = [
-        'const SCRIPT_VERSION = "2.0-CRUD-JSONP";',
+        'const SCRIPT_VERSION = "2.2-DOCFLOW-RECEIVER";',
         'const SPREADSHEET_ID = "1VHI2bH63FpNxd93rORfw8Z3a-DI39adPwYTOmqVY6us";',
         'const DEFAULT_SHEET = "OutgoingDocs";',
+        'const TARGET_RECEIVER_SHEET = "Received_Doc_Numbers";',
+        `const SECRET_API_KEY = "${secretKeyVal}"; // ដាក់លេខសម្ងាត់បើចង់ការពារ (ឬកំណត់ API_KEY ក្នុង Script Properties)`,
         'const HEADERS = ["id", "docNumber", "subject", "department", "status", "date", "notes", "createdAt", "updatedAt"];',
+        'const RECEIVED_HEADERS = ["Received_At", "Doc_Number", "Doc_Date", "Department", "Source_Module", "Subject", "Filename", "Match_Status"];',
         '',
         '// Optional fallback keys (Recommended: set in Project Settings > Script Properties instead)',
         'const FALLBACK_GEMINI_KEY = "";',
@@ -4624,6 +4824,14 @@
         'function getProp_(name, fallbackVal) {',
         '  const v = PropertiesService.getScriptProperties().getProperty(name);',
         '  return (v && String(v).trim()) || (fallbackVal && String(fallbackVal).trim()) || "";',
+        '}',
+        '',
+        'function normalizeDocNum_(val) {',
+        '  const kh = "០១២៣៤៥៦៧៨៩";',
+        '  return String(val || "")',
+        '    .replace(/[០-៩]/g, ch => String(kh.indexOf(ch)))',
+        '    .replace(/^#+/, "")',
+        '    .trim();',
         '}',
         '',
         'function getSpreadsheet_() {',
@@ -4643,6 +4851,18 @@
         '  let sh = ss.getSheetByName(name);',
         '  if (!sh) sh = ss.insertSheet(name);',
         '  ensureHeaders_(sh);',
+        '  return sh;',
+        '}',
+        '',
+        'function getReceiverSheet_() {',
+        '  const ss = getSpreadsheet_();',
+        '  let sh = ss.getSheetByName(TARGET_RECEIVER_SHEET);',
+        '  if (!sh) {',
+        '    sh = ss.insertSheet(TARGET_RECEIVER_SHEET);',
+        '    sh.appendRow(RECEIVED_HEADERS);',
+        '    sh.getRange(1, 1, 1, RECEIVED_HEADERS.length).setFontWeight("bold").setBackground("#312e81").setFontColor("#ffffff");',
+        '    sh.setFrozenRows(1);',
+        '  }',
         '  return sh;',
         '}',
         '',
@@ -4696,6 +4916,98 @@
         '    }',
         '  }',
         '  return params;',
+        '}',
+        '',
+        '// External System Receiver (DocFlow AI + Mark Done by doc_number)',
+        'function handleExternalReceiver_(data, e, cb) {',
+        '  const expectedKey = getProp_("API_KEY", SECRET_API_KEY);',
+        '  const providedKey = ((e && e.parameter && (e.parameter.api_key || e.parameter.apiKey)) || data._api_key || data.api_key || data.apiKey || "").trim();',
+        '  if (expectedKey && providedKey !== expectedKey) {',
+        '    return jsonOut_({ ok: false, status: "unauthorized", message: "Invalid API Key" }, cb);',
+        '  }',
+        '',
+        '  // Collect 1 or multiple doc numbers from DocFlow AI payload',
+        '  let rawList = [];',
+        '  if (Array.isArray(data.doc_numbers)) rawList = rawList.concat(data.doc_numbers);',
+        '  if (Array.isArray(data.docNumbers)) rawList = rawList.concat(data.docNumbers);',
+        '  if (data.doc_number !== undefined && data.doc_number !== "") rawList.push(data.doc_number);',
+        '  if (data.docNumber !== undefined && data.docNumber !== "") rawList.push(data.docNumber);',
+        '  const nums = rawList',
+        '    .flatMap(v => String(v || "").split(/[,;\\n]+/))',
+        '    .map(normalizeDocNum_)',
+        '    .filter(Boolean);',
+        '',
+        '  if (nums.length === 0) {',
+        '    return jsonOut_({ ok: false, status: "error", message: "Missing doc_number" }, cb);',
+        '  }',
+        '',
+        '  const lock = LockService.getScriptLock();',
+        '  lock.waitLock(15000);',
+        '  try {',
+        '    const outSheet = getSheet_(data.sheetTab);',
+        '    const recvSheet = getReceiverSheet_();',
+        '    const rows = outSheet.getDataRange().getValues();',
+        '    const head = rows.length > 0 ? rows[0].map(h => String(h || "").trim()) : HEADERS;',
+        '    const colDocNum = Math.max(0, head.indexOf("docNumber"));',
+        '    const colStatus = head.indexOf("status") >= 0 ? head.indexOf("status") : 4;',
+        '    const colUpdated = head.indexOf("updatedAt") >= 0 ? head.indexOf("updatedAt") : 8;',
+        '    const nowIso = new Date().toISOString();',
+        '',
+        '    const updatedNumbers = [];',
+        '    const alreadyDoneNumbers = [];',
+        '    const notFoundNumbers = [];',
+        '',
+        '    nums.forEach(targetNum => {',
+        '      let foundAny = false;',
+        '      let changedAny = false;',
+        '      for (let i = 1; i < rows.length; i++) {',
+        '        const cellNum = normalizeDocNum_(rows[i][colDocNum]);',
+        '        if (cellNum && cellNum === targetNum) {',
+        '          foundAny = true;',
+        '          const curStatus = String(rows[i][colStatus] || "").trim();',
+        '          if (curStatus !== "រួចរាល់") {',
+        '            outSheet.getRange(i + 1, colStatus + 1).setNumberFormat("@").setValue("រួចរាល់");',
+        '            outSheet.getRange(i + 1, colUpdated + 1).setNumberFormat("@").setValue(nowIso);',
+        '            rows[i][colStatus] = "រួចរាល់";',
+        '            changedAny = true;',
+        '          }',
+        '        }',
+        '      }',
+        '      let matchLabel = "មិនមានក្នុងបញ្ជី";',
+        '      if (changedAny) {',
+        '        updatedNumbers.push(targetNum);',
+        '        matchLabel = "បានប្តូរជា រួចរាល់";',
+        '      } else if (foundAny) {',
+        '        alreadyDoneNumbers.push(targetNum);',
+        '        matchLabel = "រួចរាល់ស្រាប់";',
+        '      } else {',
+        '        notFoundNumbers.push(targetNum);',
+        '      }',
+        '      recvSheet.appendRow([',
+        '        new Date(),',
+        '        targetNum,',
+        '        data.doc_date || "",',
+        '        data.department || "",',
+        '        data.source_module || "External API",',
+        '        data.subject || "",',
+        '        data.filename || "",',
+        '        matchLabel',
+        '      ]);',
+        '    });',
+        '',
+        '    SpreadsheetApp.flush();',
+        '    return jsonOut_({',
+        '      ok: true,',
+        '      status: "ok",',
+        '      received_doc_number: nums.join(", "),',
+        '      updatedCount: updatedNumbers.length,',
+        '      updatedNumbers: updatedNumbers,',
+        '      alreadyDoneCount: alreadyDoneNumbers.length,',
+        '      notFoundNumbers: notFoundNumbers',
+        '    }, cb);',
+        '  } finally {',
+        '    lock.releaseLock();',
+        '  }',
         '}',
         '',
         'function verifyGeminiKey_(apiKey) {',
@@ -4797,6 +5109,26 @@
         '      return jsonOut_(out, cb);',
         '    }',
         '',
+        '    if (action === "markDoneByDocNumber" || params.doc_number || body.doc_number) {',
+        '      return handleExternalReceiver_(body, e, cb);',
+        '    }',
+        '',
+        '    if (action === "listReceived") {',
+        '      const rsh = getReceiverSheet_();',
+        '      const rRows = rsh.getDataRange().getValues();',
+        '      const logs = rRows.length <= 1 ? [] : rRows.slice(1).reverse().slice(0, 50).map(r => ({',
+        '        receivedAt: r[0] instanceof Date ? r[0].toISOString() : String(r[0] || ""),',
+        '        docNumber: String(r[1] || ""),',
+        '        docDate: r[2] instanceof Date ? Utilities.formatDate(r[2], Session.getScriptTimeZone(), "yyyy-MM-dd") : String(r[2] || ""),',
+        '        department: String(r[3] || ""),',
+        '        sourceModule: String(r[4] || ""),',
+        '        subject: String(r[5] || ""),',
+        '        filename: String(r[6] || ""),',
+        '        matchStatus: String(r[7] || "")',
+        '      }));',
+        '      return jsonOut_({ ok: true, logs: logs }, cb);',
+        '    }',
+        '',
         '    if (action === "upsert" || action === "delete" || action === "syncAll" || action === "syncChunk") {',
         '      return handleCrudAction_(body, cb);',
         '    }',
@@ -4821,7 +5153,7 @@
         '      });',
         '    return jsonOut_({ ok: true, version: SCRIPT_VERSION, docs: docs }, cb);',
         '  } catch (err) {',
-        '    return jsonOut_({ ok: false, error: String(err) }, cb);',
+        '    return jsonOut_({ ok: false, status: "error", message: String(err), error: String(err) }, cb);',
         '  }',
         '}',
         '',
@@ -4829,6 +5161,10 @@
         '  try {',
         '    const body = parsePayload_(e);',
         '    const action = String(body.action || "").trim();',
+        '    // Direct compatibility with DocFlow AI Receiver payload (no action field required)',
+        '    if (action === "markDoneByDocNumber" || (!action && (body.doc_number !== undefined || body.docNumber !== undefined || body.doc_numbers || body.docNumbers))) {',
+        '      return handleExternalReceiver_(body, e, "");',
+        '    }',
         '    if (action === "ocr") {',
         '      return handleGeminiOcr_(body.imageBase64, body.mimeType || "image/jpeg", !!body.extractSubjectOnly, body.apiKey || "");',
         '    }',
@@ -4837,7 +5173,7 @@
         '    }',
         '    return handleCrudAction_(body, "");',
         '  } catch (err) {',
-        '    return jsonOut_({ ok: false, error: String(err) }, "");',
+        '    return jsonOut_({ ok: false, status: "error", message: String(err), error: String(err) }, "");',
         '  }',
         '}',
         '',
@@ -4868,7 +5204,6 @@
         '  let deleted = 0;',
         '  for (let i = rows.length - 1; i >= 1; i--) {',
         '    if (String(rows[i][0] || "").trim() === targetId) {',
-        '      // Avoid Apps Script crash when deleting the only remaining non-frozen row',
         '      if (sh.getMaxRows() <= 2) {',
         '        sh.getRange(i + 1, 1, 1, Math.max(HEADERS.length, sh.getLastColumn())).clearContent();',
         '      } else {',
@@ -4937,7 +5272,397 @@
     }
 
     function copyCodeGs() {
-      copyTextToClipboard(buildCodeGsSource(), 'បានចម្លងកូដ Code.gs រួចរាល់!');
+      copyTextToClipboard(buildCodeGsSource(), 'បានចម្លងកូដ Code.gs v2.2 រួចរាល់!');
+    }
+
+    // =========================================================================
+    // 12.5 EXTERNAL RECEIVER API (DOCFLOW AI -> AUTO UPDATE STATUS TO "រួចរាល់")
+    // =========================================================================
+    function loadApiLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_API_LOGS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) apiLogs = parsed;
+        }
+      } catch (e) {
+        apiLogs = [];
+      }
+    }
+
+    function saveApiLogs() {
+      try {
+        localStorage.setItem(STORAGE_KEY_API_LOGS, JSON.stringify(apiLogs.slice(0, 60)));
+      } catch (e) {
+        // Ignore storage error
+      }
+    }
+
+    function normalizeKhmerDigits(str) {
+      const kh = '០១២៣៤៥៦៧៨៩';
+      return String(str || '')
+        .replace(/[០-៩]/g, ch => String(kh.indexOf(ch)))
+        .replace(/^#+/, '')
+        .trim();
+    }
+
+    function parseIncomingDocInput(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return { docNumbers: [], meta: {} };
+
+      // Check if user pasted DocFlow AI JSON payload
+      if (text.startsWith('{') || text.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(text);
+          const arr = Array.isArray(parsed) ? parsed : [parsed];
+          const nums = [];
+          let meta = {};
+          arr.forEach(item => {
+            if (typeof item === 'string' || typeof item === 'number') {
+              const n = normalizeKhmerDigits(item);
+              if (n) nums.push(n);
+            } else if (item && typeof item === 'object') {
+              meta = {
+                doc_date: item.doc_date || meta.doc_date || '',
+                department: item.department || meta.department || '',
+                source_module: item.source_module || meta.source_module || 'DocFlow AI',
+                subject: item.subject || meta.subject || '',
+                filename: item.filename || meta.filename || ''
+              };
+              const candidates = [];
+              if (Array.isArray(item.doc_numbers)) candidates.push(...item.doc_numbers);
+              if (Array.isArray(item.docNumbers)) candidates.push(...item.docNumbers);
+              if (item.doc_number !== undefined) candidates.push(item.doc_number);
+              if (item.docNumber !== undefined) candidates.push(item.docNumber);
+              candidates.forEach(c => {
+                String(c || '').split(/[,;\n]+/).forEach(part => {
+                  const n = normalizeKhmerDigits(part);
+                  if (n) nums.push(n);
+                });
+              });
+            }
+          });
+          return { docNumbers: Array.from(new Set(nums)), meta };
+        } catch (e) {
+          // Fall through to plain text parsing
+        }
+      }
+
+      const nums = Array.from(new Set(
+        text.split(/[\s,;|\n]+/)
+          .map(normalizeKhmerDigits)
+          .filter(Boolean)
+      ));
+      return { docNumbers: nums, meta: { source_module: 'Manual API Input' } };
+    }
+
+    function previewApiIncomingDocs() {
+      const raw = document.getElementById('apiDocInput')?.value || '';
+      const box = document.getElementById('apiMatchPreviewBox');
+      const badgesEl = document.getElementById('apiMatchSummaryBadges');
+      const chipsEl = document.getElementById('apiMatchListChips');
+      if (!box || !badgesEl || !chipsEl) return;
+
+      const { docNumbers } = parseIncomingDocInput(raw);
+      if (docNumbers.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const toUpdate = [];
+      const alreadyDone = [];
+      const notFound = [];
+
+      docNumbers.forEach(num => {
+        const matches = documents.filter(d => normalizeKhmerDigits(d.docNumber) === num);
+        if (matches.length === 0) {
+          notFound.push(num);
+        } else if (matches.some(d => normalizeStatus(d.status) !== 'រួចរាល់')) {
+          toUpdate.push(num);
+        } else {
+          alreadyDone.push(num);
+        }
+      });
+
+      badgesEl.innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold tnum">នឹងប្តូរជា រួចរាល់: ${toUpdate.length}</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold tnum">រួចរាល់ស្រាប់: ${alreadyDone.length}</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold tnum">មិនមានក្នុងបញ្ជី: ${notFound.length}</span>
+      `;
+
+      chipsEl.innerHTML = docNumbers.map(num => {
+        if (toUpdate.includes(num)) {
+          return `<span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold tnum">#${escapeHtml(num)} → រួចរាល់</span>`;
+        }
+        if (alreadyDone.includes(num)) {
+          return `<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-[11px] font-bold tnum">✓ #${escapeHtml(num)}</span>`;
+        }
+        return `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-semibold tnum">? #${escapeHtml(num)}</span>`;
+      }).join('');
+
+      box.classList.remove('hidden');
+    }
+
+    function fillSampleDocFlowPayload() {
+      const sampleDoc = documents.find(d => normalizeStatus(d.status) !== 'រួចរាល់') || documents[0];
+      const payload = {
+        doc_number: sampleDoc ? sampleDoc.docNumber : '2093',
+        doc_date: sampleDoc ? sampleDoc.date : getTodayIso(),
+        department: sampleDoc ? sampleDoc.department : 'D2',
+        source_module: 'DocFlow AI',
+        subject: sampleDoc ? (sampleDoc.subject || '').slice(0, 60) : 'សំណើសុំ...',
+        filename: 'outgoing_doc.pdf',
+        _api_key: webhookConfig.receiverApiKey || ''
+      };
+      const el = document.getElementById('apiDocInput');
+      if (el) {
+        el.value = JSON.stringify(payload, null, 2);
+        previewApiIncomingDocs();
+      }
+    }
+
+    function clearApiInput() {
+      const el = document.getElementById('apiDocInput');
+      if (el) el.value = '';
+      document.getElementById('apiMatchPreviewBox')?.classList.add('hidden');
+    }
+
+    async function executeApiMarkDone() {
+      const raw = document.getElementById('apiDocInput')?.value || '';
+      const { docNumbers, meta } = parseIncomingDocInput(raw);
+      if (docNumbers.length === 0) {
+        showToast('សូមបញ្ចូលលេខលិខិត ឬ JSON ពី DocFlow AI ជាមុនសិន', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btnRunApiMarkDone');
+      const prevTxt = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'កំពុងធ្វើបច្ចុប្បន្នភាព...';
+      }
+
+      const nowIso = new Date().toISOString();
+      const updatedNumbers = [];
+      const alreadyDoneNumbers = [];
+      const notFoundNumbers = [];
+
+      docNumbers.forEach(num => {
+        const matches = documents.filter(d => normalizeKhmerDigits(d.docNumber) === num);
+        let matchStatus = 'មិនមានក្នុងបញ្ជី';
+        if (matches.length === 0) {
+          notFoundNumbers.push(num);
+        } else {
+          let changed = false;
+          matches.forEach(d => {
+            if (normalizeStatus(d.status) !== 'រួចរាល់') {
+              d.status = 'រួចរាល់';
+              d.updatedAt = nowIso;
+              changed = true;
+            }
+          });
+          if (changed) {
+            updatedNumbers.push(num);
+            matchStatus = 'បានប្តូរជា រួចរាល់';
+          } else {
+            alreadyDoneNumbers.push(num);
+            matchStatus = 'រួចរាល់ស្រាប់';
+          }
+        }
+
+        apiLogs.unshift({
+          receivedAt: nowIso,
+          docNumber: num,
+          docDate: meta.doc_date || getTodayIso(),
+          department: meta.department || (matches[0]?.department || ''),
+          sourceModule: meta.source_module || 'DocFlow AI',
+          subject: meta.subject || (matches[0]?.subject || ''),
+          filename: meta.filename || '',
+          matchStatus
+        });
+      });
+
+      saveDocuments();
+      saveApiLogs();
+      renderHomeView();
+
+      let responseObj = {
+        ok: true,
+        status: 'ok',
+        received_doc_number: docNumbers.join(', '),
+        updatedCount: updatedNumbers.length,
+        updatedNumbers,
+        alreadyDoneCount: alreadyDoneNumbers.length,
+        notFoundNumbers
+      };
+
+      // Also sync to Google Sheets Receiver API if connected
+      if (webhookConfig.sheetUrl) {
+        const sheetRes = await appsScriptWriteAction(webhookConfig.sheetUrl, {
+          action: 'markDoneByDocNumber',
+          sheetTab: webhookConfig.sheetTab || 'OutgoingDocs',
+          doc_numbers: docNumbers,
+          doc_number: docNumbers[0] || '',
+          doc_date: meta.doc_date || getTodayIso(),
+          department: meta.department || '',
+          source_module: meta.source_module || 'DocFlow AI',
+          subject: meta.subject || '',
+          filename: meta.filename || '',
+          _api_key: webhookConfig.receiverApiKey || ''
+        });
+        if (sheetRes && sheetRes.ok) {
+          responseObj = { ...responseObj, ...sheetRes, syncedToSheet: true };
+        } else if (sheetRes && sheetRes.error) {
+          responseObj.sheetWarning = sheetRes.error;
+        }
+      }
+
+      const respWrap = document.getElementById('apiResponseWrap');
+      const respPre = document.getElementById('apiResponsePre');
+      if (respWrap && respPre) {
+        respPre.textContent = JSON.stringify(responseObj, null, 2);
+        respWrap.classList.remove('hidden');
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = prevTxt;
+      }
+
+      previewApiIncomingDocs();
+      renderApiLogsList();
+      showToast(
+        updatedNumbers.length > 0
+          ? `បានប្តូរ ${updatedNumbers.length} ឯកសារទៅ «រួចរាល់» រួចរាល់!`
+          : 'បានកត់ត្រាការទទួលលេខលិខិត (មិនមានឯកសារថ្មីត្រូវប្តូរទេ)',
+        updatedNumbers.length > 0 ? 'success' : 'info'
+      );
+    }
+
+    function copyApiResponseJson() {
+      const txt = document.getElementById('apiResponsePre')?.textContent || '';
+      if (txt) copyTextToClipboard(txt, 'បានចម្លង JSON Response');
+    }
+
+    function getReceiverEndpointUrl() {
+      const check = validateAppsScriptUrl(webhookConfig.sheetUrl);
+      if (!check.valid) return '';
+      if (!webhookConfig.receiverApiKey) return check.url;
+      const sep = check.url.includes('?') ? '&' : '?';
+      return `${check.url}${sep}api_key=${encodeURIComponent(webhookConfig.receiverApiKey)}`;
+    }
+
+    function generateReceiverApiKey() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      let key = 'CGMC_';
+      for (let i = 0; i < 20; i++) {
+        key += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const el = document.getElementById('cfgReceiverApiKey');
+      if (el) el.value = key;
+      saveReceiverApiKey(false);
+    }
+
+    function saveReceiverApiKey(silent = false) {
+      webhookConfig.receiverApiKey = (document.getElementById('cfgReceiverApiKey')?.value || '').trim();
+      try {
+        localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(webhookConfig));
+      } catch (e) {
+        // Ignore storage error
+      }
+      const codePre = document.getElementById('codeGsDisplay');
+      if (codePre) codePre.textContent = buildCodeGsSource();
+      renderApiView();
+      if (!silent) showToast('បានរក្សាទុក SECRET_API_KEY (សូមចម្លង Code.gs v2.2 ទៅ Deploy)', 'success');
+    }
+
+    function copyReceiverEndpoint() {
+      const url = getReceiverEndpointUrl();
+      if (!url) {
+        showToast('សូមដាក់ Google Apps Script Web App URL ក្នុងផ្ទាំង «Webhook & ការកំណត់» ជាមុនសិន', 'warning');
+        switchView('webhook');
+        return;
+      }
+      copyTextToClipboard(url, 'បានចម្លង Receiver Endpoint URL សម្រាប់ DocFlow AI!');
+    }
+
+    function copyDocFlowPayloadSample() {
+      const payload = {
+        doc_number: '2093',
+        doc_date: getTodayIso(),
+        department: 'D2',
+        source_module: 'DocFlow AI',
+        subject: 'ស្តីពី...',
+        filename: 'document.pdf',
+        _api_key: webhookConfig.receiverApiKey || ''
+      };
+      copyTextToClipboard(JSON.stringify(payload, null, 2), 'បានចម្លង JSON គំរូសម្រាប់ DocFlow AI!');
+    }
+
+    async function pullReceivedLogsFromSheet() {
+      const check = validateAppsScriptUrl(webhookConfig.sheetUrl);
+      if (!check.valid) {
+        showToast('សូមដាក់ Google Apps Script URL ក្នុងផ្ទាំង «Webhook & ការកំណត់» ជាមុនសិន', 'warning');
+        return;
+      }
+      showToast('កំពុងទាញប្រវត្តិពី Received_Doc_Numbers...', 'info');
+      const data = await appsScriptGet(check.url, { action: 'listReceived' });
+      if (data && data.ok && Array.isArray(data.logs)) {
+        apiLogs = data.logs;
+        saveApiLogs();
+        renderApiLogsList();
+        showToast(`ទាញបានប្រវត្តិ ${apiLogs.length} កំណត់ត្រាពី Sheet`, 'success');
+      } else {
+        showToast(`ទាញប្រវត្តិមិនជោគជ័យ៖ ${(data && data.error) || 'សូម Deploy Code.gs v2.2 New version'}`, 'error');
+      }
+    }
+
+    function clearLocalApiLogs() {
+      apiLogs = [];
+      saveApiLogs();
+      renderApiLogsList();
+      showToast('បានសម្អាតប្រវត្តិ API ក្នុងឧបករណ៍', 'info');
+    }
+
+    function renderApiLogsList() {
+      const container = document.getElementById('apiLogsContainer');
+      if (!container) return;
+      if (apiLogs.length === 0) {
+        container.innerHTML = `<p class="text-xs text-mutedInk py-3 text-center">មិនទាន់មានប្រវត្តិលេខលិខិតដែលបានទទួលទេ</p>`;
+        return;
+      }
+      container.innerHTML = apiLogs.slice(0, 25).map(log => {
+        const isDone = String(log.matchStatus || '').includes('រួចរាល់');
+        const badgeCls = isDone
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-rose-100 text-rose-700';
+        const timeStr = (log.receivedAt || '').replace('T', ' ').slice(0, 16);
+        return `
+          <div class="p-3 rounded-2xl bg-[#F5F6F8] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+              <span class="doc-num-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold tnum">#${escapeHtml(log.docNumber)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-white text-ink text-[10.5px] font-semibold border border-black/5">${escapeHtml(log.sourceModule || 'External API')}</span>
+              ${log.department ? `<span class="px-2 py-0.5 rounded-full bg-limeSoft text-ink text-[10.5px] font-bold tnum">${escapeHtml(log.department)}</span>` : ''}
+              <span class="text-[11px] text-mutedInk tnum">${escapeHtml(timeStr)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${badgeCls}">${escapeHtml(log.matchStatus || 'បានទទួល')}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderApiView() {
+      const keyEl = document.getElementById('cfgReceiverApiKey');
+      if (keyEl && document.activeElement !== keyEl) {
+        keyEl.value = webhookConfig.receiverApiKey || '';
+      }
+      const epEl = document.getElementById('apiEndpointPreview');
+      if (epEl) {
+        const url = getReceiverEndpointUrl();
+        epEl.textContent = url || 'សូមដាក់ Google Apps Script URL ក្នុងផ្ទាំង «Webhook & ការកំណត់» ជាមុនសិន';
+      }
+      previewApiIncomingDocs();
+      renderApiLogsList();
     }
 
     // =========================================================================
@@ -4982,6 +5707,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       mountStyle03Icons();
       loadDocuments();
+      loadApiLogs();
       loadWebhookConfig();
 
       const ocrDateEl = document.getElementById('ocrDocDate');
