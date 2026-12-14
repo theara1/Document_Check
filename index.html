@@ -540,7 +540,7 @@
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="lg:pl-64 min-h-screen main-pb-safe">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
 
       <!-- =================================================================== -->
       <!-- MODULE 1: តាមដានឯកសារ ៣ ការិយាល័យ                                 -->
@@ -678,7 +678,7 @@
             <!-- Letter Number & Status -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1.5">
-                <label for="m1-letter-no" class="text-xs font-bold text-mg-ink block">លេខលិខិត (ក្រោយអក្សរ c)</label>
+                <label for="m1-letter-no" class="text-xs font-bold text-mg-ink block">លេខឯកសារ / លេខលិខិត</label>
                 <div class="relative flex items-center">
                   <input id="m1-letter-no" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="ឧ. 1425 (ចុចដើម្បីបើកលេខ 0-9)" onfocus="openNumberKeypad('m1-letter-no')" onclick="openNumberKeypad('m1-letter-no')" oninput="handleLetterNoInput('m1-letter-no')" onkeydown="handleLetterNoKeydown(event)" class="rh-input w-full pl-3.5 pr-10 py-2.5 text-xs font-mono font-bold tracking-wider" />
                   <button type="button" onmousedown="event.preventDefault()" onclick="toggleNumberKeypad('m1-letter-no', event)" title="បើក/បិទក្តារចុចលេខ" class="absolute right-1.5 w-7 h-7 rounded-lg bg-mg-purpleSoft hover:bg-mg-purple text-mg-purple hover:text-white flex items-center justify-center transition">
@@ -860,56 +860,67 @@
                 <option value="នៅ F14">② ការិយាល័យ 14F</option>
                 <option value="រួចរាល់">③ អគ្គលេខាធិការ (រួចរាល់)</option>
               </select>
+              <button type="button" id="iso-density-btn" onclick="toggleIsoCardDensity()" title="ប្តូរទំហំកាត បង្រួម ឬ លម្អិត" class="px-2.5 py-1.5 rounded-xl bg-mg-purpleSoft text-mg-purple hover:bg-mg-purple hover:text-white text-[11px] font-bold inline-flex items-center gap-1 transition shadow-sm">
+                <i data-lucide="rows-3" class="w-3.5 h-3.5"></i>
+                <span id="iso-density-label">បង្រួម (ច្រើន)</span>
+              </button>
               <div class="inline-flex p-0.5 rounded-xl bg-white border border-rh-border text-[11px] font-bold shadow-sm">
                 <button type="button" id="iso-view-btn-board" onclick="setIsoMapView('board')" class="px-2.5 py-1 rounded-lg bg-mg-purple text-white transition">៣ ការិយាល័យ</button>
+                <button type="button" id="iso-view-btn-grid" onclick="setIsoMapView('grid')" class="px-2.5 py-1 rounded-lg text-rh-muted hover:text-mg-ink transition">កាតច្រើន</button>
                 <button type="button" id="iso-view-btn-list" onclick="setIsoMapView('list')" class="px-2.5 py-1 rounded-lg text-rh-muted hover:text-mg-ink transition">តារាងពេញ</button>
               </div>
             </div>
           </div>
 
           <!-- VIEW A: 3-COLUMN STOREFRONT OFFICE CARDS -->
-          <div id="iso-board-view" class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          <div id="iso-board-view" class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
             <!-- COLUMN 1: ការិយាល័យ 13F -->
-            <div class="rh-card p-3.5 space-y-3.5 flex flex-col">
-              <div class="rounded-[18px] p-4 bg-gradient-to-br from-[#5B7CFA] via-[#6B62F6] to-[#5E33C7] text-white relative overflow-hidden">
+            <div class="rh-card p-3 space-y-2.5 flex flex-col">
+              <div class="rounded-[16px] px-3.5 py-3 bg-gradient-to-br from-[#5B7CFA] via-[#6B62F6] to-[#5E33C7] text-white relative overflow-hidden">
                 <div class="flex items-center justify-between gap-2 relative z-10">
-                  <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-bold">ដំណាក់កាលទី ១</span>
-                  <span id="iso-col-count-f13" class="px-2.5 py-0.5 rounded-full bg-white text-mg-purple text-xs font-bold tabular-nums shadow-sm">0</span>
+                  <div>
+                    <h4 class="text-sm font-bold leading-tight">① ការិយាល័យ 13F</h4>
+                    <p class="text-[10.5px] text-white/85 mt-0.5">ទទួលថ្មី & រង់ចាំបញ្ជូនទៅ 14F</p>
+                  </div>
+                  <span id="iso-col-count-f13" class="px-2.5 py-0.5 rounded-full bg-white text-mg-purple text-xs font-bold tabular-nums shadow-sm shrink-0">0</span>
                 </div>
-                <h4 class="text-base font-bold mt-3 relative z-10">ការិយាល័យ 13F</h4>
-                <p class="text-[11px] text-white/85 mt-0.5 relative z-10">ទទួលថ្មី & រង់ចាំបញ្ជូនទៅ 14F</p>
               </div>
-              <div id="iso-list-f13" class="space-y-2.5 max-h-[450px] overflow-y-auto pr-0.5"></div>
+              <div id="iso-list-f13" class="space-y-2 max-h-[760px] overflow-y-auto pr-0.5"></div>
             </div>
 
             <!-- COLUMN 2: ការិយាល័យ 14F -->
-            <div class="rh-card p-3.5 space-y-3.5 flex flex-col">
-              <div class="rounded-[18px] p-4 bg-gradient-to-br from-[#FF5678] via-[#FF6F61] to-[#FFA940] text-white relative overflow-hidden">
+            <div class="rh-card p-3 space-y-2.5 flex flex-col">
+              <div class="rounded-[16px] px-3.5 py-3 bg-gradient-to-br from-[#FF5678] via-[#FF6F61] to-[#FFA940] text-white relative overflow-hidden">
                 <div class="flex items-center justify-between gap-2 relative z-10">
-                  <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-bold">ដំណាក់កាលទី ២</span>
-                  <span id="iso-col-count-f14" class="px-2.5 py-0.5 rounded-full bg-white text-mg-pink text-xs font-bold tabular-nums shadow-sm">0</span>
+                  <div>
+                    <h4 class="text-sm font-bold leading-tight">② ការិយាល័យ 14F</h4>
+                    <p class="text-[10.5px] text-white/85 mt-0.5">ត្រួតពិនិត្យ & បញ្ជូនទៅអគ្គលេខា</p>
+                  </div>
+                  <span id="iso-col-count-f14" class="px-2.5 py-0.5 rounded-full bg-white text-mg-pink text-xs font-bold tabular-nums shadow-sm shrink-0">0</span>
                 </div>
-                <h4 class="text-base font-bold mt-3 relative z-10">ការិយាល័យ 14F</h4>
-                <p class="text-[11px] text-white/85 mt-0.5 relative z-10">ត្រួតពិនិត្យ & បញ្ជូនទៅអគ្គលេខា</p>
               </div>
-              <div id="iso-list-f14" class="space-y-2.5 max-h-[450px] overflow-y-auto pr-0.5"></div>
+              <div id="iso-list-f14" class="space-y-2 max-h-[760px] overflow-y-auto pr-0.5"></div>
             </div>
 
             <!-- COLUMN 3: ការិយាល័យអគ្គលេខាធិការ -->
-            <div class="rh-card p-3.5 space-y-3.5 flex flex-col">
-              <div class="rounded-[18px] p-4 bg-gradient-to-br from-[#7ED321] via-[#5DC428] to-[#34A853] text-white relative overflow-hidden">
+            <div class="rh-card p-3 space-y-2.5 flex flex-col">
+              <div class="rounded-[16px] px-3.5 py-3 bg-gradient-to-br from-[#7ED321] via-[#5DC428] to-[#34A853] text-white relative overflow-hidden">
                 <div class="flex items-center justify-between gap-2 relative z-10">
-                  <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-bold">ដំណាក់កាលចុងក្រោយ</span>
-                  <span id="iso-col-count-done" class="px-2.5 py-0.5 rounded-full bg-white text-rh-greenDark text-xs font-bold tabular-nums shadow-sm">0</span>
+                  <div>
+                    <h4 class="text-sm font-bold leading-tight">③ ការិយាល័យអគ្គលេខាធិការ</h4>
+                    <p class="text-[10.5px] text-white/90 mt-0.5">✓ អនុម័ត និងរួចរាល់ ១០០%</p>
+                  </div>
+                  <span id="iso-col-count-done" class="px-2.5 py-0.5 rounded-full bg-white text-rh-greenDark text-xs font-bold tabular-nums shadow-sm shrink-0">0</span>
                 </div>
-                <h4 class="text-base font-bold mt-3 relative z-10">ការិយាល័យអគ្គលេខាធិការ</h4>
-                <p class="text-[11px] text-white/90 mt-0.5 relative z-10">✓ អនុម័ត និងរួចរាល់ ១០០%</p>
               </div>
-              <div id="iso-list-done" class="space-y-2.5 max-h-[450px] overflow-y-auto pr-0.5"></div>
+              <div id="iso-list-done" class="space-y-2 max-h-[760px] overflow-y-auto pr-0.5"></div>
             </div>
           </div>
 
-          <!-- VIEW B: FULL-WIDTH DETAILED LIST -->
+          <!-- VIEW B: MULTI-COLUMN DENSE CARD GRID (SHOWS MANY CARDS AT ONCE) -->
+          <div id="iso-grid-view" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-stretch"></div>
+
+          <!-- VIEW C: FULL-WIDTH DETAILED LIST -->
           <div id="m1-records-container" class="hidden rh-card divide-y divide-rh-border overflow-hidden"></div>
         </div>
 
@@ -1211,8 +1222,11 @@
 
               <!-- Safe <= 255 Bytes Filename Box -->
               <div class="p-3.5 rounded-2xl bg-rh-bg border border-rh-border space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-mg-ink">ឈ្មោះឯកសារថ្មី (ការពារ ≤ 255 bytes)</span>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-xs font-bold text-mg-ink block">ឈ្មោះឯកសារថ្មី (ការពារ ≤ 255 bytes)</span>
+                    <span id="m2-format-hint" class="text-[10px] font-mono text-mg-purple">ទម្រង់៖ DD-MM-YYYY_នាយកដ្ឋាន_លេខឯកសារ_កម្មវត្ថុ</span>
+                  </div>
                   <span id="m2-bytes-badge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-mg-limeSoft text-rh-greenDark">0 / 255 bytes</span>
                 </div>
                 <div id="m2-new-name-preview" class="p-2.5 rounded-xl bg-white border border-rh-border font-mono text-xs text-mg-ink break-all">
@@ -1552,6 +1566,7 @@
     let m1DragStart = null;
     let currentStatusFilter = 'ALL';
     let isoMapViewMode = 'board';
+    let isoCardCompact = true;
     let isoSpotlightId = null;
 
     // Module 2 state
@@ -1802,24 +1817,34 @@
     }
 
     function buildUnlimitedTrackingFilename(dateStr, depts, letterNo, subject) {
+      const todayStr = dateStr || getTodayDDMMYYYY();
       const dPart = formatDeptForFilename(depts);
-      const lPart = sanitizeFilenamePart(letterNo);
+      const lPart = sanitizeFilenamePart(letterNo).replace(/^c/i, '');
       const sPart = sanitizeFilenamePart(subject);
-      const segments = [dateStr || getTodayDDMMYYYY(), dPart];
-      if (lPart) segments.push(`c${lPart.replace(/^c/i, '')}`);
+      const segments = [todayStr, dPart];
+      if (lPart) segments.push(lPart);
       if (sPart) segments.push(sPart);
       return segments.join('_');
     }
 
     function buildSafe255Filename(docType, dateStr, depts, letterNo, subject, ext = '.pdf') {
-      const prefix = docType === 'payslip' ? 'PaySlip' : (docType === 'incoming' ? 'IN' : 'OUT');
-      const dPart = formatDeptForFilename(depts);
-      const lPart = sanitizeFilenamePart(letterNo);
-      const headParts = [prefix, dateStr || getTodayDDMMYYYY(), dPart];
-      if (lPart) headParts.push(`c${lPart.replace(/^c/i, '')}`);
-      const head = headParts.join('_');
+      const todayStr = dateStr || getTodayDDMMYYYY();
       const cleanSub = sanitizeFilenamePart(subject);
       const safeExt = ext.startsWith('.') ? ext : `.${ext}`;
+      let head = '';
+
+      if (docType === 'payslip') {
+        // PaySlip: DD-MM-YYYY_PaySlip_កម្មវត្ថុ (គ្មាន PaySlip_ ពីមុខកាលបរិច្ឆេទ)
+        head = `${todayStr}_PaySlip`;
+      } else {
+        // ឯកសារចេញ / ឯកសារចូល: DD-MM-YYYY_នាយកដ្ឋាន_លេខឯកសារ_កម្មវត្ថុ (គ្មាន OUT_ ឬ IN_ ពីមុខ)
+        const dPart = formatDeptForFilename(depts);
+        const lPart = sanitizeFilenamePart(letterNo).replace(/^c/i, '');
+        const headParts = [todayStr, dPart];
+        if (lPart) headParts.push(lPart);
+        head = headParts.join('_');
+      }
+
       if (!cleanSub) {
         return truncateToMaxBytes(head, 255 - utf8ByteLength(safeExt)) + safeExt;
       }
@@ -1963,7 +1988,7 @@
           subject: 'សំណើសុំគោលការណ៍អនុម័តផែនការបណ្តុះបណ្តាលមន្ត្រីរដ្ឋបាលប្រចាំត្រីមាសទី៤',
           summary: 'សុំអនុម័តផែនការបណ្តុះបណ្តាលមន្ត្រីត្រីមាសទី៤',
           subjectEn: 'Request for approval of the Q4 administrative officer training plan',
-          filename: `${today}_D2_D1_c1425_សំណើសុំគោលការណ៍អនុម័តផែនការបណ្តុះបណ្តាលមន្ត្រីរដ្ឋបាលប្រចាំត្រីមាសទី៤`
+          filename: `${today}_D2_D1_1425_សំណើសុំគោលការណ៍អនុម័តផែនការបណ្តុះបណ្តាលមន្ត្រីរដ្ឋបាលប្រចាំត្រីមាសទី៤`
         },
         {
           id: 'doc-102',
@@ -1975,7 +2000,7 @@
           subject: 'របាយការណ៍សង្ខេបចំណាយប្រតិបត្តិការ និងសំណើទូទាត់សម្ភារៈការិយាល័យ',
           summary: 'របាយការណ៍ចំណាយ និងសុំទូទាត់សម្ភារៈការិយាល័យ',
           subjectEn: 'Summary report on operational expenses and payment request for office supplies',
-          filename: `${today}_IA_c1428_របាយការណ៍សង្ខេបចំណាយប្រតិបត្តិការ និងសំណើទូទាត់សម្ភារៈការិយាល័យ`
+          filename: `${today}_IA_1428_របាយការណ៍សង្ខេបចំណាយប្រតិបត្តិការ និងសំណើទូទាត់សម្ភារៈការិយាល័យ`
         },
         {
           id: 'doc-103',
@@ -1987,7 +2012,7 @@
           subject: 'សំណើសុំពិនិត្យ និងសម្រេចលើបញ្ជីតែងតាំង និងផ្លាស់ប្តូរភារកិច្ចបុគ្គលិកថ្មី',
           summary: 'សុំសម្រេចបញ្ជីតែងតាំង និងផ្លាស់ប្តូរភារកិច្ចបុគ្គលិកថ្មី',
           subjectEn: 'Request for review and decision on the new staff appointment and reassignment list',
-          filename: `${today}_DSG_D4_c1419_សំណើសុំពិនិត្យ និងសម្រេចលើបញ្ជីតែងតាំង និងផ្លាស់ប្តូរភារកិច្ចបុគ្គលិកថ្មី`
+          filename: `${today}_DSG_D4_1419_សំណើសុំពិនិត្យ និងសម្រេចលើបញ្ជីតែងតាំង និងផ្លាស់ប្តូរភារកិច្ចបុគ្គលិកថ្មី`
         },
         {
           id: 'doc-104',
@@ -1999,7 +2024,7 @@
           subject: 'គម្រោងធ្វើទំនើបកម្មប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថល និងប្រព័ន្ធសុវត្ថិភាពបណ្តាញ',
           summary: 'ទំនើបកម្មប្រព័ន្ធឯកសារឌីជីថល និងសុវត្ថិភាពបណ្តាញ',
           subjectEn: 'Digital document management system modernization and network security project',
-          filename: `${today}_PM-DPM_c1412_គម្រោងធ្វើទំនើបកម្មប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថល និងប្រព័ន្ធសុវត្ថិភាពបណ្តាញ`
+          filename: `${today}_PM-DPM_1412_គម្រោងធ្វើទំនើបកម្មប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថល និងប្រព័ន្ធសុវត្ថិភាពបណ្តាញ`
         },
         {
           id: 'doc-105',
@@ -2011,7 +2036,7 @@
           subject: 'លិខិតអញ្ជើញកិច្ចប្រជុំពិនិត្យវឌ្ឍនភាពការងារប្រចាំខែជាមួយនាយកដ្ឋានជំនាញ',
           summary: 'អញ្ជើញប្រជុំពិនិត្យវឌ្ឍនភាពការងារប្រចាំខែ',
           subjectEn: 'Invitation letter for the monthly work progress review meeting with specialized departments',
-          filename: `${today}_CH_D3_c1408_លិខិតអញ្ជើញកិច្ចប្រជុំពិនិត្យវឌ្ឍនភាពការងារប្រចាំខែជាមួយនាយកដ្ឋានជំនាញ`
+          filename: `${today}_CH_D3_1408_លិខិតអញ្ជើញកិច្ចប្រជុំពិនិត្យវឌ្ឍនភាពការងារប្រចាំខែជាមួយនាយកដ្ឋានជំនាញ`
         }
       ];
       saveTrackingRecords();
@@ -2515,23 +2540,34 @@
     function setIsoMapView(mode) {
       isoMapViewMode = mode;
       const board = document.getElementById('iso-board-view');
+      const grid = document.getElementById('iso-grid-view');
       const list = document.getElementById('m1-records-container');
       const btnBoard = document.getElementById('iso-view-btn-board');
+      const btnGrid = document.getElementById('iso-view-btn-grid');
       const btnList = document.getElementById('iso-view-btn-list');
 
       board?.classList.toggle('hidden', mode !== 'board');
+      grid?.classList.toggle('hidden', mode !== 'grid');
       list?.classList.toggle('hidden', mode !== 'list');
 
-      if (btnBoard) {
-        btnBoard.className = mode === 'board'
-          ? 'px-2.5 py-1 rounded-lg bg-mg-purple text-white transition'
-          : 'px-2.5 py-1 rounded-lg text-rh-muted hover:text-mg-ink transition';
+      const activeCls = 'px-2.5 py-1 rounded-lg bg-mg-purple text-white transition';
+      const inactiveCls = 'px-2.5 py-1 rounded-lg text-rh-muted hover:text-mg-ink transition';
+      if (btnBoard) btnBoard.className = mode === 'board' ? activeCls : inactiveCls;
+      if (btnGrid) btnGrid.className = mode === 'grid' ? activeCls : inactiveCls;
+      if (btnList) btnList.className = mode === 'list' ? activeCls : inactiveCls;
+    }
+
+    function toggleIsoCardDensity() {
+      isoCardCompact = !isoCardCompact;
+      const lbl = document.getElementById('iso-density-label');
+      const btn = document.getElementById('iso-density-btn');
+      if (lbl) lbl.textContent = isoCardCompact ? 'បង្រួម (ច្រើន)' : 'លម្អិត (ពេញ)';
+      if (btn) {
+        btn.className = isoCardCompact
+          ? 'px-2.5 py-1.5 rounded-xl bg-mg-purpleSoft text-mg-purple hover:bg-mg-purple hover:text-white text-[11px] font-bold inline-flex items-center gap-1 transition shadow-sm'
+          : 'px-2.5 py-1.5 rounded-xl bg-mg-purple text-white hover:brightness-110 text-[11px] font-bold inline-flex items-center gap-1 transition shadow-sm';
       }
-      if (btnList) {
-        btnList.className = mode === 'list'
-          ? 'px-2.5 py-1 rounded-lg bg-mg-purple text-white transition'
-          : 'px-2.5 py-1 rounded-lg text-rh-muted hover:text-mg-ink transition';
-      }
+      renderTrackingList();
     }
 
     function selectIsoSpotlightDoc(id) {
@@ -2718,62 +2754,81 @@
       if (cc14) cc14.textContent = String(fList14.length);
       if (ccDone) ccDone.textContent = String(fListDone.length);
 
-      const renderDocCard = (r, stage) => {
+      const renderDocCard = (r, stage, showOfficeBadge = false) => {
         const safeId = escapeHtml(r.id);
         const deptsText = (r.depts && r.depts.length) ? r.depts.join(', ') : 'ទូទៅ';
         const isSelected = isoSpotlightId === r.id;
+        const compact = isoCardCompact;
+
+        const officePill = showOfficeBadge
+          ? (stage === 'done'
+            ? `<span class="px-1.5 py-0.5 rounded-md bg-mg-lime text-white text-[9.5px] font-bold">③ រួចរាល់</span>`
+            : (stage === 'f14'
+              ? `<span class="px-1.5 py-0.5 rounded-md bg-mg-pink text-white text-[9.5px] font-bold">② 14F</span>`
+              : `<span class="px-1.5 py-0.5 rounded-md bg-mg-blue text-white text-[9.5px] font-bold">① 13F</span>`))
+          : '';
+
+        const leftAccent = stage === 'done'
+          ? 'border-l-[3px] border-l-mg-lime'
+          : (stage === 'f14' ? 'border-l-[3px] border-l-mg-pink' : 'border-l-[3px] border-l-mg-blue');
 
         let actionHtml = '';
         if (stage === 'f13') {
           actionHtml = `
-            <button type="button" onclick="event.stopPropagation(); moveTrackingStatusTo('${safeId}', 'នៅ F14')" class="mg-blue-cta flex-1 py-2 px-3 text-[11px] font-bold inline-flex items-center justify-center gap-1">
-              <span>បញ្ជូនទៅ 14F</span>
+            <button type="button" onclick="event.stopPropagation(); moveTrackingStatusTo('${safeId}', 'នៅ F14')" class="mg-blue-cta flex-1 ${compact ? 'py-1.5 px-2.5 text-[10.5px]' : 'py-2 px-3 text-[11px]'} font-bold inline-flex items-center justify-center gap-1">
+              <span>ទៅ 14F</span>
               <i data-lucide="arrow-right" class="w-3 h-3"></i>
             </button>
           `;
         } else if (stage === 'f14') {
           actionHtml = `
-            <button type="button" onclick="event.stopPropagation(); moveTrackingStatusTo('${safeId}', 'នៅ F13')" title="ត្រឡប់ទៅ 13F" class="py-2 px-2.5 rounded-xl bg-rh-surface hover:bg-rh-border/60 text-rh-muted text-[10px] font-bold transition">
-              ← 13F
+            <button type="button" onclick="event.stopPropagation(); moveTrackingStatusTo('${safeId}', 'នៅ F13')" title="ត្រឡប់ទៅ 13F" class="${compact ? 'py-1.5 px-2 text-[9.5px]' : 'py-2 px-2.5 text-[10px]'} rounded-xl bg-rh-surface hover:bg-rh-border/60 text-rh-muted font-bold transition">
+              ←13F
             </button>
-            <button type="button" onclick="event.stopPropagation(); moveTrackingStatusTo('${safeId}', 'រួចរាល់')" class="rh-btn-lime flex-1 py-2 px-3 text-[11px] font-bold inline-flex items-center justify-center gap-1">
-              <span>➔ អគ្គលេខា (រួចរាល់)</span>
+            <button type="button" onclick="event.stopPropagation(); moveTrackingStatusTo('${safeId}', 'រួចរាល់')" class="rh-btn-lime flex-1 ${compact ? 'py-1.5 px-2 text-[10.5px]' : 'py-2 px-3 text-[11px]'} font-bold inline-flex items-center justify-center gap-1">
+              <span>➔ រួចរាល់</span>
             </button>
           `;
         } else {
           actionHtml = `
-            <span class="flex-1 py-1.5 px-2.5 rounded-xl bg-mg-limeSoft text-rh-greenDark text-[11px] font-bold inline-flex items-center gap-1">
-              <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-mg-lime"></i>
-              អនុម័តរួចរាល់
+            <span class="flex-1 ${compact ? 'py-1 px-2 text-[10.5px]' : 'py-1.5 px-2.5 text-[11px]'} rounded-xl bg-mg-limeSoft text-rh-greenDark font-bold inline-flex items-center gap-1">
+              <i data-lucide="check-circle-2" class="w-3 h-3 text-mg-lime shrink-0"></i>
+              អនុម័តរួច
             </span>
-            <button type="button" onclick="event.stopPropagation(); moveTrackingStatusTo('${safeId}', 'នៅ F14')" title="បើកពិនិត្យឡើងវិញនៅ 14F" class="py-1.5 px-2 rounded-xl bg-rh-surface hover:bg-rh-border/60 text-rh-muted text-[10px] font-bold transition">
-              ↺ 14F
+            <button type="button" onclick="event.stopPropagation(); moveTrackingStatusTo('${safeId}', 'នៅ F14')" title="បើកពិនិត្យឡើងវិញនៅ 14F" class="${compact ? 'py-1 px-1.5 text-[9.5px]' : 'py-1.5 px-2 text-[10px]'} rounded-xl bg-rh-surface hover:bg-rh-border/60 text-rh-muted font-bold transition">
+              ↺14F
             </button>
           `;
         }
 
+        const iconPad = compact ? 'p-1.5 rounded-lg' : 'p-2 rounded-xl';
         return `
-          <div onclick="selectIsoSpotlightDoc('${safeId}')" class="iso-doc-card cursor-pointer p-3.5 bg-white border border-rh-border space-y-2 ${isSelected ? 'iso-doc-selected' : ''}">
-            <div class="flex items-center justify-between gap-1.5">
-              <div class="flex flex-wrap items-center gap-1 min-w-0">
-                <span class="mg-tag-pill px-2 py-0.5 text-[10px]">${escapeHtml(deptsText)}</span>
-                ${r.letterNo ? `<span class="px-2 py-0.5 rounded-lg bg-mg-purpleSoft text-[10px] font-mono font-bold text-mg-purple">លេខ ${escapeHtml(r.letterNo)}</span>` : ''}
+          <div onclick="selectIsoSpotlightDoc('${safeId}')" class="iso-doc-card cursor-pointer ${compact ? 'p-2.5 space-y-1.5' : 'p-3.5 space-y-2'} bg-white border border-rh-border ${leftAccent} flex flex-col justify-between ${isSelected ? 'iso-doc-selected' : ''}">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex flex-wrap items-center gap-1 min-w-0">
+                  ${officePill}
+                  <span class="mg-tag-pill px-1.5 py-0.5 text-[9.5px]">${escapeHtml(deptsText)}</span>
+                  ${r.letterNo ? `<span class="px-1.5 py-0.5 rounded-md bg-mg-purpleSoft text-[9.5px] font-mono font-bold text-mg-purple">#${escapeHtml(r.letterNo)}</span>` : ''}
+                </div>
+                <span class="text-[9.5px] font-mono text-rh-subtle shrink-0">${escapeHtml(r.date)}${!compact && r.createdAt ? ' • ' + escapeHtml(r.createdAt) : ''}</span>
               </div>
-              <span class="text-[10px] font-mono text-rh-subtle shrink-0">${escapeHtml(r.date)} • ${escapeHtml(r.createdAt || '')}</span>
+              <p class="${compact ? 'text-[11.5px] leading-snug line-clamp-2' : 'text-xs leading-relaxed'} font-bold text-mg-ink break-words" title="${escapeHtml(r.subject)}">${escapeHtml(r.subject)}</p>
+              ${!compact ? `
+                <div class="text-[10px] font-mono text-rh-muted bg-rh-bg px-2.5 py-1.5 rounded-xl border border-rh-border break-all leading-snug">
+                  ${escapeHtml(r.filename)}
+                </div>
+              ` : ''}
             </div>
-            <p class="text-xs font-bold text-mg-ink leading-relaxed break-words">${escapeHtml(r.subject)}</p>
-            <div class="text-[10px] font-mono text-rh-muted bg-rh-bg px-2.5 py-1.5 rounded-xl border border-rh-border break-all leading-snug">
-              ${escapeHtml(r.filename)}
-            </div>
-            <div class="flex items-center gap-1.5 pt-1">
+            <div class="flex items-center gap-1 pt-0.5">
               ${actionHtml}
-              <button type="button" onclick="event.stopPropagation(); copyTrackingFilename('${safeId}')" title="ចម្លងកូដឯកសារ" class="p-2 rounded-xl bg-rh-surface hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple transition shrink-0">
+              <button type="button" onclick="event.stopPropagation(); copyTrackingFilename('${safeId}')" title="ចម្លងកូដឯកសារ" class="${iconPad} bg-rh-surface hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple transition shrink-0">
                 <i data-lucide="copy" class="w-3 h-3"></i>
               </button>
-              <button type="button" onclick="event.stopPropagation(); sendSingleTrackingWebhook('${safeId}')" title="ផ្ញើទៅ Telegram / Google Sheets" class="p-2 rounded-xl bg-mg-limeSoft hover:bg-mg-lime hover:text-white text-rh-greenDark transition shrink-0">
+              <button type="button" onclick="event.stopPropagation(); sendSingleTrackingWebhook('${safeId}')" title="ផ្ញើទៅ Telegram / Google Sheets" class="${iconPad} bg-mg-limeSoft hover:bg-mg-lime hover:text-white text-rh-greenDark transition shrink-0">
                 <i data-lucide="send" class="w-3 h-3"></i>
               </button>
-              <button type="button" onclick="event.stopPropagation(); confirmDeleteTracking('${safeId}')" title="លុបឯកសារ" class="p-2 rounded-xl bg-mg-pinkSoft hover:bg-mg-pink hover:text-white text-mg-pink transition shrink-0">
+              <button type="button" onclick="event.stopPropagation(); confirmDeleteTracking('${safeId}')" title="លុបឯកសារ" class="${iconPad} bg-mg-pinkSoft hover:bg-mg-pink hover:text-white text-mg-pink transition shrink-0">
                 <i data-lucide="trash-2" class="w-3 h-3"></i>
               </button>
             </div>
@@ -2788,6 +2843,19 @@
       if (l13El) l13El.innerHTML = fList13.length ? fList13.map(r => renderDocCard(r, 'f13')).join('') : emptyCol('គ្មានឯកសារនៅការិយាល័យ 13F');
       if (l14El) l14El.innerHTML = fList14.length ? fList14.map(r => renderDocCard(r, 'f14')).join('') : emptyCol('គ្មានឯកសារនៅការិយាល័យ 14F');
       if (lDoneEl) lDoneEl.innerHTML = fListDone.length ? fListDone.map(r => renderDocCard(r, 'done')).join('') : emptyCol('គ្មានឯកសារអនុម័តរួចរាល់');
+
+      // Render Multi-Column Dense Card Grid View (shows up to 4 cards per row)
+      const gridEl = document.getElementById('iso-grid-view');
+      if (gridEl) {
+        if (!filtered.length) {
+          gridEl.innerHTML = `<div class="col-span-full rh-card p-8 text-center text-xs text-rh-muted">មិនមានឯកសារត្រូវនឹងលក្ខខណ្ឌស្វែងរកឡើយ</div>`;
+        } else {
+          gridEl.innerHTML = filtered.map(r => {
+            const st = r.status === 'រួចរាល់' ? 'done' : (r.status === 'នៅ F14' ? 'f14' : 'f13');
+            return renderDocCard(r, st, true);
+          }).join('');
+        }
+      }
 
       // Render Full List View
       const container = document.getElementById('m1-records-container');
@@ -2908,7 +2976,13 @@
           : 'px-4 py-1.5 rounded-full text-rh-muted hover:text-mg-ink transition';
       });
       const lbl = document.getElementById('m2-subject-label');
-      if (lbl) lbl.textContent = type === 'payslip' ? 'ឈ្មោះបុគ្គលិក / ខែប្រាក់បៀវត្សរ៍' : 'កម្មវត្ថុឯកសារ';
+      if (lbl) lbl.textContent = type === 'payslip' ? 'កម្មវត្ថុ / ឈ្មោះបុគ្គលិក (PaySlip)' : 'កម្មវត្ថុឯកសារ';
+      const hint = document.getElementById('m2-format-hint');
+      if (hint) {
+        hint.textContent = type === 'payslip'
+          ? 'ទម្រង់៖ DD-MM-YYYY_PaySlip_កម្មវត្ថុ'
+          : 'ទម្រង់៖ DD-MM-YYYY_នាយកដ្ឋាន_លេខឯកសារ_កម្មវត្ថុ';
+      }
       m2Queue.forEach(item => {
         item.newName = buildSafe255Filename(m2DocType, item.date, item.depts, item.letterNo, item.subject, item.ext);
       });
@@ -3560,7 +3634,7 @@
         status: 'នៅ F13',
         summary: 'សាកល្បងតភ្ជាប់ Webhook',
         subject: 'សាកល្បងការតភ្ជាប់ Webhook ពីប្រព័ន្ធ AdminDoc AI',
-        filename: `${getTodayDDMMYYYY()}_D1_cTEST`
+        filename: `${getTodayDDMMYYYY()}_D1_TEST`
       });
     }
 
@@ -4127,7 +4201,7 @@
       const input = activeNumpadInputId ? document.getElementById(activeNumpadInputId) : null;
       if (!disp) return;
       const val = input ? input.value.trim() : '';
-      disp.textContent = val ? `លេខលិខិត៖ c${val}` : 'លេខលិខិត៖ —';
+      disp.textContent = val ? `លេខឯកសារ៖ ${val}` : 'លេខឯកសារ៖ —';
     }
 
     function positionNumberKeypad() {
