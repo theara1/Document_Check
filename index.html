@@ -1412,8 +1412,93 @@
                   <input id="cfg-tg-token" type="password" value="9025921649:AAH--8l1U10tXE8Agms-w19IFuYE1gXgKVc" placeholder="123456:ABC-DEF..." class="rh-input w-full px-3.5 py-2 text-xs" />
                 </div>
                 <div class="space-y-1.5">
-                  <label for="cfg-tg-chat" class="text-xs font-bold text-mg-ink block">Telegram Chat ID</label>
-                  <input id="cfg-tg-chat" type="text" value="-4999397575" placeholder="-4999397575" class="rh-input w-full px-3.5 py-2 text-xs font-mono" />
+                  <label for="cfg-tg-chat" class="text-xs font-bold text-mg-ink block">Telegram Group / Chat ID</label>
+                  <input id="cfg-tg-chat" type="text" value="-4999397575" placeholder="-100xxxxxxxxxx ឬ -4999397575" class="rh-input w-full px-3.5 py-2 text-xs font-mono" />
+                </div>
+              </div>
+
+              <!-- Telegram Group ID Connection Panel -->
+              <div class="p-3.5 rounded-2xl bg-mg-purpleSoft/55 border border-mg-purple/20 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span id="tg-conn-dot" class="w-2.5 h-2.5 rounded-full bg-mg-amber shrink-0"></span>
+                    <div class="min-w-0">
+                      <p id="tg-conn-title" class="text-xs font-bold text-mg-ink truncate">ការភ្ជាប់ Group ID Telegram</p>
+                      <p id="tg-conn-subtitle" class="text-[10.5px] text-rh-muted truncate">ចុច «ភ្ជាប់ & ពិនិត្យ» ដើម្បីផ្ទៀងផ្ទាត់ Bot និងឈ្មោះក្រុម</p>
+                    </div>
+                  </div>
+                  <span id="tg-conn-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-rh-border text-[10px] font-bold text-rh-muted shrink-0">មិនទាន់ពិនិត្យ</span>
+                </div>
+
+                <!-- Connection Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btn-tg-verify-group" type="button" onclick="verifyTelegramGroupConnection()" class="rh-btn-primary px-3.5 py-2 text-[11px] font-bold inline-flex items-center gap-1.5">
+                    <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                    ភ្ជាប់ & ពិនិត្យ Group ID
+                  </button>
+                  <button id="btn-tg-discover-groups" type="button" onclick="discoverTelegramGroups()" class="px-3.5 py-2 rounded-xl bg-white border border-mg-purple/25 text-mg-purple hover:bg-mg-purple hover:text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition">
+                    <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+                    ទាញ Group & Topic ស្វ័យប្រវត្តិ
+                  </button>
+                </div>
+
+                <!-- Create / Save Named Group ID Connection -->
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1 border-t border-mg-purple/15">
+                  <input id="cfg-tg-group-label" type="text" placeholder="ដាក់ឈ្មោះក្រុម (ឧ. ក្រុមឯកសាររដ្ឋបាល)..." class="rh-input flex-1 px-3 py-1.5 text-xs bg-white" />
+                  <button type="button" onclick="saveCurrentTgGroupProfile()" class="px-3 py-1.5 rounded-xl bg-mg-blue text-white hover:brightness-105 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 transition">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                    រក្សាទុក Group នេះ
+                  </button>
+                </div>
+
+                <!-- Saved Group ID Connections List -->
+                <div id="tg-saved-groups-wrap" class="space-y-1.5">
+                  <div class="flex items-center justify-between text-[10.5px] font-bold text-rh-muted">
+                    <span>បញ្ជី Group ID ដែលបានភ្ជាប់ (ចុចដើម្បីប្តូរប្រើ)</span>
+                    <span id="tg-saved-groups-count" class="text-mg-purple tabular-nums">0 ក្រុម</span>
+                  </div>
+                  <div id="tg-saved-groups-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Auto-Discovered Groups & Topics Result Box -->
+                <div id="tg-discovered-box" class="hidden p-3 rounded-xl bg-white border border-mg-blue/25 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-mg-blue flex items-center gap-1.5">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                      Group ID & Topic ID ដែលរកឃើញពី Bot
+                    </span>
+                    <button type="button" onclick="document.getElementById('tg-discovered-box')?.classList.add('hidden')" class="text-[10.5px] font-bold text-rh-muted hover:text-mg-pink">បិទ</button>
+                  </div>
+                  <div id="tg-discovered-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
+                </div>
+              </div>
+
+              <!-- Telegram Topic IDs (Forum message_thread_id) -->
+              <div class="p-3.5 rounded-2xl bg-rh-bg border border-rh-border space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="text-xs font-bold text-mg-ink flex items-center gap-1.5">
+                    <i data-lucide="hash" class="w-3.5 h-3.5 text-mg-purple"></i>
+                    Telegram Topic ID (បំបែកតាមប្រភេទ Topic)
+                  </span>
+                  <span class="text-[10px] text-rh-muted">ទុកទំនេរ = ផ្ញើចូល General</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="space-y-1">
+                    <label for="cfg-tg-topic-outgoing" class="text-[11px] font-bold text-mg-purple block">📤 ឯកសារចេញ (Topic ID)</label>
+                    <input id="cfg-tg-topic-outgoing" type="text" inputmode="numeric" placeholder="ឧ. 12" oninput="this.value=sanitizeDigitsOnly(this.value)" class="rh-input w-full px-3 py-1.5 text-xs font-mono bg-white" />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="cfg-tg-topic-incoming" class="text-[11px] font-bold text-mg-blue block">📥 ឯកសារចូល (Topic ID)</label>
+                    <input id="cfg-tg-topic-incoming" type="text" inputmode="numeric" placeholder="ឧ. 15" oninput="this.value=sanitizeDigitsOnly(this.value)" class="rh-input w-full px-3 py-1.5 text-xs font-mono bg-white" />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="cfg-tg-topic-payslip" class="text-[11px] font-bold text-rh-greenDark block">💵 PaySlip (Topic ID)</label>
+                    <input id="cfg-tg-topic-payslip" type="text" inputmode="numeric" placeholder="ឧ. 18" oninput="this.value=sanitizeDigitsOnly(this.value)" class="rh-input w-full px-3 py-1.5 text-xs font-mono bg-white" />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="cfg-tg-topic-tracking" class="text-[11px] font-bold text-mg-pink block">📌 តាមដានឯកសារ (Topic ID)</label>
+                    <input id="cfg-tg-topic-tracking" type="text" inputmode="numeric" placeholder="ឧ. 21" oninput="this.value=sanitizeDigitsOnly(this.value)" class="rh-input w-full px-3 py-1.5 text-xs font-mono bg-white" />
+                  </div>
                 </div>
               </div>
 
@@ -1435,6 +1520,12 @@
                   <i data-lucide="check" class="w-4 h-4"></i>
                   រក្សាទុក Webhook
                 </button>
+                <select id="cfg-tg-test-topic" class="rh-input px-3 py-2 text-xs font-bold bg-white">
+                  <option value="tracking">សាក Topic៖ តាមដានឯកសារ</option>
+                  <option value="outgoing">សាក Topic៖ ឯកសារចេញ</option>
+                  <option value="incoming">សាក Topic៖ ឯកសារចូល</option>
+                  <option value="payslip">សាក Topic៖ PaySlip</option>
+                </select>
                 <button type="button" onclick="testWebhookConnection()" class="rh-btn-outline px-4 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
                   <i data-lucide="radio" class="w-4 h-4 text-mg-purple"></i>
                   សាកល្បងផ្ញើសារ
@@ -1804,6 +1895,15 @@ function doPost(e) {
         </button>
       </div>
       <div class="p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="tg-quick-edit-topic" class="text-[11px] font-bold text-mg-ink">ផ្ញើចូល Topic៖</label>
+          <select id="tg-quick-edit-topic" class="rh-input px-3 py-1.5 text-xs font-bold bg-white">
+            <option value="outgoing">📤 ឯកសារចេញ</option>
+            <option value="incoming">📥 ឯកសារចូល</option>
+            <option value="payslip">💵 PaySlip</option>
+            <option value="tracking">📌 តាមដានឯកសារ</option>
+          </select>
+        </div>
         <textarea id="tg-quick-edit-text" rows="4" placeholder="វាយ ឬកែសម្រួលខ្លឹមសារសារ Telegram (៣ បន្ទាត់)..." class="rh-input w-full px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
         <p class="text-[10.5px] text-rh-muted">💡 ជួរទី ៣ ឬអក្សរក្នុងសញ្ញា `...` នឹងក្លាយជាកូដចុច ១ ដងដើម្បីចម្លង (Click to Copy) នៅលើ Telegram ដោយស្វ័យប្រវត្តិ។</p>
       </div>
@@ -1846,6 +1946,12 @@ function doPost(e) {
       geminiKey: '',
       tgToken: '9025921649:AAH--8l1U10tXE8Agms-w19IFuYE1gXgKVc',
       tgChat: '-4999397575',
+      tgGroupName: 'ក្រុម Telegram លំនាំដើម',
+      tgGroups: [],
+      tgTopicOutgoing: '',
+      tgTopicIncoming: '',
+      tgTopicPayslip: '',
+      tgTopicTracking: '',
       sheetsUrl: '',
       autoTelegram: true,
       tgTemplate: DEFAULT_TG_TEMPLATE
@@ -2210,6 +2316,13 @@ function doPost(e) {
         appConfig = { ...appConfig, ...saved };
         if (!appConfig.tgToken) appConfig.tgToken = '9025921649:AAH--8l1U10tXE8Agms-w19IFuYE1gXgKVc';
         if (!appConfig.tgChat) appConfig.tgChat = '-4999397575';
+        if (!Array.isArray(appConfig.tgGroups) || appConfig.tgGroups.length === 0) {
+          appConfig.tgGroups = [{
+            id: appConfig.tgChat,
+            name: appConfig.tgGroupName || 'ក្រុម Telegram លំនាំដើម',
+            isForum: false
+          }];
+        }
         if (typeof appConfig.autoTelegram !== 'boolean') appConfig.autoTelegram = true;
         if (!appConfig.tgTemplate || !String(appConfig.tgTemplate).trim() || appConfig.tgTemplate.trim() === LEGACY_SHORT_TG_TEMPLATE) {
           appConfig.tgTemplate = DEFAULT_TG_TEMPLATE;
@@ -2218,23 +2331,36 @@ function doPost(e) {
       const kEl = document.getElementById('cfg-gemini-key');
       const tEl = document.getElementById('cfg-tg-token');
       const cEl = document.getElementById('cfg-tg-chat');
+      const toOutEl = document.getElementById('cfg-tg-topic-outgoing');
+      const toInEl = document.getElementById('cfg-tg-topic-incoming');
+      const toPayEl = document.getElementById('cfg-tg-topic-payslip');
+      const toTrkEl = document.getElementById('cfg-tg-topic-tracking');
       const sEl = document.getElementById('cfg-sheets-url');
       const autoEl = document.getElementById('cfg-auto-telegram');
       const tplEl = document.getElementById('cfg-tg-template');
       if (kEl) kEl.value = appConfig.geminiKey || '';
       if (tEl) tEl.value = appConfig.tgToken || '';
       if (cEl) cEl.value = appConfig.tgChat || '';
+      if (toOutEl) toOutEl.value = appConfig.tgTopicOutgoing || '';
+      if (toInEl) toInEl.value = appConfig.tgTopicIncoming || '';
+      if (toPayEl) toPayEl.value = appConfig.tgTopicPayslip || '';
+      if (toTrkEl) toTrkEl.value = appConfig.tgTopicTracking || '';
       if (sEl) sEl.value = appConfig.sheetsUrl || '';
       if (autoEl) autoEl.checked = appConfig.autoTelegram !== false;
       if (tplEl) tplEl.value = appConfig.tgTemplate || DEFAULT_TG_TEMPLATE;
+      renderSavedTgGroups();
       updateTgTemplatePreview();
       setOcrEngine(appConfig.ocrEngine || 'gemini', true);
     }
 
-    function saveWebhookConfig() {
+    function saveWebhookConfig(silent = false) {
       appConfig.geminiKey = (document.getElementById('cfg-gemini-key')?.value || '').trim();
       appConfig.tgToken = (document.getElementById('cfg-tg-token')?.value || '').trim();
       appConfig.tgChat = (document.getElementById('cfg-tg-chat')?.value || '').trim();
+      appConfig.tgTopicOutgoing = sanitizeDigitsOnly(document.getElementById('cfg-tg-topic-outgoing')?.value || '');
+      appConfig.tgTopicIncoming = sanitizeDigitsOnly(document.getElementById('cfg-tg-topic-incoming')?.value || '');
+      appConfig.tgTopicPayslip = sanitizeDigitsOnly(document.getElementById('cfg-tg-topic-payslip')?.value || '');
+      appConfig.tgTopicTracking = sanitizeDigitsOnly(document.getElementById('cfg-tg-topic-tracking')?.value || '');
       appConfig.sheetsUrl = (document.getElementById('cfg-sheets-url')?.value || '').trim();
       const autoEl = document.getElementById('cfg-auto-telegram');
       if (autoEl) appConfig.autoTelegram = !!autoEl.checked;
@@ -2246,11 +2372,337 @@ function doPost(e) {
       try {
         localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
       } catch (e) {}
+      renderSavedTgGroups();
       updateTgTemplatePreview();
       if (typeof updateAiAssistantModeLabel === 'function') {
         updateAiAssistantModeLabel();
       }
-      showToast('បានរក្សាទុកការកំណត់ AI, Webhook & ទម្រង់សារ Telegram រួចរាល់!', 'success');
+      if (!silent) {
+        showToast('បានរក្សាទុកការកំណត់ AI, Webhook, Group ID & Topic ID រួចរាល់!', 'success');
+      }
+    }
+
+    /* ==================== TELEGRAM GROUP ID CONNECTION MANAGER ==================== */
+    function updateTgConnStatusBanner(state, title, subtitle) {
+      const dot = document.getElementById('tg-conn-dot');
+      const tEl = document.getElementById('tg-conn-title');
+      const sEl = document.getElementById('tg-conn-subtitle');
+      const badge = document.getElementById('tg-conn-badge');
+      if (tEl) tEl.textContent = title;
+      if (sEl) sEl.textContent = subtitle;
+      if (dot) {
+        dot.className = state === 'connected'
+          ? 'w-2.5 h-2.5 rounded-full bg-mg-lime rh-live-dot shrink-0'
+          : (state === 'error'
+            ? 'w-2.5 h-2.5 rounded-full bg-mg-pink shrink-0'
+            : 'w-2.5 h-2.5 rounded-full bg-mg-amber animate-pulse shrink-0');
+      }
+      if (badge) {
+        if (state === 'connected') {
+          badge.textContent = '✓ បានភ្ជាប់';
+          badge.className = 'px-2.5 py-0.5 rounded-full bg-mg-limeSoft text-rh-greenDark text-[10px] font-bold shrink-0';
+        } else if (state === 'error') {
+          badge.textContent = '✕ បរាជ័យ';
+          badge.className = 'px-2.5 py-0.5 rounded-full bg-mg-pinkSoft text-mg-pink text-[10px] font-bold shrink-0';
+        } else {
+          badge.textContent = 'កំពុងភ្ជាប់...';
+          badge.className = 'px-2.5 py-0.5 rounded-full bg-mg-blueSoft text-mg-blue text-[10px] font-bold shrink-0';
+        }
+      }
+    }
+
+    function upsertTgGroupProfile(chatId, name, isForum = false) {
+      const cleanId = String(chatId || '').trim();
+      if (!cleanId) return;
+      if (!Array.isArray(appConfig.tgGroups)) appConfig.tgGroups = [];
+      const cleanName = String(name || '').trim() || `Group ${cleanId}`;
+      const existing = appConfig.tgGroups.find(g => String(g.id) === cleanId);
+      if (existing) {
+        existing.name = cleanName;
+        existing.isForum = !!isForum;
+      } else {
+        appConfig.tgGroups.unshift({ id: cleanId, name: cleanName, isForum: !!isForum });
+      }
+      appConfig.tgGroupName = cleanName;
+      try {
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
+      } catch (e) {}
+      renderSavedTgGroups();
+    }
+
+    function saveCurrentTgGroupProfile() {
+      const chatId = (document.getElementById('cfg-tg-chat')?.value || '').trim();
+      const labelInput = document.getElementById('cfg-tg-group-label');
+      const label = (labelInput?.value || '').trim();
+      if (!chatId) {
+        showToast('សូមបញ្ចូល Telegram Group ID ជាមុនសិន!', 'error');
+        document.getElementById('cfg-tg-chat')?.focus();
+        return;
+      }
+      appConfig.tgChat = chatId;
+      upsertTgGroupProfile(chatId, label || `ក្រុម (${chatId})`, false);
+      saveWebhookConfig(true);
+      if (labelInput) labelInput.value = '';
+      showToast(`បានរក្សាទុកការភ្ជាប់ Group ID «${chatId}» រួចរាល់!`, 'success');
+    }
+
+    function selectSavedTgGroup(idx) {
+      const g = (appConfig.tgGroups || [])[idx];
+      if (!g) return;
+      appConfig.tgChat = String(g.id);
+      appConfig.tgGroupName = g.name;
+      const cEl = document.getElementById('cfg-tg-chat');
+      if (cEl) cEl.value = g.id;
+      saveWebhookConfig(true);
+      updateTgConnStatusBanner(
+        'connected',
+        `${g.name} (${g.id})`,
+        g.isForum ? 'ក្រុមគាំទ្រ Topic (Forum) • រួចរាល់សម្រាប់ផ្ញើសារ & PDF' : 'បានជ្រើសជា Group ID សកម្ម'
+      );
+      showToast(`បានប្តូរទៅ Group «${g.name}» (${g.id})!`, 'success');
+    }
+
+    function deleteSavedTgGroup(idx, evt) {
+      if (evt) evt.stopPropagation();
+      if (!Array.isArray(appConfig.tgGroups)) return;
+      const removed = appConfig.tgGroups.splice(idx, 1)[0];
+      try {
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
+      } catch (e) {}
+      renderSavedTgGroups();
+      if (removed) showToast(`បានលុប Group «${removed.name}» ចេញពីបញ្ជី`, 'info');
+    }
+
+    function renderSavedTgGroups() {
+      const list = document.getElementById('tg-saved-groups-list');
+      const cnt = document.getElementById('tg-saved-groups-count');
+      if (!list) return;
+      const groups = Array.isArray(appConfig.tgGroups) ? appConfig.tgGroups : [];
+      if (cnt) cnt.textContent = `${groups.length} ក្រុម`;
+      if (!groups.length) {
+        list.innerHTML = `<span class="text-[11px] text-rh-muted">មិនទាន់មាន Group ID ដែលបានរក្សាទុកទេ</span>`;
+        return;
+      }
+      list.innerHTML = groups.map((g, idx) => {
+        const isActive = String(g.id) === String(appConfig.tgChat);
+        return `
+          <div onclick="selectSavedTgGroup(${idx})" class="cursor-pointer inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl border text-[11px] font-bold transition ${
+            isActive
+              ? 'bg-mg-purple text-white border-mg-purple shadow-sm'
+              : 'bg-white text-mg-ink border-rh-border hover:border-mg-purple/40'
+          }">
+            <span class="truncate max-w-[140px]">${escapeHtml(g.name)}</span>
+            <span class="font-mono text-[10px] ${isActive ? 'text-white/85' : 'text-rh-muted'}">${escapeHtml(g.id)}</span>
+            ${g.isForum ? `<span class="px-1 py-0.5 rounded bg-mg-lime/25 text-[9px] ${isActive ? 'text-mg-lime' : 'text-rh-greenDark'}">Topic</span>` : ''}
+            <button type="button" onclick="deleteSavedTgGroup(${idx}, event)" title="លុបចេញ" class="p-0.5 rounded-md ${isActive ? 'hover:bg-white/20 text-white/80' : 'hover:bg-mg-pinkSoft text-rh-muted hover:text-mg-pink'} transition">
+              <i data-lucide="x" class="w-3 h-3"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function verifyTelegramGroupConnection() {
+      saveWebhookConfig(true);
+      const token = appConfig.tgToken;
+      const chatId = appConfig.tgChat;
+      if (!token) {
+        showToast('សូមបញ្ចូល Telegram Bot Token ជាមុនសិន!', 'error');
+        return;
+      }
+      if (!chatId) {
+        showToast('សូមបញ្ចូល Telegram Group ID ជាមុនសិន!', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-tg-verify-group');
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+      updateTgConnStatusBanner('loading', 'កំពុងផ្ទៀងផ្ទាត់ Bot & Group ID...', `Group ID: ${chatId}`);
+
+      try {
+        const [meResp, chatResp] = await Promise.all([
+          fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getMe`),
+          fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getChat?chat_id=${encodeURIComponent(chatId)}`)
+        ]);
+        const meJson = await meResp.json().catch(() => null);
+        const chatJson = await chatResp.json().catch(() => null);
+
+        if (!meResp.ok || !meJson?.ok) {
+          throw new Error(meJson?.description || 'Bot Token មិនត្រឹមត្រូវ');
+        }
+        const botUser = meJson.result?.username ? `@${meJson.result.username}` : 'Telegram Bot';
+
+        if (!chatResp.ok || !chatJson?.ok) {
+          throw new Error(chatJson?.description || 'រកមិនឃើញ Group ID ឬ Bot មិនទាន់ចូលក្នុងក្រុម');
+        }
+        const chat = chatJson.result || {};
+        const groupTitle = chat.title || chat.username || chat.first_name || `Chat ${chatId}`;
+        const isForum = !!chat.is_forum;
+        const typeLabel = chat.type === 'supergroup'
+          ? (isForum ? 'Supergroup (មាន Topic)' : 'Supergroup')
+          : (chat.type === 'group' ? 'Group' : (chat.type || 'Chat'));
+
+        upsertTgGroupProfile(chat.id || chatId, groupTitle, isForum);
+        const cEl = document.getElementById('cfg-tg-chat');
+        if (cEl && chat.id) {
+          cEl.value = String(chat.id);
+          appConfig.tgChat = String(chat.id);
+          saveWebhookConfig(true);
+        }
+
+        updateTgConnStatusBanner(
+          'connected',
+          `${groupTitle} (${chat.id || chatId})`,
+          `Bot: ${botUser} • ប្រភេទ៖ ${typeLabel}`
+        );
+        showToast(`✓ ភ្ជាប់ Group «${groupTitle}» បានជោគជ័យ!`, 'success');
+      } catch (err) {
+        const msg = err?.message || String(err);
+        updateTgConnStatusBanner('error', 'ភ្ជាប់ Group ID មិនបានសម្រេច', msg);
+        showToast('ភ្ជាប់ Telegram មិនបាន៖ ' + msg, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+      }
+    }
+
+    async function discoverTelegramGroups() {
+      saveWebhookConfig(true);
+      const token = appConfig.tgToken;
+      if (!token) {
+        showToast('សូមបញ្ចូល Telegram Bot Token ជាមុនសិន!', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-tg-discover-groups');
+      const box = document.getElementById('tg-discovered-box');
+      const listEl = document.getElementById('tg-discovered-list');
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+      showToast('កំពុងស្វែងរក Group ID និង Topic ID ពី Telegram Bot...', 'info');
+
+      try {
+        const resp = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates?limit=100`);
+        const json = await resp.json().catch(() => null);
+        if (!resp.ok || !json?.ok) {
+          throw new Error(json?.description || `HTTP ${resp.status}`);
+        }
+
+        const updates = Array.isArray(json.result) ? json.result : [];
+        const groupsMap = new Map();
+
+        updates.forEach(u => {
+          const msg = u.message || u.edited_message || u.channel_post || u.my_chat_member || u.chat_member;
+          const chat = msg?.chat;
+          if (!chat || !chat.id) return;
+          const cid = String(chat.id);
+          if (!groupsMap.has(cid)) {
+            groupsMap.set(cid, {
+              id: cid,
+              title: chat.title || chat.username || chat.first_name || `Chat ${cid}`,
+              type: chat.type || 'group',
+              isForum: !!chat.is_forum,
+              topics: new Map()
+            });
+          }
+          const entry = groupsMap.get(cid);
+          if (chat.is_forum) entry.isForum = true;
+          const threadId = msg?.message_thread_id;
+          if (threadId) {
+            const topicName = msg?.reply_to_message?.forum_topic_created?.name
+              || msg?.forum_topic_created?.name
+              || (msg?.text ? msg.text.slice(0, 24) : `Topic #${threadId}`);
+            if (!entry.topics.has(String(threadId))) {
+              entry.topics.set(String(threadId), topicName);
+            }
+          }
+        });
+
+        box?.classList.remove('hidden');
+        const foundGroups = Array.from(groupsMap.values());
+        if (!foundGroups.length) {
+          if (listEl) {
+            listEl.innerHTML = `
+              <div class="p-2.5 rounded-xl bg-rh-bg text-[11px] text-rh-muted leading-relaxed">
+                រកមិនទាន់ឃើញសារថ្មីពី Group នៅឡើយទេ។<br>
+                <b>វិធីងាយៗ៖</b> បន្ថែម Bot ចូលក្នុងក្រុម Telegram រួចផ្ញើសារ ១ ឃ្លា (ឧ. <code>/start</code> ក្នុងក្រុម ឬក្នុង Topic នីមួយៗ) បន្ទាប់មកចុច <b>«ទាញ Group & Topic ស្វ័យប្រវត្តិ»</b> ម្តងទៀត!
+              </div>
+            `;
+          }
+          showToast('រកមិនទាន់ឃើញ Group ថ្មី — សូមផ្ញើសារ ១ ឃ្លាក្នុងក្រុម Telegram ជាមុនសិន!', 'info');
+          return;
+        }
+
+        if (listEl) {
+          listEl.innerHTML = foundGroups.map(g => {
+            const safeTitle = escapeHtml(g.title);
+            const encTitle = encodeURIComponent(g.title);
+            const topicsArr = Array.from(g.topics.entries());
+            const topicsHtml = topicsArr.length
+              ? `<div class="mt-2 pt-2 border-t border-rh-border space-y-1.5">
+                  <span class="text-[10px] font-bold text-rh-muted block">Topic ID ដែលរកឃើញ៖</span>
+                  ${topicsArr.map(([tid, tname]) => `
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 bg-rh-bg px-2.5 py-1.5 rounded-lg">
+                      <span class="text-[10.5px] font-bold text-mg-ink">#${escapeHtml(tid)} <span class="text-rh-muted font-normal">(${escapeHtml(tname)})</span></span>
+                      <div class="flex flex-wrap items-center gap-1">
+                        <button type="button" onclick="applyDiscoveredTgTopic('outgoing','${escapeHtml(tid)}')" class="px-1.5 py-0.5 rounded bg-mg-purpleSoft text-mg-purple hover:bg-mg-purple hover:text-white text-[9.5px] font-bold transition">ចេញ</button>
+                        <button type="button" onclick="applyDiscoveredTgTopic('incoming','${escapeHtml(tid)}')" class="px-1.5 py-0.5 rounded bg-mg-blueSoft text-mg-blue hover:bg-mg-blue hover:text-white text-[9.5px] font-bold transition">ចូល</button>
+                        <button type="button" onclick="applyDiscoveredTgTopic('payslip','${escapeHtml(tid)}')" class="px-1.5 py-0.5 rounded bg-mg-limeSoft text-rh-greenDark hover:bg-mg-lime hover:text-white text-[9.5px] font-bold transition">PaySlip</button>
+                        <button type="button" onclick="applyDiscoveredTgTopic('tracking','${escapeHtml(tid)}')" class="px-1.5 py-0.5 rounded bg-mg-pinkSoft text-mg-pink hover:bg-mg-pink hover:text-white text-[9.5px] font-bold transition">តាមដាន</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>`
+              : '';
+
+            return `
+              <div class="p-2.5 rounded-xl border border-rh-border bg-rh-bg/50">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-mg-ink truncate">${safeTitle}</p>
+                    <p class="text-[10.5px] font-mono text-mg-purple">${escapeHtml(g.id)} • ${escapeHtml(g.type)}${g.isForum ? ' (Topic Enabled)' : ''}</p>
+                  </div>
+                  <button type="button" onclick="applyDiscoveredTgGroup('${escapeHtml(g.id)}', decodeURIComponent('${encTitle}'), ${g.isForum})" class="px-3 py-1.5 rounded-xl bg-mg-purple text-white hover:brightness-110 text-[10.5px] font-bold shrink-0 transition">
+                    ភ្ជាប់ Group នេះ
+                  </button>
+                </div>
+                ${topicsHtml}
+              </div>
+            `;
+          }).join('');
+        }
+        showToast(`រកឃើញ ${foundGroups.length} ក្រុម Telegram ពី Bot!`, 'success');
+      } catch (err) {
+        showToast('មិនអាចទាញ Group ID បានទេ៖ ' + (err.message || err), 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+      }
+    }
+
+    function applyDiscoveredTgGroup(chatId, title, isForum = false) {
+      const cEl = document.getElementById('cfg-tg-chat');
+      if (cEl) cEl.value = chatId;
+      appConfig.tgChat = chatId;
+      upsertTgGroupProfile(chatId, title, isForum);
+      saveWebhookConfig(true);
+      updateTgConnStatusBanner(
+        'connected',
+        `${title} (${chatId})`,
+        isForum ? 'ក្រុមគាំទ្រ Topic • បានភ្ជាប់ដោយជោគជ័យ' : 'បានភ្ជាប់ Group ID ដោយជោគជ័យ'
+      );
+      showToast(`✓ បានភ្ជាប់ Group «${title}» (${chatId}) រួចរាល់!`, 'success');
+    }
+
+    function applyDiscoveredTgTopic(category, threadId) {
+      const idMap = {
+        outgoing: 'cfg-tg-topic-outgoing',
+        incoming: 'cfg-tg-topic-incoming',
+        payslip: 'cfg-tg-topic-payslip',
+        tracking: 'cfg-tg-topic-tracking'
+      };
+      const el = document.getElementById(idMap[category]);
+      if (el) el.value = sanitizeDigitsOnly(threadId);
+      saveWebhookConfig(true);
+      showToast(`បានកំណត់ Topic «${getTelegramTopicLabel(category)}» = #${threadId}`, 'success');
     }
 
     function loadTrackingRecords() {
@@ -3890,19 +4342,18 @@ function doPost(e) {
       if (item.m1SyncedId) {
         const existing = trackingRecords.find(r => r.id === item.m1SyncedId);
         if (existing) {
-          existing.date = dateStr;
+          existing.status = 'រួចរាល់';
           existing.depts = depts;
           existing.letterNo = item.letterNo || '';
           existing.subject = subject;
           existing.filename = fullFilename;
-          existing.status = 'រួចរាល់';
           if (item.file) m1RecordFiles.set(existing.id, { file: item.file, filename: item.newName });
           item.m1SyncedStatus = 'រួចរាល់';
           return { action: 'updated', count: 1 };
         }
       }
 
-      const newRec = {
+      const rec = {
         id: 'doc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
         date: dateStr,
         createdAt: getCurrentTimeHHMM(),
@@ -3910,18 +4361,43 @@ function doPost(e) {
         letterNo: item.letterNo || '',
         status: 'រួចរាល់',
         subject,
+        subjectEn: item.subjectEn || '',
         filename: fullFilename
       };
-      trackingRecords.unshift(newRec);
-      if (item.file) m1RecordFiles.set(newRec.id, { file: item.file, filename: item.newName });
-      item.m1SyncedId = newRec.id;
+      if (item.file) m1RecordFiles.set(rec.id, { file: item.file, filename: item.newName });
+      trackingRecords.unshift(rec);
+      item.m1SyncedId = rec.id;
       item.m1SyncedStatus = 'រួចរាល់';
       return { action: 'created', count: 1 };
     }
 
-    async function sendTelegramMessageOrDocument({ htmlText, file = null, filename = '' }) {
+    function getTelegramTopicId(category) {
+      const map = {
+        outgoing: appConfig.tgTopicOutgoing,
+        incoming: appConfig.tgTopicIncoming,
+        payslip: appConfig.tgTopicPayslip,
+        tracking: appConfig.tgTopicTracking
+      };
+      const raw = sanitizeDigitsOnly(map[category] || '');
+      const num = parseInt(raw, 10);
+      return (!isNaN(num) && num > 0) ? num : null;
+    }
+
+    function getTelegramTopicLabel(category) {
+      const labels = {
+        outgoing: 'ឯកសារចេញ',
+        incoming: 'ឯកសារចូល',
+        payslip: 'PaySlip',
+        tracking: 'តាមដានឯកសារ'
+      };
+      return labels[category] || 'ទូទៅ';
+    }
+
+    async function sendTelegramMessageOrDocument({ htmlText, file = null, filename = '', topicId = null }) {
       const token = encodeURIComponent(appConfig.tgToken);
       const chatId = appConfig.tgChat;
+      const parsedTopic = topicId ? parseInt(String(topicId).trim(), 10) : NaN;
+      const threadId = (!isNaN(parsedTopic) && parsedTopic > 0) ? parsedTopic : null;
       const MAX_TG_FILE_BYTES = 49 * 1024 * 1024;
 
       if (file && file.size > 0 && file.size <= MAX_TG_FILE_BYTES) {
@@ -3938,15 +4414,17 @@ function doPost(e) {
         const fitsInCaption = htmlText.length <= 980;
 
         if (!fitsInCaption) {
+          const msgBody = {
+            chat_id: chatId,
+            text: htmlText,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true
+          };
+          if (threadId) msgBody.message_thread_id = threadId;
           const msgResp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: chatId,
-              text: htmlText,
-              parse_mode: 'HTML',
-              disable_web_page_preview: true
-            })
+            body: JSON.stringify(msgBody)
           });
           const msgJson = await msgResp.json().catch(() => null);
           if (!msgResp.ok || (msgJson && !msgJson.ok)) {
@@ -3957,6 +4435,7 @@ function doPost(e) {
         const uploadDoc = async (docName) => {
           const fd = new FormData();
           fd.append('chat_id', chatId);
+          if (threadId) fd.append('message_thread_id', String(threadId));
           fd.append('document', freshBlob, docName);
           fd.append('caption', fitsInCaption ? htmlText : `📎 <code>${escapeTelegramHtml(attachName)}</code>`);
           fd.append('parse_mode', 'HTML');
@@ -3978,27 +4457,29 @@ function doPost(e) {
         if (!result.ok) {
           throw new Error(result.description || `Telegram sendDocument HTTP ${result.status}`);
         }
-        return { ok: true, attachedFile: true };
+        return { ok: true, attachedFile: true, threadId };
       }
 
+      const body = {
+        chat_id: chatId,
+        text: htmlText,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true
+      };
+      if (threadId) body.message_thread_id = threadId;
       const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: htmlText,
-          parse_mode: 'HTML',
-          disable_web_page_preview: true
-        })
+        body: JSON.stringify(body)
       });
       const json = await resp.json().catch(() => null);
       if (!resp.ok || (json && !json.ok)) {
         throw new Error(json?.description || `Telegram HTTP ${resp.status}`);
       }
-      return { ok: true, attachedFile: false };
+      return { ok: true, attachedFile: false, threadId };
     }
 
-    async function sendM2TelegramNotification(items) {
+    async function sendM2TelegramNotification(items, overrideCategory = null) {
       if (!items || !items.length) return;
       const hasTg = !!(appConfig.tgToken && appConfig.tgChat);
       if (!hasTg) {
@@ -4006,7 +4487,11 @@ function doPost(e) {
         return;
       }
 
-      showToast(`កំពុងផ្ញើសារ + ភ្ជាប់ឯកសារ PDF (${items.length}) ទៅ Telegram...`, 'info');
+      const category = overrideCategory || m2DocType || 'outgoing';
+      const topicId = getTelegramTopicId(category);
+      const topicTag = topicId ? ` [${getTelegramTopicLabel(category)} #${topicId}]` : '';
+
+      showToast(`កំពុងផ្ញើសារ + ភ្ជាប់ឯកសារ PDF (${items.length})${topicTag}...`, 'info');
       let sentCount = 0;
       let attachedCount = 0;
       try {
@@ -4016,7 +4501,8 @@ function doPost(e) {
           const res = await sendTelegramMessageOrDocument({
             htmlText: msg,
             file: it.file || null,
-            filename: it.newName || it.origName
+            filename: it.newName || it.origName,
+            topicId
           });
           if (res.ok) {
             it.tgSent = true;
@@ -4030,9 +4516,9 @@ function doPost(e) {
         }
         renderM2Queue();
         if (attachedCount > 0) {
-          showToast(`✈ បាន Auto ផ្ញើសារ + ឯកសារ PDF (${attachedCount}/${items.length}) ទៅ Telegram រួចរាល់!`, 'success');
+          showToast(`✈ បាន Auto ផ្ញើសារ + ឯកសារ PDF (${attachedCount}/${items.length})${topicTag} រួចរាល់!`, 'success');
         } else if (sentCount > 0) {
-          showToast(`បាន Auto ផ្ញើសារជូនដំណឹង (${sentCount} ឯកសារ) ទៅ Telegram រួចរាល់!`, 'success');
+          showToast(`បាន Auto ផ្ញើសារជូនដំណឹង (${sentCount} ឯកសារ)${topicTag} រួចរាល់!`, 'success');
         }
       } catch (err) {
         showToast('មិនអាចផ្ញើសារ/PDF ទៅ Telegram បានទេ៖ ' + (err.message || err), 'error');
@@ -4334,11 +4820,12 @@ function doPost(e) {
         subjectEn: item.subjectEn || '—',
         filename: item.newName || item.origName || '—'
       }, true);
-
-      tgQuickEditContext = { type: 'm2', item };
+      tgQuickEditContext = { type: 'm2', item, topicCategory: m2DocType || 'outgoing' };
       const ta = document.getElementById('tg-quick-edit-text');
       const info = document.getElementById('tg-quick-edit-file-info');
+      const topicSel = document.getElementById('tg-quick-edit-topic');
       if (ta) ta.value = plainMsg;
+      if (topicSel) topicSel.value = m2DocType || 'outgoing';
       if (info) info.textContent = `📎 ភ្ជាប់ឯកសារ៖ ${item.newName || item.origName}`;
       document.getElementById('tg-quick-edit-modal')?.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
@@ -4369,10 +4856,14 @@ function doPost(e) {
       }
       try {
         const { item } = tgQuickEditContext;
+        const selectedCategory = document.getElementById('tg-quick-edit-topic')?.value || tgQuickEditContext.topicCategory || 'outgoing';
+        const topicId = getTelegramTopicId(selectedCategory);
+        const topicTag = topicId ? ` [${getTelegramTopicLabel(selectedCategory)} #${topicId}]` : '';
         const res = await sendTelegramMessageOrDocument({
           htmlText: formatCustomTgTextToHtml(customText),
           file: item?.file || null,
-          filename: item?.newName || item?.origName || 'document.pdf'
+          filename: item?.newName || item?.origName || 'document.pdf',
+          topicId
         });
         if (res.ok && item) {
           item.tgSent = true;
@@ -4382,8 +4873,8 @@ function doPost(e) {
         closeTgQuickEditModal();
         showToast(
           res.attachedFile
-            ? '✈ បានផ្ញើសារដែលបានកែសម្រួល + ឯកសារ PDF ទៅ Telegram រួចរាល់!'
-            : '✈ បានផ្ញើសារដែលបានកែសម្រួលទៅ Telegram រួចរាល់!',
+            ? `✈ បានផ្ញើសារដែលបានកែសម្រួល + ឯកសារ PDF${topicTag} ទៅ Telegram រួចរាល់!`
+            : `✈ បានផ្ញើសារដែលបានកែសម្រួល${topicTag} ទៅ Telegram រួចរាល់!`,
           'success'
         );
       } catch (err) {
@@ -4531,6 +5022,9 @@ function doPost(e) {
       }
 
       const action = options.action || 'update';
+      const topicCategory = options.topicCategory || 'tracking';
+      const topicId = getTelegramTopicId(topicCategory);
+      const topicTag = topicId ? ` [${getTelegramTopicLabel(topicCategory)} #${topicId}]` : '';
       let tgOk = false;
       let tgAttachedFile = false;
       if (hasTg) {
@@ -4540,7 +5034,8 @@ function doPost(e) {
           const res = await sendTelegramMessageOrDocument({
             htmlText: msg,
             file: action === 'delete' ? null : (attached?.file || null),
-            filename: attached?.filename || `${rec.filename || 'document'}.pdf`
+            filename: attached?.filename || `${rec.filename || 'document'}.pdf`,
+            topicId
           });
           tgOk = res.ok;
           tgAttachedFile = res.attachedFile;
@@ -4563,8 +5058,8 @@ function doPost(e) {
       if (tgOk) {
         showToast(
           tgAttachedFile
-            ? '✈ បាន Auto ផ្ញើសារ + ឯកសារ PDF ទៅ Telegram រួចរាល់!'
-            : '✈ បាន Auto ផ្ញើសារជូនដំណឹងទៅ Telegram រួចរាល់!',
+            ? `✈ បាន Auto ផ្ញើសារ + ឯកសារ PDF${topicTag} ទៅ Telegram រួចរាល់!`
+            : `✈ បាន Auto ផ្ញើសារជូនដំណឹង${topicTag} ទៅ Telegram រួចរាល់!`,
           'success'
         );
       } else if (hasSheets && !hasTg && !silentMissing) {
@@ -4591,14 +5086,16 @@ function doPost(e) {
 
     async function testWebhookConnection() {
       saveWebhookConfig();
+      const testCategory = document.getElementById('cfg-tg-test-topic')?.value || 'tracking';
+      const topicLabel = getTelegramTopicLabel(testCategory);
       await sendTrackingWebhookPayload({
         date: getTodayDDMMYYYY(),
         depts: ['D1'],
         letterNo: '1425',
-        status: 'នៅ F13',
-        subject: 'សាកល្បងការតភ្ជាប់សារ Telegram ៣ បន្ទាត់ពី AdminDoc AI',
-        filename: `${getTodayDDMMYYYY()}_D1_1425_សាកល្បងការតភ្ជាប់_AdminDoc_AI.pdf`
-      });
+        status: testCategory === 'tracking' ? 'នៅ F13' : 'រួចរាល់',
+        subject: `សាកល្បងការតភ្ជាប់ Topic «${topicLabel}» ពី AdminDoc AI`,
+        filename: `${getTodayDDMMYYYY()}_D1_1425_Test_${testCategory}.pdf`
+      }, { topicCategory: testCategory });
     }
 
     /* ==================== SECTION 9: INITIALIZATION ==================== */
