@@ -1546,7 +1546,7 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="applyTgTemplatePreset('short')" class="px-2.5 py-1 rounded-lg bg-mg-purpleSoft text-mg-purple hover:bg-mg-purple hover:text-white text-[10.5px] font-bold transition">ខ្លី ៣ បន្ទាត់</button>
+                  <button type="button" onclick="applyTgTemplatePreset('short')" class="px-2.5 py-1 rounded-lg bg-mg-purpleSoft text-mg-purple hover:bg-mg-purple hover:text-white text-[10.5px] font-bold transition">ទម្រង់ថ្មី</button>
                   <button type="button" onclick="applyTgTemplatePreset('detailed')" class="px-2.5 py-1 rounded-lg bg-mg-blueSoft text-mg-blue hover:bg-mg-blue hover:text-white text-[10.5px] font-bold transition">លម្អិត</button>
                 </div>
               </div>
@@ -1564,16 +1564,16 @@
               </div>
 
               <!-- Editable Template Textarea -->
-              <textarea id="cfg-tg-template" rows="3" oninput="updateTgTemplatePreview()" placeholder="📅 {date}, 🏢 {dept}, 🔢 {letterNo}, {status}&#10;📝 {subject}&#10;{filename}" class="rh-input w-full px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
+              <textarea id="cfg-tg-template" rows="4" oninput="updateTgTemplatePreview()" placeholder="📝 កម្មវត្ថុ៖ {subject}&#10;&#10;📅 {date} 🏢 {dept} 🔢 {letterNo} {status}&#10;{filename}" class="rh-input w-full px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
 
               <!-- Live iPhone Telegram Bubble Preview -->
               <div class="p-3.5 rounded-2xl bg-[#E7F0FA] border border-mg-blue/20 space-y-2">
                 <div class="flex items-center justify-between text-[10.5px] font-bold text-mg-blueDark">
                   <span class="inline-flex items-center gap-1">
                     <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-                    មើលគំរូសារផ្ទាល់លើ Telegram (៣ បន្ទាត់)
+                    មើលគំរូសារផ្ទាល់លើ Telegram
                   </span>
-                  <span class="text-mg-purple">ចុចលើកូដ File ដើម្បីចម្លង</span>
+                  <span class="text-mg-purple">ចុចលើ File Name ដើម្បី Copy Clipboard</span>
                 </div>
                 <div class="bg-white rounded-2xl rounded-tl-md p-3 shadow-sm border border-black/5 text-xs text-mg-ink leading-relaxed whitespace-pre-wrap break-words" id="cfg-tg-preview"></div>
               </div>
@@ -1904,8 +1904,8 @@ function doPost(e) {
             <option value="tracking">📌 តាមដានឯកសារ</option>
           </select>
         </div>
-        <textarea id="tg-quick-edit-text" rows="4" placeholder="វាយ ឬកែសម្រួលខ្លឹមសារសារ Telegram (៣ បន្ទាត់)..." class="rh-input w-full px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
-        <p class="text-[10.5px] text-rh-muted">💡 ជួរទី ៣ ឬអក្សរក្នុងសញ្ញា `...` នឹងក្លាយជាកូដចុច ១ ដងដើម្បីចម្លង (Click to Copy) នៅលើ Telegram ដោយស្វ័យប្រវត្តិ។</p>
+        <textarea id="tg-quick-edit-text" rows="5" placeholder="📝 កម្មវត្ថុ៖ ...&#10;&#10;📅 DD-MM-YYYY 🏢 នាយកដ្ឋាន 🔢 លេខលិខិត ស្ថានភាព&#10;file_name.pdf" class="rh-input w-full px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
+        <p class="text-[10.5px] text-rh-muted">💡 ជួរចុងក្រោយ (File Name) ឬអក្សរក្នុងសញ្ញា `...` នឹងក្លាយជាកូដចុច ១ ដងដើម្បី Copy Clipboard នៅលើ Telegram ដោយស្វ័យប្រវត្តិ។</p>
       </div>
       <div class="px-4 py-3 border-t border-rh-border bg-rh-bg/60 flex flex-wrap items-center justify-between gap-2">
         <button type="button" onclick="closeTgQuickEditModal(); switchModule('webhook'); document.getElementById('cfg-tg-template')?.focus();" class="text-[11px] font-bold text-mg-purple hover:underline">
@@ -1935,10 +1935,13 @@ function doPost(e) {
 
     const DEPARTMENTS = ['D2', 'D3', 'D4', 'D5', 'D1', 'IA', 'CH', 'DSG', 'PM/DPM'];
 
-    // ទម្រង់សារ Telegram ៣ បន្ទាត់ (បន្ទាត់ទី ៣ ជាកូដ File Name ចុច ១ ដងដើម្បីចម្លងលើ Telegram)
-    const LEGACY_SHORT_TG_TEMPLATE = '📅 {date} 🏢 {dept} 🔢 {letterNo} {status}\n📝 {subject}\n{filename}';
-    const DEFAULT_TG_TEMPLATE = '📅 {date}, 🏢 {dept}, 🔢 {letterNo}, {status}\n📝 {subject}\n{filename}';
-    const DETAILED_TG_TEMPLATE = '📅 កាលបរិច្ឆេទ៖ {date} ({time})\n🏢 នាយកដ្ឋាន៖ {dept}\n🔢 លេខលិខិត៖ {letterNo}\n📌 ស្ថានភាព៖ {status}\n📝 កម្មវត្ថុ៖ {subject}\n📎 កូដឯកសារ៖ {filename}';
+    // ទម្រង់សារ Telegram ថ្មី (កម្មវត្ថុនៅលើ -> ដកឃ្លា -> កាលបរិច្ឆេទ នាយកដ្ឋាន លេខលិខិត ស្ថានភាព -> File Name ចុច Copy Clipboard)
+    const LEGACY_TG_TEMPLATES = [
+      '📅 {date} 🏢 {dept} 🔢 {letterNo} {status}\n📝 {subject}\n{filename}',
+      '📅 {date}, 🏢 {dept}, 🔢 {letterNo}, {status}\n📝 {subject}\n{filename}'
+    ];
+    const DEFAULT_TG_TEMPLATE = '📝 កម្មវត្ថុ៖ {subject}\n\n📅 {date} 🏢 {dept} 🔢 {letterNo} {status}\n{filename}';
+    const DETAILED_TG_TEMPLATE = '📝 កម្មវត្ថុ៖ {subject}\n\n📅 កាលបរិច្ឆេទ៖ {date} ({time})\n🏢 នាយកដ្ឋាន៖ {dept}\n🔢 លេខលិខិត៖ {letterNo}\n📌 ស្ថានភាព៖ {status}\n📎 {filename}';
 
     let trackingRecords = [];
     let appConfig = {
@@ -2324,7 +2327,7 @@ function doPost(e) {
           }];
         }
         if (typeof appConfig.autoTelegram !== 'boolean') appConfig.autoTelegram = true;
-        if (!appConfig.tgTemplate || !String(appConfig.tgTemplate).trim() || appConfig.tgTemplate.trim() === LEGACY_SHORT_TG_TEMPLATE) {
+        if (!appConfig.tgTemplate || !String(appConfig.tgTemplate).trim() || LEGACY_TG_TEMPLATES.includes(appConfig.tgTemplate.trim())) {
           appConfig.tgTemplate = DEFAULT_TG_TEMPLATE;
         }
       } catch (e) {}
@@ -4789,16 +4792,20 @@ function doPost(e) {
       prev.innerHTML = html;
     }
 
-    // បំប្លែងអក្សរពីប្រអប់កែសារផ្ទាល់ទៅ HTML Telegram ដោយធានាថាជួរកូដ File Name អាច Click-to-Copy បាន
+    // បំប្លែងអក្សរពីប្រអប់កែសារផ្ទាល់ទៅ HTML Telegram ដោយធានាថាជួរចុងក្រោយ (File Name) អាច Click-to-Copy Clipboard បាន
     function formatCustomTgTextToHtml(rawText) {
       const normalized = String(rawText || '').replace(/\r\n/g, '\n').trim();
       if (normalized.includes('`')) {
         return escapeTelegramHtml(normalized).replace(/`([^`\n]+)`/g, '<code>$1</code>');
       }
       const lines = normalized.split('\n');
-      if (lines.length === 3 && lines[2].trim()) {
-        lines[2] = `<code>${escapeTelegramHtml(lines[2].trim())}</code>`;
-        return `${escapeTelegramHtml(lines[0])}\n${escapeTelegramHtml(lines[1])}\n${lines[2]}`;
+      if (lines.length >= 2) {
+        const lastIdx = lines.length - 1;
+        const lastLine = lines[lastIdx].trim();
+        if (lastLine) {
+          const head = lines.slice(0, lastIdx).map(l => escapeTelegramHtml(l)).join('\n');
+          return `${head}\n<code>${escapeTelegramHtml(lastLine)}</code>`;
+        }
       }
       return escapeTelegramHtml(normalized);
     }
