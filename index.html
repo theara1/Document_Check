@@ -559,6 +559,15 @@
           </div>
 
           <div class="flex items-center gap-3 sm:gap-5">
+            <!-- Real-Time Google Sheets Live Status Pill -->
+            <div id="m1-sheets-live-wrap" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-rh-border shadow-sm">
+              <span id="m1-sheets-dot" class="w-2 h-2 rounded-full bg-rh-subtle shrink-0"></span>
+              <span id="m1-sheets-status" class="text-[10.5px] font-bold text-rh-muted whitespace-nowrap">Sheets មិនទាន់ភ្ជាប់</span>
+              <button type="button" onclick="readFromGoogleSheets({ silent: false })" title="ទាញទិន្នន័យផ្ទាល់ពី Google Sheets (Read)" class="p-1 rounded-full hover:bg-mg-purpleSoft text-mg-purple transition">
+                <i id="m1-sheets-refresh-icon" data-lucide="refresh-cw" class="w-3 h-3"></i>
+              </button>
+            </div>
+
             <!-- Online Office Stack -->
             <div class="hidden sm:flex items-center gap-2.5">
               <span class="text-xs font-bold text-mg-purple">សកម្ម</span>
@@ -1503,8 +1512,49 @@
               </div>
 
               <div class="space-y-1.5">
-                <label for="cfg-sheets-url" class="text-xs font-bold text-mg-ink block">Google Apps Script Web App URL</label>
+                <label for="cfg-sheets-url" class="text-xs font-bold text-mg-ink block">Google Apps Script Web App URL (Real-Time CRUD)</label>
                 <input id="cfg-sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="rh-input w-full px-3.5 py-2 text-xs font-mono" />
+              </div>
+
+              <!-- Real-Time Google Sheets CRUD Control Panel -->
+              <div class="p-3.5 rounded-2xl bg-mg-limeSoft/60 border border-mg-lime/35 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span id="sheets-conn-dot" class="w-2.5 h-2.5 rounded-full bg-rh-subtle shrink-0"></span>
+                    <div class="min-w-0">
+                      <p id="sheets-conn-title" class="text-xs font-bold text-mg-ink truncate">Google Sheets Real-Time CRUD</p>
+                      <p id="sheets-conn-subtitle" class="text-[10.5px] text-rh-muted truncate">Read • Write • Update • Delete ផ្ទាល់ទៅកាន់ Google Sheet</p>
+                    </div>
+                  </div>
+                  <span id="sheets-conn-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-rh-border text-[10px] font-bold text-rh-muted shrink-0">Standby</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-mg-lime/25">
+                  <label class="inline-flex items-center gap-2 text-xs font-bold text-mg-ink cursor-pointer select-none">
+                    <input id="cfg-sheets-realtime" type="checkbox" checked onchange="saveWebhookConfig(true)" class="accent-mg-purple w-4 h-4 rounded" />
+                    បើក Auto-Read Real-Time
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10.5px] font-bold text-rh-muted">ទាញរៀងរាល់៖</span>
+                    <select id="cfg-sheets-poll" onchange="saveWebhookConfig(true)" class="rh-input px-2.5 py-1 text-[11px] font-bold bg-white">
+                      <option value="5">5 វិនាទី</option>
+                      <option value="8" selected>8 វិនាទី</option>
+                      <option value="15">15 វិនាទី</option>
+                      <option value="30">30 វិនាទី</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btn-sheets-connect" type="button" onclick="verifyGoogleSheetsConnection()" class="rh-btn-lime px-3.5 py-2 text-[11px] font-bold inline-flex items-center gap-1.5">
+                    <i data-lucide="database-zap" class="w-3.5 h-3.5"></i>
+                    ភ្ជាប់ & ទាញទិន្នន័យ (Read)
+                  </button>
+                  <button id="btn-sheets-push-all" type="button" onclick="pushAllToGoogleSheets()" class="px-3.5 py-2 rounded-xl bg-white border border-mg-lime/40 text-rh-greenDark hover:bg-mg-lime hover:text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition">
+                    <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+                    រុញបញ្ជីទាំងអស់ទៅ Sheet (Write All)
+                  </button>
+                </div>
               </div>
 
               <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-mg-blueSoft/70 border border-mg-blue/20 cursor-pointer select-none">
@@ -1600,16 +1650,19 @@
               <div class="flex items-center justify-between">
                 <h4 class="text-xs font-bold text-mg-ink flex items-center gap-2">
                   <i data-lucide="code-2" class="w-4 h-4 text-mg-purple"></i>
-                  កូដគំរូ Google Sheets (Code.gs — កំណែថ្មី Auto Update)
+                  កូដ Google Sheets Real-Time CRUD (Code.gs v3.0)
                 </h4>
-                <button type="button" onclick="copyText(document.getElementById('apps-script-code').textContent, 'បានចម្លង Code.gs កំណែថ្មីរួចរាល់!')" class="text-xs font-bold text-mg-purple hover:underline inline-flex items-center gap-1">
+                <button type="button" onclick="copyText(document.getElementById('apps-script-code').textContent, 'បានចម្លង Code.gs v3.0 (Real-Time CRUD) រួចរាល់!')" class="text-xs font-bold text-mg-purple hover:underline inline-flex items-center gap-1">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                   ចម្លងកូដ
                 </button>
               </div>
+              <p class="text-[11px] text-rh-muted leading-relaxed">
+                <b>វិធីដំឡើង៖</b> បើក Google Sheet ➔ <b>Extensions &gt; Apps Script</b> ➔ បិទភ្ជាប់កូដខាងក្រោម ➔ ចុច <b>Deploy &gt; New deployment &gt; Web app</b> (Execute as: <b>Me</b>, Who has access: <b>Anyone</b>) ➔ ចម្លង Web App URL មកបិទភ្ជាប់ខាងលើ។
+              </p>
               <pre id="apps-script-code" class="p-3.5 rounded-2xl bg-mg-ink text-mg-lime font-mono text-[11px] overflow-x-auto max-h-[380px] leading-relaxed">/**
- * AdminDoc AI — Google Apps Script Webhook (Code.gs v2.0)
- * គាំទ្រ៖ បង្កើតក្បាលតារាងស្វ័យប្រវត្តិ, បន្ថែមថ្មី, ប្តូរស្ថានភាព 13F -&gt; 14F -&gt; រួចរាល់ (Auto Update Row)
+ * AdminDoc AI — Google Sheets Real-Time CRUD API (Code.gs v3.0)
+ * គាំទ្រពេញលេញ៖ READ (doGet), WRITE (create), UPDATE (update/status), DELETE (deleteRow), SYNC ALL
  */
 const HEADERS = [
   'ID', 'បច្ចុប្បន្នភាពចុងក្រោយ', 'សកម្មភាព', 'កាលបរិច្ឆេទ',
@@ -1630,80 +1683,160 @@ function getOrInitSheet_() {
   return sheet;
 }
 
+function jsonOut_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 function applyStatusStyle_(sheet, rowIndex, status) {
   const cell = sheet.getRange(rowIndex, 8);
   if (status === 'រួចរាល់') {
     cell.setBackground('#E6F8D2').setFontColor('#3B7A0B').setFontWeight('bold');
   } else if (status === 'នៅ F14') {
     cell.setBackground('#FFE4EB').setFontColor('#D6335C').setFontWeight('bold');
-  } else if (status === 'បានលុប') {
-    cell.setBackground('#F3F4F6').setFontColor('#6B7280').setFontWeight('bold');
   } else {
     cell.setBackground('#E8EEFF').setFontColor('#3A5BE0').setFontWeight('bold');
   }
 }
 
-function findRowByIdOrLetterNo_(sheet, id, letterNo) {
+function findRowById_(sheet, id) {
   const lastRow = sheet.getLastRow();
-  if (lastRow &lt; 2) return -1;
-  const rows = sheet.getRange(2, 1, lastRow - 1, 7).getValues();
-  for (let i = rows.length - 1; i &gt;= 0; i--) {
-    const rowId = String(rows[i][0] || '').trim();
-    const rowNo = String(rows[i][6] || '').trim();
-    if (id &amp;&amp; rowId === String(id).trim()) return i + 2;
-    if (!id &amp;&amp; letterNo &amp;&amp; rowNo === String(letterNo).trim()) return i + 2;
+  if (lastRow &lt; 2 || !id) return -1;
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  const target = String(id).trim();
+  for (let i = ids.length - 1; i &gt;= 0; i--) {
+    if (String(ids[i][0] || '').trim() === target) return i + 2;
   }
   return -1;
 }
 
-function doGet() {
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, service: 'AdminDoc AI Webhook v2.0' }))
-    .setMimeType(ContentService.MimeType.JSON);
+function readAllRecords_(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return [];
+  const tz = Session.getScriptTimeZone();
+  const values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+  const records = [];
+  for (let i = values.length - 1; i &gt;= 0; i--) {
+    const r = values[i];
+    const id = String(r[0] || '').trim();
+    const subject = String(r[8] || '').trim();
+    if (!id &amp;&amp; !subject) continue;
+    const rawDate = r[3] instanceof Date ? Utilities.formatDate(r[3], tz, 'dd-MM-yyyy') : String(r[3] || '').trim();
+    const rawTime = r[4] instanceof Date ? Utilities.formatDate(r[4], tz, 'HH:mm') : String(r[4] || '').trim();
+    const deptsStr = String(r[5] || '').trim();
+    const depts = deptsStr ? deptsStr.split(/\s*,\s*/).filter(Boolean) : ['D1'];
+    records.push({
+      id: id || ('sheet-row-' + (i + 2)),
+      updatedAt: String(r[1] || '').trim(),
+      date: rawDate,
+      createdAt: rawTime,
+      depts: depts,
+      letterNo: String(r[6] || '').trim(),
+      status: String(r[7] || 'នៅ F13').trim() || 'នៅ F13',
+      subject: subject,
+      subjectEn: String(r[9] || '').trim(),
+      filename: String(r[10] || '').trim()
+    });
+  }
+  return records;
 }
 
-function doPost(e) {
+function buildRowValues_(data, action, nowStr) {
+  return [
+    String(data.id || ('doc-' + Date.now())).trim(),
+    nowStr,
+    action,
+    String(data.date || '').trim(),
+    String(data.createdAt || '').trim(),
+    Array.isArray(data.depts) ? data.depts.join(', ') : String(data.depts || '').trim(),
+    String(data.letterNo || '').trim(),
+    String(data.status || 'នៅ F13').trim(),
+    String(data.subject || '').trim(),
+    String(data.subjectEn || '').trim(),
+    String(data.filename || '').trim()
+  ];
+}
+
+// READ (GET ?action=read ឬ ?action=ping)
+function doGet(e) {
   try {
     const sheet = getOrInitSheet_();
-    const data = JSON.parse(e.postData.contents || '{}');
-    const action = data.action || 'create';
-    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd-MM-yyyy HH:mm:ss');
-    const statusVal = action === 'delete' ? 'បានលុប' : (data.status || 'នៅ F13');
+    const action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) || 'read';
+    const tz = Session.getScriptTimeZone();
+    const serverTime = Utilities.formatDate(new Date(), tz, 'HH:mm:ss');
+    if (action === 'ping') {
+      return jsonOut_({ ok: true, service: 'AdminDoc AI Real-Time Sheets CRUD v3.0', sheetName: sheet.getName(), count: Math.max(0, sheet.getLastRow() - 1), serverTime: serverTime });
+    }
+    const records = readAllRecords_(sheet);
+    return jsonOut_({ ok: true, action: 'read', sheetName: sheet.getName(), count: records.length, records: records, serverTime: serverTime });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  }
+}
 
-    const rowValues = [
-      data.id || ('doc-' + Date.now()),
-      nowStr,
-      action,
-      data.date || '',
-      data.createdAt || '',
-      Array.isArray(data.depts) ? data.depts.join(', ') : (data.depts || ''),
-      data.letterNo || '',
-      statusVal,
-      data.subject || '',
-      data.subjectEn || '',
-      data.filename || ''
-    ];
+// WRITE / UPDATE / DELETE / SYNC ALL (POST)
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sheet = getOrInitSheet_();
+    const payload = JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) || '{}');
+    const action = String(payload.action || 'create').toLowerCase();
+    const tz = Session.getScriptTimeZone();
+    const nowStr = Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy HH:mm:ss');
 
-    const existingRow = findRowByIdOrLetterNo_(sheet, data.id, data.letterNo);
+    if (action === 'read') {
+      const records = readAllRecords_(sheet);
+      return jsonOut_({ ok: true, action: 'read', sheetName: sheet.getName(), count: records.length, records: records });
+    }
+
+    if (action === 'delete') {
+      const rowIdx = findRowById_(sheet, payload.id);
+      if (rowIdx &gt; 1) {
+        sheet.deleteRow(rowIdx);
+        return jsonOut_({ ok: true, action: 'delete', deleted: true, id: payload.id, row: rowIdx });
+      }
+      return jsonOut_({ ok: true, action: 'delete', deleted: false, id: payload.id });
+    }
+
+    if (action === 'syncall' &amp;&amp; Array.isArray(payload.records)) {
+      const list = payload.records.slice().reverse();
+      let written = 0;
+      list.forEach(function(item) {
+        const rowValues = buildRowValues_(item, 'sync', nowStr);
+        const existing = findRowById_(sheet, item.id);
+        let targetRow = -1;
+        if (existing &gt; 1) {
+          sheet.getRange(existing, 1, 1, HEADERS.length).setValues([rowValues]);
+          targetRow = existing;
+        } else {
+          sheet.appendRow(rowValues);
+          targetRow = sheet.getLastRow();
+        }
+        applyStatusStyle_(sheet, targetRow, rowValues[7]);
+        written++;
+      });
+      return jsonOut_({ ok: true, action: 'syncAll', written: written, count: Math.max(0, sheet.getLastRow() - 1) });
+    }
+
+    // CREATE / UPDATE / STATUS
+    const rowValues = buildRowValues_(payload, action, nowStr);
+    const existingRow = findRowById_(sheet, payload.id);
     let targetRow = -1;
-
-    if (existingRow &gt; 1 &amp;&amp; (action === 'status' || action === 'update' || action === 'delete')) {
-      sheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
+    if (existingRow &gt; 1) {
+      sheet.getRange(existingRow, 1, 1, HEADERS.length).setValues([rowValues]);
       targetRow = existingRow;
     } else {
       sheet.appendRow(rowValues);
       targetRow = sheet.getLastRow();
     }
-
-    applyStatusStyle_(sheet, targetRow, statusVal);
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, row: targetRow, action: action }))
-      .setMimeType(ContentService.MimeType.JSON);
+    applyStatusStyle_(sheet, targetRow, rowValues[7]);
+    return jsonOut_({ ok: true, action: action, id: rowValues[0], row: targetRow, updatedAt: nowStr });
   } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return jsonOut_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
   }
 }</pre>
             </div>
@@ -1922,6 +2055,71 @@ function doPost(e) {
     </div>
   </div>
 
+  <!-- ==================== MODULE 1 EDIT / UPDATE RECORD MODAL (REAL-TIME SHEETS) ==================== -->
+  <div id="m1-edit-modal" class="hidden fixed inset-0 z-50 bg-mg-ink/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-[24px] max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl rh-modal-pop">
+      <div class="px-5 py-3.5 border-b border-rh-border flex items-center justify-between gap-2 bg-rh-bg">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-mg-purple text-white flex items-center justify-center">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h4 class="text-sm font-bold text-mg-ink">កែសម្រួលឯកសារ (Real-Time Update)</h4>
+            <p class="text-[11px] text-rh-muted">រក្សាទុក និងធ្វើបច្ចុប្បន្នភាពផ្ទាល់ទៅ Google Sheet</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeM1EditModal()" class="p-2 rounded-xl bg-white border border-rh-border hover:bg-mg-pinkSoft hover:text-mg-pink text-mg-ink transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+        <input id="m1-edit-id" type="hidden" />
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-mg-ink block">នាយកដ្ឋាន</label>
+          <div id="m1-edit-dept-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="space-y-1">
+            <label for="m1-edit-date" class="text-xs font-bold text-mg-ink block">កាលបរិច្ឆេទ</label>
+            <input id="m1-edit-date" type="text" placeholder="DD-MM-YYYY" class="rh-input w-full px-3 py-2 text-xs font-mono" />
+          </div>
+          <div class="space-y-1">
+            <label for="m1-edit-letter-no" class="text-xs font-bold text-mg-ink block">លេខលិខិត</label>
+            <input id="m1-edit-letter-no" type="text" inputmode="numeric" oninput="this.value=sanitizeDigitsOnly(this.value)" placeholder="ឧ. 1425" class="rh-input w-full px-3 py-2 text-xs font-mono font-bold" />
+          </div>
+          <div class="space-y-1">
+            <label for="m1-edit-status" class="text-xs font-bold text-mg-ink block">ស្ថានភាព</label>
+            <select id="m1-edit-status" class="rh-input w-full px-2.5 py-2 text-xs font-bold bg-white">
+              <option value="នៅ F13">🔵 នៅ F13</option>
+              <option value="នៅ F14">🩷 នៅ F14</option>
+              <option value="រួចរាល់">🟢 រួចរាល់</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="m1-edit-subject" class="text-xs font-bold text-mg-ink block">កម្មវត្ថុ</label>
+          <textarea id="m1-edit-subject" rows="3" class="rh-input w-full px-3.5 py-2 text-xs leading-relaxed resize-y"></textarea>
+        </div>
+
+        <div class="space-y-1">
+          <label for="m1-edit-subject-en" class="text-xs font-bold text-mg-blue block">កម្មវត្ថុ (English)</label>
+          <input id="m1-edit-subject-en" type="text" class="rh-input w-full px-3.5 py-2 text-xs" />
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-rh-border bg-rh-bg/60 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeM1EditModal()" class="rh-btn-outline px-3.5 py-2 text-xs font-bold">បោះបង់</button>
+        <button id="m1-edit-save-btn" type="button" onclick="saveM1EditModal()" class="mg-blue-cta px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="save" class="w-3.5 h-3.5"></i>
+          រក្សាទុក & Update Google Sheet
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION STACK ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs"></div>
 
@@ -1956,11 +2154,20 @@ function doPost(e) {
       tgTopicPayslip: '',
       tgTopicTracking: '',
       sheetsUrl: '',
+      sheetsRealtime: true,
+      sheetsPollSec: 8,
       autoTelegram: true,
       tgTemplate: DEFAULT_TG_TEMPLATE
     };
     let tgMissingWarned = false;
     let tgQuickEditContext = null;
+
+    // Real-Time Google Sheets State
+    let sheetsPollTimer = null;
+    let sheetsBusy = false;
+    let sheetsLastSyncTime = '';
+    let sheetsLastSignature = '';
+    let m1EditSelectedDepts = ['D1'];
 
     // Module 1 state
     let m1SelectedDepts = ['D1'];
@@ -1970,6 +2177,7 @@ function doPost(e) {
     let m1IsDragging = false;
     let m1DragStart = null;
     let m1PendingPdfFile = null;
+
     const m1RecordFiles = new Map(); // rec.id -> { file, filename }
     let currentStatusFilter = 'ALL';
     let isoMapViewMode = 'board';
@@ -2327,6 +2535,8 @@ function doPost(e) {
           }];
         }
         if (typeof appConfig.autoTelegram !== 'boolean') appConfig.autoTelegram = true;
+        if (typeof appConfig.sheetsRealtime !== 'boolean') appConfig.sheetsRealtime = true;
+        if (!appConfig.sheetsPollSec || Number(appConfig.sheetsPollSec) < 5) appConfig.sheetsPollSec = 8;
         if (!appConfig.tgTemplate || !String(appConfig.tgTemplate).trim() || LEGACY_TG_TEMPLATES.includes(appConfig.tgTemplate.trim())) {
           appConfig.tgTemplate = DEFAULT_TG_TEMPLATE;
         }
@@ -2339,6 +2549,8 @@ function doPost(e) {
       const toPayEl = document.getElementById('cfg-tg-topic-payslip');
       const toTrkEl = document.getElementById('cfg-tg-topic-tracking');
       const sEl = document.getElementById('cfg-sheets-url');
+      const sRtEl = document.getElementById('cfg-sheets-realtime');
+      const sPollEl = document.getElementById('cfg-sheets-poll');
       const autoEl = document.getElementById('cfg-auto-telegram');
       const tplEl = document.getElementById('cfg-tg-template');
       if (kEl) kEl.value = appConfig.geminiKey || '';
@@ -2349,6 +2561,8 @@ function doPost(e) {
       if (toPayEl) toPayEl.value = appConfig.tgTopicPayslip || '';
       if (toTrkEl) toTrkEl.value = appConfig.tgTopicTracking || '';
       if (sEl) sEl.value = appConfig.sheetsUrl || '';
+      if (sRtEl) sRtEl.checked = appConfig.sheetsRealtime !== false;
+      if (sPollEl) sPollEl.value = String(appConfig.sheetsPollSec || 8);
       if (autoEl) autoEl.checked = appConfig.autoTelegram !== false;
       if (tplEl) tplEl.value = appConfig.tgTemplate || DEFAULT_TG_TEMPLATE;
       renderSavedTgGroups();
@@ -2365,6 +2579,10 @@ function doPost(e) {
       appConfig.tgTopicPayslip = sanitizeDigitsOnly(document.getElementById('cfg-tg-topic-payslip')?.value || '');
       appConfig.tgTopicTracking = sanitizeDigitsOnly(document.getElementById('cfg-tg-topic-tracking')?.value || '');
       appConfig.sheetsUrl = (document.getElementById('cfg-sheets-url')?.value || '').trim();
+      const sRtEl = document.getElementById('cfg-sheets-realtime');
+      if (sRtEl) appConfig.sheetsRealtime = !!sRtEl.checked;
+      const sPollEl = document.getElementById('cfg-sheets-poll');
+      if (sPollEl) appConfig.sheetsPollSec = Math.max(5, parseInt(sPollEl.value, 10) || 8);
       const autoEl = document.getElementById('cfg-auto-telegram');
       if (autoEl) appConfig.autoTelegram = !!autoEl.checked;
       const tplEl = document.getElementById('cfg-tg-template');
@@ -2377,11 +2595,12 @@ function doPost(e) {
       } catch (e) {}
       renderSavedTgGroups();
       updateTgTemplatePreview();
+      restartSheetsRealtimePolling();
       if (typeof updateAiAssistantModeLabel === 'function') {
         updateAiAssistantModeLabel();
       }
       if (!silent) {
-        showToast('បានរក្សាទុកការកំណត់ AI, Webhook, Group ID & Topic ID រួចរាល់!', 'success');
+        showToast('បានរក្សាទុកការកំណត់ AI, Webhook, Group ID & Real-Time Sheets រួចរាល់!', 'success');
       }
     }
 
@@ -3057,10 +3276,15 @@ function doPost(e) {
       isoSpotlightId = rec.id;
       renderTrackingList();
 
+      // Real-Time WRITE ផ្ទាល់ទៅ Google Sheets
+      if (appConfig.sheetsUrl) {
+        sheetsCrudRequest('create', rec, { silentSuccess: false });
+      }
+
       if (document.getElementById('m1-auto-webhook')?.checked) {
-        autoNotifyTelegram('create', rec, { syncSheets: true });
+        autoNotifyTelegram('create', rec, { skipSheets: true });
       } else if (appConfig.autoTelegram) {
-        autoNotifyTelegram('create', rec);
+        autoNotifyTelegram('create', rec, { skipSheets: true });
       }
 
       showToast(`បានរក្សាទុកឯកសារចូល ${rec.status} រួចរាល់!`, 'success');
@@ -3346,6 +3570,10 @@ function doPost(e) {
             <p class="text-[11px] font-mono text-white/70 break-all">${escapeHtml(rec.filename)}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="openM1EditModal('${safeId}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-mg-purple text-white hover:brightness-110 inline-flex items-center gap-1 transition">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              កែសម្រួល
+            </button>
             <button type="button" onclick="moveTrackingStatusTo('${safeId}', 'នៅ F13')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${rec.status === 'នៅ F13' ? 'bg-mg-blue text-white' : 'bg-white/10 text-white/80 hover:bg-white/20'}">① 13F</button>
             <button type="button" onclick="moveTrackingStatusTo('${safeId}', 'នៅ F14')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${rec.status === 'នៅ F14' ? 'bg-mg-pink text-white' : 'bg-white/10 text-white/80 hover:bg-white/20'}">② 14F</button>
             <button type="button" onclick="moveTrackingStatusTo('${safeId}', 'រួចរាល់')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${rec.status === 'រួចរាល់' ? 'bg-mg-lime text-white' : 'bg-white/10 text-white/80 hover:bg-white/20'}">③ អគ្គលេខា</button>
@@ -3390,7 +3618,10 @@ function doPost(e) {
       renderTrackingList();
       showToast(`បានបញ្ជូនឯកសារទៅ "${nextStatus}" រួចរាល់!`, 'success');
       if (prevStatus !== nextStatus) {
-        autoNotifyTelegram('status', rec, { prevStatus, syncSheets: true });
+        if (appConfig.sheetsUrl) {
+          sheetsCrudRequest('status', { ...rec, prevStatus }, { silentSuccess: true });
+        }
+        autoNotifyTelegram('status', rec, { prevStatus, skipSheets: true });
       }
     }
 
@@ -3404,14 +3635,17 @@ function doPost(e) {
       if (!rec) return;
       openModal(
         'លុបឯកសារតាមដាន?',
-        `តើអ្នកប្រាកដជាចង់លុបឯកសារ "${rec.subject.slice(0, 60)}" ចេញពីបញ្ជីមែនទេ?`,
+        `តើអ្នកប្រាកដជាចង់លុបឯកសារ "${rec.subject.slice(0, 60)}" ចេញពីបញ្ជី និង Google Sheet មែនទេ?`,
         () => {
           trackingRecords = trackingRecords.filter(r => r.id !== id);
           if (isoSpotlightId === id) isoSpotlightId = null;
           saveTrackingRecords();
           renderTrackingList();
           showToast('បានលុបឯកសាររួចរាល់!', 'info');
-          autoNotifyTelegram('delete', rec);
+          if (appConfig.sheetsUrl) {
+            sheetsCrudRequest('delete', { id: rec.id }, { silentSuccess: false });
+          }
+          autoNotifyTelegram('delete', rec, { skipSheets: true });
         }
       );
     }
@@ -3574,6 +3808,9 @@ function doPost(e) {
             </div>
             <div class="flex items-center gap-1 pt-0.5">
               ${actionHtml}
+              <button type="button" onclick="event.stopPropagation(); openM1EditModal('${safeId}')" title="កែសម្រួល & Update Google Sheet" class="${iconPad} bg-mg-purpleSoft hover:bg-mg-purple hover:text-white text-mg-purple transition shrink-0">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+              </button>
               <button type="button" onclick="event.stopPropagation(); copyTrackingFilename('${safeId}')" title="ចម្លងកូដឯកសារ" class="${iconPad} bg-rh-surface hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple transition shrink-0">
                 <i data-lucide="copy" class="w-3 h-3"></i>
               </button>
@@ -3637,6 +3874,9 @@ function doPost(e) {
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" onclick="moveTrackingStatusTo('${safeId}', '${nextStatus}')" class="mg-blue-cta px-3 py-1.5 text-[11px] font-bold">
                     ➔ ${nextStatus}
+                  </button>
+                  <button type="button" onclick="openM1EditModal('${safeId}')" title="កែសម្រួល & Update Google Sheet" class="p-2 rounded-xl bg-mg-purpleSoft hover:bg-mg-purple hover:text-white text-mg-purple transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                   </button>
                   <button type="button" onclick="copyTrackingFilename('${safeId}')" class="p-2 rounded-xl bg-rh-surface hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple transition">
                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -4338,7 +4578,7 @@ function doPost(e) {
           });
           item.m1SyncedId = matched[0].id;
           item.m1SyncedStatus = 'រួចរាល់';
-          return { action: 'updated', count: matched.length };
+          return { action: 'updated', count: matched.length, record: matched[0] };
         }
       }
 
@@ -4352,7 +4592,7 @@ function doPost(e) {
           existing.filename = fullFilename;
           if (item.file) m1RecordFiles.set(existing.id, { file: item.file, filename: item.newName });
           item.m1SyncedStatus = 'រួចរាល់';
-          return { action: 'updated', count: 1 };
+          return { action: 'updated', count: 1, record: existing };
         }
       }
 
@@ -4371,7 +4611,7 @@ function doPost(e) {
       trackingRecords.unshift(rec);
       item.m1SyncedId = rec.id;
       item.m1SyncedStatus = 'រួចរាល់';
-      return { action: 'created', count: 1 };
+      return { action: 'created', count: 1, record: rec };
     }
 
     function getTelegramTopicId(category) {
@@ -4574,9 +4814,12 @@ function doPost(e) {
         item.status = 'scanned';
 
         if (document.getElementById('m2-sync-m1')?.checked) {
-          syncM2ItemToTrackingAsDone(item);
+          const syncRes = syncM2ItemToTrackingAsDone(item);
           saveTrackingRecords();
           renderTrackingList();
+          if (appConfig.sheetsUrl && syncRes?.record) {
+            sheetsCrudRequest(syncRes.action === 'updated' ? 'update' : 'create', syncRes.record, { silentSuccess: true });
+          }
         }
       } catch (e) {
         item.status = 'ready';
@@ -4688,10 +4931,19 @@ function doPost(e) {
       }
 
       if (syncToM1) {
-        items.forEach(item => syncM2ItemToTrackingAsDone(item));
+        const syncedRecords = [];
+        items.forEach(item => {
+          const syncRes = syncM2ItemToTrackingAsDone(item);
+          if (syncRes?.record) syncedRecords.push({ op: syncRes.action === 'updated' ? 'update' : 'create', rec: syncRes.record });
+        });
         saveTrackingRecords();
         renderTrackingList();
         renderM2Queue();
+        if (appConfig.sheetsUrl && syncedRecords.length) {
+          for (const s of syncedRecords) {
+            await sheetsCrudRequest(s.op, s.rec, { silentSuccess: true });
+          }
+        }
       }
 
       if (autoTelegram) {
@@ -5051,15 +5303,8 @@ function doPost(e) {
         }
       }
 
-      if (hasSheets && options.syncSheets !== false) {
-        try {
-          await fetch(appConfig.sheetsUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...rec, action, prevStatus: options.prevStatus || '' })
-          });
-        } catch (e) {}
+      if (hasSheets && options.syncSheets !== false && !options.skipSheets) {
+        await sheetsCrudRequest(action === 'delete' ? 'delete' : (action === 'create' ? 'create' : 'update'), rec, { silentSuccess: true });
       }
 
       if (tgOk) {
@@ -5089,6 +5334,344 @@ function doPost(e) {
         return;
       }
       await sendTrackingWebhookPayload(rec, { ...meta, action, silentMissing: true });
+    }
+
+    /* ==================== SECTION 8B: REAL-TIME GOOGLE SHEETS CRUD ENGINE ==================== */
+    function setSheetsLiveBadge(state, message, detail = '') {
+      const m1Dot = document.getElementById('m1-sheets-dot');
+      const m1Txt = document.getElementById('m1-sheets-status');
+      const m1Icon = document.getElementById('m1-sheets-refresh-icon');
+      const cDot = document.getElementById('sheets-conn-dot');
+      const cTitle = document.getElementById('sheets-conn-title');
+      const cSub = document.getElementById('sheets-conn-subtitle');
+      const cBadge = document.getElementById('sheets-conn-badge');
+
+      if (m1Txt) m1Txt.textContent = message;
+      if (cTitle && state !== 'syncing') cTitle.textContent = message;
+      if (cSub && detail) cSub.textContent = detail;
+
+      if (state === 'connected') {
+        if (m1Dot) m1Dot.className = 'w-2 h-2 rounded-full bg-mg-lime rh-live-dot shrink-0';
+        if (m1Txt) m1Txt.className = 'text-[10.5px] font-bold text-rh-greenDark whitespace-nowrap';
+        if (m1Icon) m1Icon.classList.remove('animate-spin');
+        if (cDot) cDot.className = 'w-2.5 h-2.5 rounded-full bg-mg-lime rh-live-dot shrink-0';
+        if (cBadge) {
+          cBadge.textContent = '● Real-Time';
+          cBadge.className = 'px-2.5 py-0.5 rounded-full bg-mg-lime text-white text-[10px] font-bold shrink-0';
+        }
+      } else if (state === 'syncing') {
+        if (m1Dot) m1Dot.className = 'w-2 h-2 rounded-full bg-mg-blue animate-pulse shrink-0';
+        if (m1Txt) m1Txt.className = 'text-[10.5px] font-bold text-mg-blue whitespace-nowrap';
+        if (m1Icon) m1Icon.classList.add('animate-spin');
+        if (cDot) cDot.className = 'w-2.5 h-2.5 rounded-full bg-mg-blue animate-pulse shrink-0';
+        if (cBadge) {
+          cBadge.textContent = 'កំពុង Sync...';
+          cBadge.className = 'px-2.5 py-0.5 rounded-full bg-mg-blueSoft text-mg-blue text-[10px] font-bold shrink-0';
+        }
+      } else if (state === 'error') {
+        if (m1Dot) m1Dot.className = 'w-2 h-2 rounded-full bg-mg-pink shrink-0';
+        if (m1Txt) m1Txt.className = 'text-[10.5px] font-bold text-mg-pink whitespace-nowrap';
+        if (m1Icon) m1Icon.classList.remove('animate-spin');
+        if (cDot) cDot.className = 'w-2.5 h-2.5 rounded-full bg-mg-pink shrink-0';
+        if (cBadge) {
+          cBadge.textContent = '✕ កំហុស';
+          cBadge.className = 'px-2.5 py-0.5 rounded-full bg-mg-pinkSoft text-mg-pink text-[10px] font-bold shrink-0';
+        }
+      } else {
+        if (m1Dot) m1Dot.className = 'w-2 h-2 rounded-full bg-rh-subtle shrink-0';
+        if (m1Txt) m1Txt.className = 'text-[10.5px] font-bold text-rh-muted whitespace-nowrap';
+        if (m1Icon) m1Icon.classList.remove('animate-spin');
+        if (cDot) cDot.className = 'w-2.5 h-2.5 rounded-full bg-rh-subtle shrink-0';
+        if (cBadge) {
+          cBadge.textContent = 'Standby';
+          cBadge.className = 'px-2.5 py-0.5 rounded-full bg-white border border-rh-border text-[10px] font-bold text-rh-muted shrink-0';
+        }
+      }
+    }
+
+    function normalizeRemoteSheetRecord(r) {
+      const dateStr = String(r.date || getTodayDDMMYYYY()).trim();
+      const depts = Array.isArray(r.depts)
+        ? r.depts.filter(Boolean)
+        : String(r.depts || '').split(/\s*,\s*/).filter(Boolean);
+      const finalDepts = depts.length ? depts : ['D1'];
+      const letterNo = String(r.letterNo || '').trim();
+      const subject = String(r.subject || '').trim();
+      return {
+        id: String(r.id || ('doc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5))).trim(),
+        date: dateStr,
+        createdAt: String(r.createdAt || '').trim(),
+        depts: finalDepts,
+        letterNo,
+        status: ['នៅ F13', 'នៅ F14', 'រួចរាល់'].includes(r.status) ? r.status : 'នៅ F13',
+        subject,
+        subjectEn: String(r.subjectEn || '').trim(),
+        filename: String(r.filename || '').trim() || buildUnlimitedTrackingFilename(dateStr, finalDepts, letterNo, subject)
+      };
+    }
+
+    // ផ្ញើសំណើ Read / Write / Update / Delete ផ្ទាល់ទៅ Google Apps Script (ប្រើ text/plain ដើម្បីជៀសវាង CORS preflight)
+    async function sheetsCrudRequest(action, data = {}, options = {}) {
+      const url = (appConfig.sheetsUrl || '').trim();
+      if (!url) return { ok: false, skipped: true };
+
+      const opLabels = {
+        read: 'កំពុងទាញ (Read)...',
+        ping: 'កំពុងពិនិត្យ...',
+        create: 'កំពុងសរសេរ (Write)...',
+        update: 'កំពុងកែប្រែ (Update)...',
+        status: 'កំពុងប្តូរស្ថានភាព...',
+        delete: 'កំពុងលុប (Delete)...',
+        syncAll: 'កំពុងរុញទិន្នន័យ...'
+      };
+
+      sheetsBusy = true;
+      if (!options.silentBadge) {
+        setSheetsLiveBadge('syncing', opLabels[action] || 'កំពុង Sync...');
+      }
+
+      try {
+        let resp;
+        if (action === 'read' || action === 'ping') {
+          const sep = url.includes('?') ? '&' : '?';
+          resp = await fetch(`${url}${sep}action=${encodeURIComponent(action)}&t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+        } else {
+          resp = await fetch(url, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ ...data, action })
+          });
+        }
+
+        const rawText = await resp.text();
+        let json = null;
+        try {
+          json = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('សូមពិនិត្យថាអ្នកបាន Deploy Code.gs v3.0 ជា Web App (Anyone)');
+        }
+
+        if (!resp.ok || !json || json.ok === false) {
+          throw new Error(json?.error || `HTTP ${resp.status}`);
+        }
+
+        sheetsLastSyncTime = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        setSheetsLiveBadge(
+          'connected',
+          `Sheets ផ្ទាល់ (${sheetsLastSyncTime})`,
+          `${json.sheetName ? `Sheet: ${json.sheetName} • ` : ''}Real-Time Sync រួចរាល់ (${sheetsLastSyncTime})`
+        );
+
+        if (!options.silentSuccess) {
+          const doneMsg = {
+            create: '✓ បាន Write ឯកសារថ្មីចូល Google Sheet ផ្ទាល់!',
+            update: '✓ បាន Update ឯកសារលើ Google Sheet ផ្ទាល់!',
+            status: '✓ បាន Update ស្ថានភាពលើ Google Sheet ផ្ទាល់!',
+            delete: '✓ បាន Delete ជួរឯកសារចេញពី Google Sheet ផ្ទាល់!'
+          };
+          if (doneMsg[action]) showToast(doneMsg[action], 'success');
+        }
+        return json;
+      } catch (err) {
+        const msg = err?.message || String(err);
+        setSheetsLiveBadge('error', 'Sheets កំហុសភ្ជាប់', msg);
+        if (!options.silentError) {
+          showToast('Google Sheets Real-Time កំហុស៖ ' + msg, 'error');
+        }
+        return { ok: false, error: msg };
+      } finally {
+        sheetsBusy = false;
+      }
+    }
+
+    async function readFromGoogleSheets(options = {}) {
+      const url = (appConfig.sheetsUrl || '').trim();
+      if (!url) {
+        setSheetsLiveBadge('idle', 'Sheets មិនទាន់ភ្ជាប់', 'បញ្ចូល Google Apps Script Web App URL ក្នុង Module 3');
+        if (!options.silent) {
+          showToast('សូមបញ្ចូល Google Apps Script Web App URL ក្នុង Module 3 ជាមុនសិន!', 'info');
+          switchModule('webhook');
+          document.getElementById('cfg-sheets-url')?.focus();
+        }
+        return false;
+      }
+      if (sheetsBusy && options.fromPoller) return false;
+
+      const res = await sheetsCrudRequest('read', {}, {
+        silentSuccess: true,
+        silentError: !!options.fromPoller,
+        silentBadge: !!options.fromPoller
+      });
+      if (!res.ok || !Array.isArray(res.records)) return false;
+
+      const normalized = res.records.map(normalizeRemoteSheetRecord);
+      const sig = JSON.stringify(normalized);
+      if (sig !== sheetsLastSignature || !options.fromPoller) {
+        sheetsLastSignature = sig;
+        trackingRecords = normalized;
+        saveTrackingRecords();
+        renderTrackingList();
+      }
+      if (!options.silent) {
+        showToast(`✓ បាន Read ទិន្នន័យផ្ទាល់ពី Google Sheet (${normalized.length} ឯកសារ)!`, 'success');
+      }
+      return true;
+    }
+
+    async function verifyGoogleSheetsConnection() {
+      saveWebhookConfig(true);
+      const url = (appConfig.sheetsUrl || '').trim();
+      if (!url) {
+        showToast('សូមបិទភ្ជាប់ Google Apps Script Web App URL ជាមុនសិន!', 'error');
+        document.getElementById('cfg-sheets-url')?.focus();
+        return;
+      }
+      const btn = document.getElementById('btn-sheets-connect');
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+      try {
+        const ok = await readFromGoogleSheets({ silent: false });
+        if (ok) {
+          restartSheetsRealtimePolling();
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+      }
+    }
+
+    async function pushAllToGoogleSheets() {
+      saveWebhookConfig(true);
+      const url = (appConfig.sheetsUrl || '').trim();
+      if (!url) {
+        showToast('សូមបញ្ចូល Google Apps Script Web App URL ជាមុនសិន!', 'error');
+        return;
+      }
+      if (!trackingRecords.length) {
+        showToast('មិនមានទិន្នន័យក្នុងបញ្ជីសម្រាប់រុញទៅ Google Sheet ទេ!', 'info');
+        return;
+      }
+      const btn = document.getElementById('btn-sheets-push-all');
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+      try {
+        const res = await sheetsCrudRequest('syncAll', { records: trackingRecords }, { silentSuccess: true });
+        if (res.ok) {
+          showToast(`✓ បានរុញ ${res.written || trackingRecords.length} ឯកសារចូល Google Sheet រួចរាល់!`, 'success');
+          await readFromGoogleSheets({ silent: true });
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+      }
+    }
+
+    function restartSheetsRealtimePolling() {
+      if (sheetsPollTimer) {
+        clearInterval(sheetsPollTimer);
+        sheetsPollTimer = null;
+      }
+      const url = (appConfig.sheetsUrl || '').trim();
+      if (!url) {
+        setSheetsLiveBadge('idle', 'Sheets មិនទាន់ភ្ជាប់', 'Read • Write • Update • Delete ផ្ទាល់ទៅកាន់ Google Sheet');
+        return;
+      }
+      if (appConfig.sheetsRealtime === false) {
+        setSheetsLiveBadge('idle', 'Sheets (Manual)', 'Auto-Read Real-Time ត្រូវបានបិទ — ចុច ↻ ដើម្បីទាញផ្ទាល់');
+        return;
+      }
+      const ms = Math.max(5, Number(appConfig.sheetsPollSec) || 8) * 1000;
+      sheetsPollTimer = setInterval(() => {
+        if (document.hidden || sheetsBusy) return;
+        const editModal = document.getElementById('m1-edit-modal');
+        if (editModal && !editModal.classList.contains('hidden')) return;
+        readFromGoogleSheets({ silent: true, fromPoller: true });
+      }, ms);
+    }
+
+    /* ==================== MODULE 1 EDIT / UPDATE MODAL ==================== */
+    function renderM1EditDeptChips() {
+      const wrap = document.getElementById('m1-edit-dept-chips');
+      if (!wrap) return;
+      wrap.innerHTML = DEPARTMENTS.map(d => {
+        const active = m1EditSelectedDepts.includes(d);
+        return `
+          <button type="button" onclick="toggleM1EditDept('${d}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+            active
+              ? 'bg-mg-purple text-white shadow-sm'
+              : 'mg-tag-pill hover:bg-mg-purpleSoft hover:text-mg-purple'
+          }">${d}</button>
+        `;
+      }).join('');
+    }
+
+    function toggleM1EditDept(dept) {
+      if (m1EditSelectedDepts.includes(dept)) {
+        if (m1EditSelectedDepts.length > 1) {
+          m1EditSelectedDepts = m1EditSelectedDepts.filter(d => d !== dept);
+        }
+      } else {
+        m1EditSelectedDepts.push(dept);
+      }
+      renderM1EditDeptChips();
+    }
+
+    function openM1EditModal(id) {
+      const rec = trackingRecords.find(r => r.id === id);
+      if (!rec) return;
+      document.getElementById('m1-edit-id').value = rec.id;
+      document.getElementById('m1-edit-date').value = rec.date || getTodayDDMMYYYY();
+      document.getElementById('m1-edit-letter-no').value = rec.letterNo || '';
+      document.getElementById('m1-edit-status').value = rec.status || 'នៅ F13';
+      document.getElementById('m1-edit-subject').value = rec.subject || '';
+      document.getElementById('m1-edit-subject-en').value = rec.subjectEn || '';
+      m1EditSelectedDepts = (rec.depts && rec.depts.length) ? [...rec.depts] : ['D1'];
+      renderM1EditDeptChips();
+      document.getElementById('m1-edit-modal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeM1EditModal() {
+      document.getElementById('m1-edit-modal')?.classList.add('hidden');
+    }
+
+    async function saveM1EditModal() {
+      const id = document.getElementById('m1-edit-id')?.value;
+      const rec = trackingRecords.find(r => r.id === id);
+      if (!rec) return;
+
+      const dateVal = (document.getElementById('m1-edit-date')?.value || getTodayDDMMYYYY()).trim();
+      const letterNoVal = sanitizeDigitsOnly(document.getElementById('m1-edit-letter-no')?.value || '');
+      const statusVal = document.getElementById('m1-edit-status')?.value || 'នៅ F13';
+      const subjectVal = (document.getElementById('m1-edit-subject')?.value || '').trim();
+      const subjectEnVal = (document.getElementById('m1-edit-subject-en')?.value || '').trim();
+
+      if (!subjectVal) {
+        showToast('សូមបញ្ចូលកម្មវត្ថុឯកសារ!', 'error');
+        return;
+      }
+
+      const prevStatus = rec.status;
+      rec.date = dateVal;
+      rec.depts = [...m1EditSelectedDepts];
+      rec.letterNo = letterNoVal;
+      rec.status = statusVal;
+      rec.subject = subjectVal;
+      rec.subjectEn = subjectEnVal;
+      rec.filename = buildUnlimitedTrackingFilename(dateVal, rec.depts, letterNoVal, subjectVal);
+
+      saveTrackingRecords();
+      renderTrackingList();
+      closeM1EditModal();
+      showToast('បានកែសម្រួលព័ត៌មានឯកសាររួចរាល់!', 'success');
+
+      // Real-Time UPDATE ផ្ទាល់ទៅ Google Sheet
+      if (appConfig.sheetsUrl) {
+        await sheetsCrudRequest('update', rec, { silentSuccess: false });
+      }
+      if (appConfig.autoTelegram) {
+        autoNotifyTelegram(prevStatus !== statusVal ? 'status' : 'update', rec, { prevStatus, skipSheets: true });
+      }
     }
 
     async function testWebhookConnection() {
@@ -5142,6 +5725,21 @@ function doPost(e) {
         bindM2InteractiveCanvases();
         renderTrackingList();
         initAiAssistant();
+
+        // ភ្ជាប់ Real-Time Google Sheets Read ស្វ័យប្រវត្តិពេលបើកកម្មវិធី
+        if (appConfig.sheetsUrl) {
+          readFromGoogleSheets({ silent: true });
+          restartSheetsRealtimePolling();
+        } else {
+          setSheetsLiveBadge('idle', 'Sheets មិនទាន់ភ្ជាប់', 'Read • Write • Update • Delete ផ្ទាល់ទៅកាន់ Google Sheet');
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && appConfig.sheetsUrl && appConfig.sheetsRealtime !== false) {
+            readFromGoogleSheets({ silent: true, fromPoller: true });
+          }
+        });
+
         if (window.lucide) lucide.createIcons();
       } catch (err) {
         console.error('AdminDoc init error:', err);
@@ -5465,7 +6063,10 @@ function doPost(e) {
           isoSpotlightId = rec.id;
           switchModule('tracking');
           renderTrackingList();
-          autoNotifyTelegram('create', rec, { syncSheets: true });
+          if (appConfig.sheetsUrl) {
+            sheetsCrudRequest('create', rec, { silentSuccess: false });
+          }
+          autoNotifyTelegram('create', rec, { skipSheets: true });
           return {
             handled: true,
             html: `<p class="font-bold text-rh-greenDark">✓ បានបន្ថែមឯកសារថ្មីចូលការិយាល័យ 13F រួចរាល់!</p>
