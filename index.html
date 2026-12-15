@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AdminDoc AI — ប្រព័ន្ធគ្រប់គ្រងឯកសាររដ្ឋបាល</title>
 
-  <!-- Google Fonts: Google Sans & Noto Sans Khmer -->
+  <!-- Google Fonts: Google Sans (Primary across entire app) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400..700;1,400..700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,8 +17,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Google Sans"', '"Noto Sans Khmer"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', '"Noto Sans Khmer"', 'monospace'],
+            sans: ['"Google Sans"', '"Noto Sans Khmer"', 'sans-serif'],
+            mono: ['"Google Sans"', '"Noto Sans Khmer"', 'sans-serif'],
           },
           colors: {
             rh: {
@@ -69,10 +69,14 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      font-family: "Google Sans", "Noto Sans Khmer", sans-serif;
+    }
+
+    html, body, input, textarea, select, button, code, pre, .font-mono {
+      font-family: "Google Sans", "Noto Sans Khmer", sans-serif !important;
     }
 
     html, body {
-      font-family: "Google Sans", "Noto Sans Khmer", system-ui, sans-serif;
       color: #1A1F36;
       min-height: 100vh;
       background-color: #F4F7FE;
@@ -678,9 +682,9 @@
             <!-- Letter Number & Status -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1.5">
-                <label for="m1-letter-no" class="text-xs font-bold text-mg-ink block">លេខឯកសារ / លេខលិខិត</label>
+                <label for="m1-letter-no" class="text-xs font-bold text-mg-ink block">លេខលិខិត (ចាប់ក្រោយអក្សរ c ពីឈ្មោះ File ដើម)</label>
                 <div class="relative flex items-center">
-                  <input id="m1-letter-no" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="ឧ. 1425 (ចុចដើម្បីបើកលេខ 0-9)" onfocus="openNumberKeypad('m1-letter-no')" onclick="openNumberKeypad('m1-letter-no')" oninput="handleLetterNoInput('m1-letter-no')" onkeydown="handleLetterNoKeydown(event)" class="rh-input w-full pl-3.5 pr-10 py-2.5 text-xs font-mono font-bold tracking-wider" />
+                  <input id="m1-letter-no" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="ឧ. c1425 ➔ 1425 (ចុចដើម្បីបើកលេខ 0-9)" onfocus="openNumberKeypad('m1-letter-no')" onclick="openNumberKeypad('m1-letter-no')" oninput="handleLetterNoInput('m1-letter-no')" onkeydown="handleLetterNoKeydown(event)" class="rh-input w-full pl-3.5 pr-10 py-2.5 text-xs font-mono font-bold tracking-wider" />
                   <button type="button" onmousedown="event.preventDefault()" onclick="toggleNumberKeypad('m1-letter-no', event)" title="បើក/បិទក្តារចុចលេខ" class="absolute right-1.5 w-7 h-7 rounded-lg bg-mg-purpleSoft hover:bg-mg-purple text-mg-purple hover:text-white flex items-center justify-center transition">
                     <i data-lucide="hash" class="w-3.5 h-3.5"></i>
                   </button>
@@ -706,32 +710,18 @@
                     <i data-lucide="languages" class="w-3 h-3"></i>
                     បកប្រែ EN
                   </button>
-                  <button type="button" id="m1-btn-summarize" onclick="summarizeM1Subject()" class="px-2.5 py-1 rounded-lg bg-mg-purpleSoft hover:bg-mg-purple text-mg-purple hover:text-white text-[10.5px] font-bold inline-flex items-center gap-1 transition">
-                    <i data-lucide="sparkles" class="w-3 h-3"></i>
-                    AI សង្ខេប
-                  </button>
                 </div>
               </div>
-              <textarea id="m1-subject" rows="3" placeholder="បញ្ចូលកម្មវត្ថុ ឬស្គេន OCR ដើម្បីចាប់យកស្វ័យប្រវត្តិ..." oninput="handleM1SubjectInput()" class="rh-input w-full px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
+              <textarea id="m1-subject" rows="3" placeholder="បញ្ចូលកម្មវត្ថុ ឬស្គេន OCR ដើម្បីចាប់យកស្វ័យប្រវត្តិ..." oninput="updateM1FilenamePreview()" class="rh-input w-full px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
             </div>
 
-            <!-- Subject Summary & English Translation (Only in New Document Form) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <label for="m1-summary" class="text-xs font-bold text-mg-purple">សង្ខេបកម្មវត្ថុ</label>
-                  <button type="button" onclick="copyText(document.getElementById('m1-summary').value, 'បានចម្លងសង្ខេបកម្មវត្ថុ!')" class="text-[10.5px] font-bold text-mg-purple hover:underline">ចម្លងសង្ខេប</button>
-                </div>
-                <input id="m1-summary" type="text" placeholder="សង្ខេបខ្លីស្វ័យប្រវត្តិ..." oninput="m1SummaryManual = true" class="rh-input w-full px-3 py-2 text-xs" />
+            <!-- English Translation (Only in New Document Form) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="m1-subject-en" class="text-xs font-bold text-mg-blue">កម្មវត្ថុ (English)</label>
+                <button type="button" onclick="copyText(document.getElementById('m1-subject-en').value, 'បានចម្លងកម្មវត្ថុ EN!')" class="text-[10.5px] font-bold text-mg-blue hover:underline">ចម្លង EN</button>
               </div>
-
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <label for="m1-subject-en" class="text-xs font-bold text-mg-blue">កម្មវត្ថុ (English)</label>
-                  <button type="button" onclick="copyText(document.getElementById('m1-subject-en').value, 'បានចម្លងកម្មវត្ថុ EN!')" class="text-[10.5px] font-bold text-mg-blue hover:underline">ចម្លង EN</button>
-                </div>
-                <input id="m1-subject-en" type="text" placeholder="English translation..." class="rh-input w-full px-3 py-2 text-xs" />
-              </div>
+              <input id="m1-subject-en" type="text" placeholder="English translation..." class="rh-input w-full px-3.5 py-2 text-xs" />
             </div>
 
             <!-- Unlimited Code Preview Box -->
@@ -752,15 +742,38 @@
               </div>
             </div>
 
+            <!-- Optional PDF Attachment for Telegram Notification (Module 1) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-mg-blueSoft/55 border border-mg-blue/20">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-white text-mg-blue flex items-center justify-center shadow-sm shrink-0">
+                  <i data-lucide="paperclip" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <span class="text-[11px] font-bold text-mg-ink block leading-tight">ភ្ជាប់ឯកសារ PDF (ផ្ញើជាមួយសារ Telegram)</span>
+                  <span id="m1-pdf-attach-name" class="text-[10.5px] text-rh-muted block truncate">មិនទាន់ភ្ជាប់ឯកសារ PDF</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <label class="px-3 py-1.5 rounded-xl bg-white border border-mg-blue/30 text-mg-blue hover:bg-mg-blue hover:text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition">
+                  <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+                  ភ្ជាប់ PDF
+                  <input id="m1-pdf-attach-input" type="file" accept=".pdf,application/pdf" class="hidden" onchange="handleM1PdfAttach(event)" />
+                </label>
+                <button id="m1-pdf-clear-btn" type="button" onclick="clearM1PdfAttach()" title="ដកឯកសារ PDF ចេញ" class="hidden p-1.5 rounded-xl bg-mg-pinkSoft text-mg-pink hover:bg-mg-pink hover:text-white transition">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
             <!-- Save & Sync Buttons -->
             <div class="flex flex-wrap items-center gap-2.5 pt-1">
               <button type="button" onclick="saveM1Record()" class="mg-blue-cta flex-1 py-3 px-5 text-xs font-bold inline-flex items-center justify-center gap-2">
                 <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                 រក្សាទុកក្នុងបញ្ជីតាមដាន
               </button>
-              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rh-muted cursor-pointer select-none px-2">
-                <input id="m1-auto-webhook" type="checkbox" class="accent-mg-purple w-4 h-4 rounded" />
-                ផ្ញើ Webhook
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-mg-blue cursor-pointer select-none px-2">
+                <input id="m1-auto-webhook" type="checkbox" checked class="accent-mg-blue w-4 h-4 rounded" />
+                Auto Telegram / Webhook
               </label>
             </div>
           </div>
@@ -787,7 +800,6 @@
                   <span class="mg-tag-pill px-2.5 py-1">អគ្គលេខាធិការ</span>
                   <span class="mg-tag-pill px-2.5 py-1">Gemini AI</span>
                   <span class="mg-tag-pill px-2.5 py-1">PDF ២ សន្លឹក</span>
-                  <span class="mg-tag-pill px-2.5 py-1">សង្ខេបកម្មវត្ថុ</span>
                 </div>
               </div>
 
@@ -1123,17 +1135,23 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Queue List -->
           <div class="lg:col-span-5 rh-card overflow-hidden">
-            <div class="px-5 py-4 border-b border-rh-border flex items-center justify-between">
+            <div class="px-5 py-4 border-b border-rh-border flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm font-bold text-mg-ink">បញ្ជីឯកសាររង់ចាំប្តូរឈ្មោះ</h3>
-                <p class="text-[11px] text-rh-muted">ចុចលើឯកសារដើម្បីមើល ២ សន្លឹកខាងមុខ និងកែឈ្មោះ</p>
+                <p class="text-[11px] text-rh-muted">ចុចលើឯកសារដើម្បីមើល ២ សន្លឹកខាងមុខ និងគូសចាប់ឃ្លា</p>
               </div>
-              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-mg-purple cursor-pointer">
-                <input id="m2-sync-m1" type="checkbox" checked class="accent-mg-purple w-3.5 h-3.5" />
-                ភ្ជាប់ M1 (រួចរាល់)
-              </label>
+              <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-mg-purple cursor-pointer select-none">
+                  <input id="m2-sync-m1" type="checkbox" checked class="accent-mg-purple w-3.5 h-3.5" />
+                  ភ្ជាប់ M1
+                </label>
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-mg-blue cursor-pointer select-none">
+                  <input id="m2-auto-telegram" type="checkbox" checked class="accent-mg-blue w-3.5 h-3.5" />
+                  Auto Telegram + PDF
+                </label>
+              </div>
             </div>
-            <div id="m2-queue-list" class="divide-y divide-rh-border max-h-[540px] overflow-y-auto">
+            <div id="m2-queue-list" class="divide-y divide-rh-border max-h-[580px] overflow-y-auto">
               <div class="p-8 text-center text-rh-muted">
                 <div class="w-12 h-12 rounded-2xl bg-rh-surface text-mg-purple flex items-center justify-center mx-auto mb-3">
                   <i data-lucide="files" class="w-5 h-5"></i>
@@ -1157,25 +1175,75 @@
               </button>
             </div>
 
-            <!-- 2-Page PDF Preview Grid -->
+            <!-- 2-Page PDF Preview Grid (Interactive Draw-to-Select ROI) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="p-2.5 rounded-2xl bg-rh-bg border border-rh-border space-y-1.5">
-                <div class="flex items-center justify-between text-[10px] font-bold text-mg-purple px-1">
-                  <span>សន្លឹកទី ១ (ទំព័រមុខ)</span>
-                  <span id="m2-p1-status" class="text-rh-muted">រង់ចាំ</span>
+                <div class="flex items-center justify-between gap-1 text-[10px] font-bold text-mg-purple px-1">
+                  <span>សន្លឹកទី ១ (អូសគូសចាប់អក្សរ)</span>
+                  <div class="flex items-center gap-1.5">
+                    <span id="m2-p1-status" class="text-rh-muted">រង់ចាំ</span>
+                    <button type="button" onclick="openM2ZoomModal(0)" title="ពង្រីកសន្លឹកទី ១ ដើម្បីគូសឱ្យច្បាស់" class="px-1.5 py-0.5 rounded-md bg-white border border-mg-purple/25 text-mg-purple hover:bg-mg-purple hover:text-white transition inline-flex items-center gap-0.5">
+                      <i data-lucide="maximize-2" class="w-2.5 h-2.5"></i>
+                      ពង្រីក
+                    </button>
+                  </div>
                 </div>
-                <div id="m2-preview-p1" class="aspect-[3/4] max-h-56 w-full rounded-xl bg-white border border-rh-border flex items-center justify-center overflow-hidden text-[11px] text-rh-subtle">
-                  គ្មានរូបភាព
+                <div id="m2-preview-p1" class="relative aspect-[3/4] max-h-64 w-full rounded-xl bg-white border border-rh-border flex items-center justify-center overflow-hidden text-[11px] text-rh-subtle">
+                  <span id="m2-p1-placeholder">គ្មានរូបភាព</span>
+                  <canvas id="m2-canvas-p1" class="hidden max-w-full max-h-full w-auto h-auto cursor-crosshair touch-none"></canvas>
                 </div>
               </div>
 
               <div class="p-2.5 rounded-2xl bg-rh-bg border border-rh-border space-y-1.5">
-                <div class="flex items-center justify-between text-[10px] font-bold text-mg-blue px-1">
-                  <span>សន្លឹកទី ២ (ប្រសិនបើមាន)</span>
-                  <span id="m2-p2-status" class="text-rh-muted">ស្វ័យប្រវត្តិ</span>
+                <div class="flex items-center justify-between gap-1 text-[10px] font-bold text-mg-blue px-1">
+                  <span>សន្លឹកទី ២ (អូសគូសចាប់អក្សរ)</span>
+                  <div class="flex items-center gap-1.5">
+                    <span id="m2-p2-status" class="text-rh-muted">ស្វ័យប្រវត្តិ</span>
+                    <button type="button" onclick="openM2ZoomModal(1)" title="ពង្រីកសន្លឹកទី ២ ដើម្បីគូសឱ្យច្បាស់" class="px-1.5 py-0.5 rounded-md bg-white border border-mg-blue/25 text-mg-blue hover:bg-mg-blue hover:text-white transition inline-flex items-center gap-0.5">
+                      <i data-lucide="maximize-2" class="w-2.5 h-2.5"></i>
+                      ពង្រីក
+                    </button>
+                  </div>
                 </div>
-                <div id="m2-preview-p2" class="aspect-[3/4] max-h-56 w-full rounded-xl bg-white border border-rh-border flex items-center justify-center overflow-hidden text-[11px] text-rh-subtle">
-                  សន្លឹកទី ២ (PDF ច្រើនទំព័រ)
+                <div id="m2-preview-p2" class="relative aspect-[3/4] max-h-64 w-full rounded-xl bg-white border border-rh-border flex items-center justify-center overflow-hidden text-[11px] text-rh-subtle">
+                  <span id="m2-p2-placeholder">សន្លឹកទី ២ (PDF ច្រើនទំព័រ)</span>
+                  <canvas id="m2-canvas-p2" class="hidden max-w-full max-h-full w-auto h-auto cursor-crosshair touch-none"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- PDF Region Selection (ROI) Action Toolbar -->
+            <div class="p-3 rounded-2xl bg-mg-purpleSoft/55 border border-mg-purple/20 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="m2-roi-badge" class="text-[11px] font-bold text-mg-purple flex items-center gap-1.5">
+                  <i data-lucide="crop" class="w-3.5 h-3.5"></i>
+                  អូសគូសប្រអប់លើសន្លឹកទី ១ ឬ ទី ២ ដើម្បីចាប់យកឃ្លាដែលចង់បាន
+                </span>
+                <button type="button" onclick="clearM2Selection()" class="text-[10.5px] font-bold text-rh-muted hover:text-mg-pink transition">
+                  លុបប្រអប់គូស
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="m2-roi-btn-subject" onclick="runM2RegionOCR('subject')" class="mg-blue-cta px-3 py-1.5 text-[11px] font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  ចាប់ឃ្លា ➔ កម្មវត្ថុ
+                </button>
+                <button type="button" id="m2-roi-btn-append" onclick="runM2RegionOCR('append')" class="px-3 py-1.5 rounded-xl bg-white border border-mg-purple/25 text-mg-purple hover:bg-mg-purple hover:text-white text-[11px] font-bold inline-flex items-center gap-1 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  បន្ថែមចូលកម្មវត្ថុ
+                </button>
+                <button type="button" id="m2-roi-btn-letter" onclick="runM2RegionOCR('letterNo')" class="px-3 py-1.5 rounded-xl bg-white border border-mg-blue/25 text-mg-blue hover:bg-mg-blue hover:text-white text-[11px] font-bold inline-flex items-center gap-1 transition">
+                  <i data-lucide="hash" class="w-3.5 h-3.5"></i>
+                  ចាប់ ➔ លេខលិខិត
+                </button>
+              </div>
+              <div id="m2-roi-progress-wrap" class="hidden space-y-1 pt-1">
+                <div class="flex items-center justify-between text-[10.5px] font-bold">
+                  <span id="m2-roi-progress-text" class="text-mg-ink">កំពុងស្គេនតំបន់ដែលបានគូស...</span>
+                  <span id="m2-roi-progress-pct" class="text-mg-purple tabular-nums">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-white rounded-full overflow-hidden">
+                  <div id="m2-roi-progress-bar" class="h-full bg-mg-purple rounded-full transition-all duration-300 rh-bar-shimmer" style="width: 15%"></div>
                 </div>
               </div>
             </div>
@@ -1189,9 +1257,9 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="space-y-1.5">
-                  <label for="m2-letter-no" class="text-xs font-bold text-mg-ink block">លេខលិខិត / លេខកូដ</label>
+                  <label for="m2-letter-no" class="text-xs font-bold text-mg-ink block">លេខលិខិត (ចាប់ក្រោយអក្សរ c ពីឈ្មោះ File ដើម)</label>
                   <div class="relative flex items-center">
-                    <input id="m2-letter-no" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="ឧ. 2048 (ចុចដើម្បីបើកលេខ 0-9)" onfocus="openNumberKeypad('m2-letter-no')" onclick="openNumberKeypad('m2-letter-no')" oninput="handleLetterNoInput('m2-letter-no')" onkeydown="handleLetterNoKeydown(event)" class="rh-input w-full pl-3.5 pr-10 py-2 text-xs font-mono font-bold tracking-wider" />
+                    <input id="m2-letter-no" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="ឧ. c2048 ➔ 2048 (ចុចដើម្បីបើកលេខ 0-9)" onfocus="openNumberKeypad('m2-letter-no')" onclick="openNumberKeypad('m2-letter-no')" oninput="handleLetterNoInput('m2-letter-no')" onkeydown="handleLetterNoKeydown(event)" class="rh-input w-full pl-3.5 pr-10 py-2 text-xs font-mono font-bold tracking-wider" />
                     <button type="button" onmousedown="event.preventDefault()" onclick="toggleNumberKeypad('m2-letter-no', event)" title="បើក/បិទក្តារចុចលេខ" class="absolute right-1.5 w-7 h-7 rounded-lg bg-mg-purpleSoft hover:bg-mg-purple text-mg-purple hover:text-white flex items-center justify-center transition">
                       <i data-lucide="hash" class="w-3.5 h-3.5"></i>
                     </button>
@@ -1205,15 +1273,11 @@
 
               <div class="space-y-1.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label for="m2-subject" id="m2-subject-label" class="text-xs font-bold text-mg-ink block">កម្មវត្ថុ / ឈ្មោះបុគ្គលិក</label>
+                  <label for="m2-subject" id="m2-subject-label" class="text-xs font-bold text-mg-ink block">កម្មវត្ថុ</label>
                   <div class="flex items-center gap-1.5">
                     <button type="button" id="m2-btn-translate-en" onclick="translateM2SubjectToEnglish()" class="px-2.5 py-1 rounded-lg bg-mg-blueSoft hover:bg-mg-blue text-mg-blue hover:text-white text-[10.5px] font-bold inline-flex items-center gap-1 transition">
                       <i data-lucide="languages" class="w-3 h-3"></i>
                       បកប្រែ EN
-                    </button>
-                    <button type="button" onclick="summarizeM2Subject()" class="px-2.5 py-1 rounded-lg bg-mg-purpleSoft hover:bg-mg-purple text-mg-purple hover:text-white text-[10.5px] font-bold inline-flex items-center gap-1 transition">
-                      <i data-lucide="sparkles" class="w-3 h-3"></i>
-                      សង្ខេប ≤ 255B
                     </button>
                   </div>
                 </div>
@@ -1233,9 +1297,17 @@
                   ---
                 </div>
                 <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" onclick="saveSingleM2Selected()" class="mg-blue-cta flex-1 py-2.5 px-4 text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                  <button id="m2-btn-save-single" type="button" onclick="saveSingleM2Selected()" class="mg-blue-cta flex-1 py-2.5 px-4 text-xs font-bold inline-flex items-center justify-center gap-1.5">
                     <i data-lucide="download" class="w-4 h-4"></i>
-                    រក្សាទុកឯកសារនេះ
+                    <span>រក្សាទុក & Auto ផ្ញើ Telegram (PDF)</span>
+                  </button>
+                  <button id="m2-btn-tg-single" type="button" onclick="sendSingleM2TelegramNow()" title="ផ្ញើសារ និងភ្ជាប់ឯកសារ PDF នេះទៅ Telegram ផ្ទាល់" class="px-3.5 py-2.5 rounded-xl bg-mg-purpleSoft text-mg-purple hover:bg-mg-purple hover:text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    ផ្ញើ Telegram + PDF
+                  </button>
+                  <button type="button" onclick="openTgQuickEditForM2()" title="កែសម្រួលខ្លឹមសារ Telegram មុននឹងផ្ញើ" class="px-3 py-2.5 rounded-xl bg-mg-blueSoft text-mg-blue hover:bg-mg-blue hover:text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                    កែសារ
                   </button>
                   <button type="button" onclick="copyText(document.getElementById('m2-new-name-preview').textContent, 'បានចម្លងឈ្មោះឯកសារថ្មី!')" class="rh-btn-outline py-2.5 px-3.5 text-xs font-bold inline-flex items-center gap-1.5">
                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -1337,11 +1409,11 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="space-y-1.5">
                   <label for="cfg-tg-token" class="text-xs font-bold text-mg-ink block">Telegram Bot Token</label>
-                  <input id="cfg-tg-token" type="password" placeholder="123456:ABC-DEF..." class="rh-input w-full px-3.5 py-2 text-xs" />
+                  <input id="cfg-tg-token" type="password" value="9025921649:AAH--8l1U10tXE8Agms-w19IFuYE1gXgKVc" placeholder="123456:ABC-DEF..." class="rh-input w-full px-3.5 py-2 text-xs" />
                 </div>
                 <div class="space-y-1.5">
                   <label for="cfg-tg-chat" class="text-xs font-bold text-mg-ink block">Telegram Chat ID</label>
-                  <input id="cfg-tg-chat" type="text" placeholder="-100123456789" class="rh-input w-full px-3.5 py-2 text-xs font-mono" />
+                  <input id="cfg-tg-chat" type="text" value="-4999397575" placeholder="-4999397575" class="rh-input w-full px-3.5 py-2 text-xs font-mono" />
                 </div>
               </div>
 
@@ -1349,6 +1421,14 @@
                 <label for="cfg-sheets-url" class="text-xs font-bold text-mg-ink block">Google Apps Script Web App URL</label>
                 <input id="cfg-sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="rh-input w-full px-3.5 py-2 text-xs font-mono" />
               </div>
+
+              <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-mg-blueSoft/70 border border-mg-blue/20 cursor-pointer select-none">
+                <div class="space-y-0.5">
+                  <span class="text-xs font-bold text-mg-ink block">Auto ផ្ញើសារជូនដំណឹង + ឯកសារ PDF តាម Telegram</span>
+                  <span class="text-[11px] text-rh-muted block">បញ្ចូលថ្មី • ប្តូរការិយាល័យ (13F ➔ 14F ➔ រួចរាល់) • លុបឯកសារ • ប្តូរឈ្មោះ M2 (ភ្ជាប់ PDF ស្វ័យប្រវត្តិ)</span>
+                </div>
+                <input id="cfg-auto-telegram" type="checkbox" checked class="accent-mg-blue w-4 h-4 rounded shrink-0" />
+              </label>
 
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <button type="button" onclick="saveWebhookConfig()" class="rh-btn-primary px-4 py-2.5 text-xs font-bold inline-flex items-center gap-1.5">
@@ -1362,35 +1442,178 @@
               </div>
             </div>
 
+            <!-- Telegram Message Template Editor Card -->
+            <div class="rh-card p-5 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-2xl bg-mg-blueSoft text-mg-blue flex items-center justify-center shrink-0">
+                    <i data-lucide="message-square-code" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-mg-ink">កែសម្រួលទម្រង់សារ Telegram (Auto Template)</h4>
+                    <p class="text-[11px] text-rh-muted">ចុចលើស្លាកខាងក្រោមដើម្បីបញ្ចូលទិន្នន័យស្វ័យប្រវត្តិ រួចចុចរក្សាទុក</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="applyTgTemplatePreset('short')" class="px-2.5 py-1 rounded-lg bg-mg-purpleSoft text-mg-purple hover:bg-mg-purple hover:text-white text-[10.5px] font-bold transition">ខ្លី ៣ បន្ទាត់</button>
+                  <button type="button" onclick="applyTgTemplatePreset('detailed')" class="px-2.5 py-1 rounded-lg bg-mg-blueSoft text-mg-blue hover:bg-mg-blue hover:text-white text-[10.5px] font-bold transition">លម្អិត</button>
+                </div>
+              </div>
+
+              <!-- Clickable Placeholder Tokens -->
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="insertTgTemplateToken('{date}')" class="px-2.5 py-1 rounded-lg bg-rh-bg border border-rh-border hover:border-mg-purple text-[11px] font-bold text-mg-ink transition">+ 📅 {date}</button>
+                <button type="button" onclick="insertTgTemplateToken('{time}')" class="px-2.5 py-1 rounded-lg bg-rh-bg border border-rh-border hover:border-mg-purple text-[11px] font-bold text-mg-ink transition">+ 🕒 {time}</button>
+                <button type="button" onclick="insertTgTemplateToken('{dept}')" class="px-2.5 py-1 rounded-lg bg-rh-bg border border-rh-border hover:border-mg-purple text-[11px] font-bold text-mg-ink transition">+ 🏢 {dept}</button>
+                <button type="button" onclick="insertTgTemplateToken('{letterNo}')" class="px-2.5 py-1 rounded-lg bg-rh-bg border border-rh-border hover:border-mg-purple text-[11px] font-bold text-mg-ink transition">+ 🔢 {letterNo}</button>
+                <button type="button" onclick="insertTgTemplateToken('{status}')" class="px-2.5 py-1 rounded-lg bg-rh-bg border border-rh-border hover:border-mg-purple text-[11px] font-bold text-mg-ink transition">+ 📌 {status}</button>
+                <button type="button" onclick="insertTgTemplateToken('{subject}')" class="px-2.5 py-1 rounded-lg bg-rh-bg border border-rh-border hover:border-mg-purple text-[11px] font-bold text-mg-ink transition">+ 📝 {subject}</button>
+                <button type="button" onclick="insertTgTemplateToken('{subjectEn}')" class="px-2.5 py-1 rounded-lg bg-rh-bg border border-rh-border hover:border-mg-purple text-[11px] font-bold text-mg-ink transition">+ 🌐 {subjectEn}</button>
+                <button type="button" onclick="insertTgTemplateToken('{filename}')" class="px-2.5 py-1 rounded-lg bg-rh-bg border border-rh-border hover:border-mg-purple text-[11px] font-bold text-mg-ink transition">+ 📎 {filename}</button>
+              </div>
+
+              <!-- Editable Template Textarea -->
+              <textarea id="cfg-tg-template" rows="3" oninput="updateTgTemplatePreview()" placeholder="📅 {date}, 🏢 {dept}, 🔢 {letterNo}, {status}&#10;📝 {subject}&#10;{filename}" class="rh-input w-full px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
+
+              <!-- Live iPhone Telegram Bubble Preview -->
+              <div class="p-3.5 rounded-2xl bg-[#E7F0FA] border border-mg-blue/20 space-y-2">
+                <div class="flex items-center justify-between text-[10.5px] font-bold text-mg-blueDark">
+                  <span class="inline-flex items-center gap-1">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    មើលគំរូសារផ្ទាល់លើ Telegram (៣ បន្ទាត់)
+                  </span>
+                  <span class="text-mg-purple">ចុចលើកូដ File ដើម្បីចម្លង</span>
+                </div>
+                <div class="bg-white rounded-2xl rounded-tl-md p-3 shadow-sm border border-black/5 text-xs text-mg-ink leading-relaxed whitespace-pre-wrap break-words" id="cfg-tg-preview"></div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <button type="button" onclick="applyTgTemplatePreset('short'); saveWebhookConfig();" class="text-[11px] font-bold text-rh-muted hover:text-mg-pink transition">
+                  កំណត់ទៅទម្រង់ដើមវិញ
+                </button>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="saveWebhookConfig()" class="rh-btn-primary px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                    រក្សាទុកទម្រង់សារ
+                  </button>
+                  <button type="button" onclick="testWebhookConnection()" class="rh-btn-outline px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5">
+                    <i data-lucide="send" class="w-3.5 h-3.5 text-mg-blue"></i>
+                    សាកផ្ញើ
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <!-- Apps Script Code.gs Helper -->
             <div class="rh-card p-5 space-y-3">
               <div class="flex items-center justify-between">
                 <h4 class="text-xs font-bold text-mg-ink flex items-center gap-2">
                   <i data-lucide="code-2" class="w-4 h-4 text-mg-purple"></i>
-                  កូដគំរូ Google Sheets (Code.gs)
+                  កូដគំរូ Google Sheets (Code.gs — កំណែថ្មី Auto Update)
                 </h4>
-                <button type="button" onclick="copyText(document.getElementById('apps-script-code').textContent, 'បានចម្លង Code.gs រួចរាល់!')" class="text-xs font-bold text-mg-purple hover:underline inline-flex items-center gap-1">
+                <button type="button" onclick="copyText(document.getElementById('apps-script-code').textContent, 'បានចម្លង Code.gs កំណែថ្មីរួចរាល់!')" class="text-xs font-bold text-mg-purple hover:underline inline-flex items-center gap-1">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                   ចម្លងកូដ
                 </button>
               </div>
-              <pre id="apps-script-code" class="p-3.5 rounded-2xl bg-mg-ink text-mg-lime font-mono text-[11px] overflow-x-auto leading-relaxed">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var data = JSON.parse(e.postData.contents);
-  sheet.appendRow([
-    new Date(),
-    data.date || '',
-    (data.depts || []).join(', '),
-    data.letterNo || '',
-    data.status || '',
-    data.summary || '',
-    data.subject || '',
-    data.subjectEn || '',
-    data.filename || ''
-  ]);
+              <pre id="apps-script-code" class="p-3.5 rounded-2xl bg-mg-ink text-mg-lime font-mono text-[11px] overflow-x-auto max-h-[380px] leading-relaxed">/**
+ * AdminDoc AI — Google Apps Script Webhook (Code.gs v2.0)
+ * គាំទ្រ៖ បង្កើតក្បាលតារាងស្វ័យប្រវត្តិ, បន្ថែមថ្មី, ប្តូរស្ថានភាព 13F -&gt; 14F -&gt; រួចរាល់ (Auto Update Row)
+ */
+const HEADERS = [
+  'ID', 'បច្ចុប្បន្នភាពចុងក្រោយ', 'សកម្មភាព', 'កាលបរិច្ឆេទ',
+  'ម៉ោង', 'នាយកដ្ឋាន', 'លេខលិខិត', 'ស្ថានភាព',
+  'កម្មវត្ថុ', 'កម្មវត្ថុ (English)', 'កូដឈ្មោះឯកសារ'
+];
+
+function getOrInitSheet_() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.getRange(1, 1, 1, HEADERS.length)
+      .setFontWeight('bold')
+      .setBackground('#5E33C7')
+      .setFontColor('#FFFFFF');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function applyStatusStyle_(sheet, rowIndex, status) {
+  const cell = sheet.getRange(rowIndex, 8);
+  if (status === 'រួចរាល់') {
+    cell.setBackground('#E6F8D2').setFontColor('#3B7A0B').setFontWeight('bold');
+  } else if (status === 'នៅ F14') {
+    cell.setBackground('#FFE4EB').setFontColor('#D6335C').setFontWeight('bold');
+  } else if (status === 'បានលុប') {
+    cell.setBackground('#F3F4F6').setFontColor('#6B7280').setFontWeight('bold');
+  } else {
+    cell.setBackground('#E8EEFF').setFontColor('#3A5BE0').setFontWeight('bold');
+  }
+}
+
+function findRowByIdOrLetterNo_(sheet, id, letterNo) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return -1;
+  const rows = sheet.getRange(2, 1, lastRow - 1, 7).getValues();
+  for (let i = rows.length - 1; i &gt;= 0; i--) {
+    const rowId = String(rows[i][0] || '').trim();
+    const rowNo = String(rows[i][6] || '').trim();
+    if (id &amp;&amp; rowId === String(id).trim()) return i + 2;
+    if (!id &amp;&amp; letterNo &amp;&amp; rowNo === String(letterNo).trim()) return i + 2;
+  }
+  return -1;
+}
+
+function doGet() {
   return ContentService
-    .createTextOutput(JSON.stringify({ ok: true }))
+    .createTextOutput(JSON.stringify({ ok: true, service: 'AdminDoc AI Webhook v2.0' }))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const sheet = getOrInitSheet_();
+    const data = JSON.parse(e.postData.contents || '{}');
+    const action = data.action || 'create';
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd-MM-yyyy HH:mm:ss');
+    const statusVal = action === 'delete' ? 'បានលុប' : (data.status || 'នៅ F13');
+
+    const rowValues = [
+      data.id || ('doc-' + Date.now()),
+      nowStr,
+      action,
+      data.date || '',
+      data.createdAt || '',
+      Array.isArray(data.depts) ? data.depts.join(', ') : (data.depts || ''),
+      data.letterNo || '',
+      statusVal,
+      data.subject || '',
+      data.subjectEn || '',
+      data.filename || ''
+    ];
+
+    const existingRow = findRowByIdOrLetterNo_(sheet, data.id, data.letterNo);
+    let targetRow = -1;
+
+    if (existingRow &gt; 1 &amp;&amp; (action === 'status' || action === 'update' || action === 'delete')) {
+      sheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
+      targetRow = existingRow;
+    } else {
+      sheet.appendRow(rowValues);
+      targetRow = sheet.getLastRow();
+    }
+
+    applyStatusStyle_(sheet, targetRow, statusVal);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, row: targetRow, action: action }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }</pre>
             </div>
           </div>
@@ -1473,9 +1696,6 @@
       <button type="button" onclick="sendAiQuickPrompt('សង្ខេបស្ថានភាពឯកសារ')" class="px-2.5 py-1 rounded-full bg-white border border-rh-border hover:border-mg-purple text-[10.5px] font-bold text-mg-ink whitespace-nowrap transition">
         📊 សង្ខេបស្ថានភាព
       </button>
-      <button type="button" onclick="sendAiQuickPrompt('សង្ខេបកម្មវត្ថុទាំងអស់')" class="px-2.5 py-1 rounded-full bg-white border border-rh-border hover:border-mg-purple text-[10.5px] font-bold text-mg-purple whitespace-nowrap transition">
-        📝 សង្ខេបកម្មវត្ថុ
-      </button>
       <button type="button" onclick="sendAiQuickPrompt('បកប្រែកម្មវត្ថុទាំងអស់ជា English')" class="px-2.5 py-1 rounded-full bg-white border border-rh-border hover:border-mg-blue text-[10.5px] font-bold text-mg-blue whitespace-nowrap transition">
         🌐 បកប្រែ EN
       </button>
@@ -1515,22 +1735,90 @@
         រួចរាល់
       </button>
     </div>
-
     <div class="grid grid-cols-3 gap-1.5">
-      <button type="button" onclick="numpadPress('1')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">1</button>
-      <button type="button" onclick="numpadPress('2')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">2</button>
-      <button type="button" onclick="numpadPress('3')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">3</button>
-      <button type="button" onclick="numpadPress('4')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">4</button>
-      <button type="button" onclick="numpadPress('5')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">5</button>
-      <button type="button" onclick="numpadPress('6')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">6</button>
-      <button type="button" onclick="numpadPress('7')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">7</button>
-      <button type="button" onclick="numpadPress('8')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">8</button>
-      <button type="button" onclick="numpadPress('9')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">9</button>
-      <button type="button" onclick="numpadPress('clear')" class="h-11 rounded-xl bg-mg-pinkSoft hover:bg-mg-pink active:scale-95 text-mg-pink hover:text-white text-xs font-bold transition">សម្អាត</button>
-      <button type="button" onclick="numpadPress('0')" class="h-11 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft active:scale-95 text-mg-ink hover:text-mg-purple font-mono text-base font-bold border border-rh-border transition">0</button>
-      <button type="button" onclick="numpadPress('back')" title="លុប ១ ខ្ទង់" class="h-11 rounded-xl bg-mg-blueSoft hover:bg-mg-blue active:scale-95 text-mg-blue hover:text-white flex items-center justify-center transition">
-        <i data-lucide="delete" class="w-4 h-4"></i>
-      </button>
+      <button type="button" onclick="numpadPress('1')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">1</button>
+      <button type="button" onclick="numpadPress('2')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">2</button>
+      <button type="button" onclick="numpadPress('3')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">3</button>
+      <button type="button" onclick="numpadPress('4')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">4</button>
+      <button type="button" onclick="numpadPress('5')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">5</button>
+      <button type="button" onclick="numpadPress('6')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">6</button>
+      <button type="button" onclick="numpadPress('7')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">7</button>
+      <button type="button" onclick="numpadPress('8')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">8</button>
+      <button type="button" onclick="numpadPress('9')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">9</button>
+      <button type="button" onclick="numpadPress('clear')" class="py-2.5 rounded-xl bg-mg-pinkSoft hover:bg-mg-pink text-mg-pink hover:text-white text-[11px] font-bold transition active:scale-95">សម្អាត</button>
+      <button type="button" onclick="numpadPress('0')" class="py-2.5 rounded-xl bg-rh-bg hover:bg-mg-purpleSoft text-mg-ink hover:text-mg-purple font-mono text-sm font-bold transition active:scale-95">0</button>
+      <button type="button" onclick="numpadPress('back')" class="py-2.5 rounded-xl bg-rh-surface hover:bg-mg-blueSoft text-mg-ink hover:text-mg-blue text-sm font-bold transition active:scale-95">⌫</button>
+    </div>
+  </div>
+
+  <!-- ==================== PDF ZOOM & DRAW ROI MODAL (MODULE 2) ==================== -->
+  <div id="m2-zoom-modal" class="hidden fixed inset-0 z-50 bg-mg-ink/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-[24px] max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl rh-modal-pop">
+      <div class="px-4 py-3 border-b border-rh-border flex flex-wrap items-center justify-between gap-2 bg-rh-bg">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-mg-purple text-white flex items-center justify-center">
+            <i data-lucide="crop" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h4 id="m2-zoom-title" class="text-sm font-bold text-mg-ink">ពង្រីកទំព័រ PDF ដើម្បីគូសចាប់ឃ្លា</h4>
+            <p class="text-[11px] text-rh-muted">អូសគូសប្រអប់លើឃ្លាដែលចង់បាន រួចចុចប៊ូតុងចាប់យកខាងក្រោម</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeM2ZoomModal()" class="p-2 rounded-xl bg-white border border-rh-border hover:bg-mg-pinkSoft hover:text-mg-pink text-mg-ink transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto bg-rh-bg/80 p-3 flex items-center justify-center">
+        <canvas id="m2-zoom-canvas" class="max-w-full max-h-[64vh] w-auto h-auto rounded-xl shadow-md bg-white cursor-crosshair touch-none"></canvas>
+      </div>
+      <div class="px-4 py-3 border-t border-rh-border bg-white flex flex-wrap items-center justify-between gap-2">
+        <span id="m2-zoom-roi-info" class="text-[11px] font-bold text-mg-purple">អូសគូសលើរូបភាពខាងលើ...</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="clearM2Selection()" class="rh-btn-outline px-3 py-2 text-xs font-bold">លុបប្រអប់គូស</button>
+          <button type="button" onclick="runM2RegionOCR('append', true)" class="px-3 py-2 rounded-xl bg-mg-purpleSoft text-mg-purple hover:bg-mg-purple hover:text-white text-xs font-bold transition">+ បន្ថែមចូលកម្មវត្ថុ</button>
+          <button type="button" onclick="runM2RegionOCR('letterNo', true)" class="px-3 py-2 rounded-xl bg-mg-blueSoft text-mg-blue hover:bg-mg-blue hover:text-white text-xs font-bold transition">➔ លេខលិខិត</button>
+          <button type="button" onclick="runM2RegionOCR('subject', true)" class="mg-blue-cta px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            ចាប់ឃ្លា ➔ កម្មវត្ថុ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELEGRAM QUICK MESSAGE EDITOR MODAL ==================== -->
+  <div id="tg-quick-edit-modal" class="hidden fixed inset-0 z-50 bg-mg-ink/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-[24px] max-w-lg w-full overflow-hidden shadow-2xl rh-modal-pop">
+      <div class="px-5 py-3.5 border-b border-rh-border flex items-center justify-between gap-2 bg-rh-bg">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-mg-blue text-white flex items-center justify-center">
+            <i data-lucide="edit-3" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h4 class="text-sm font-bold text-mg-ink">កែសម្រួលសារ Telegram មុនផ្ញើ</h4>
+            <p id="tg-quick-edit-file-info" class="text-[11px] text-rh-muted truncate max-w-[260px] sm:max-w-[320px]">ភ្ជាប់ឯកសារ PDF</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTgQuickEditModal()" class="p-2 rounded-xl bg-white border border-rh-border hover:bg-mg-pinkSoft hover:text-mg-pink text-mg-ink transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <textarea id="tg-quick-edit-text" rows="4" placeholder="វាយ ឬកែសម្រួលខ្លឹមសារសារ Telegram (៣ បន្ទាត់)..." class="rh-input w-full px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
+        <p class="text-[10.5px] text-rh-muted">💡 ជួរទី ៣ ឬអក្សរក្នុងសញ្ញា `...` នឹងក្លាយជាកូដចុច ១ ដងដើម្បីចម្លង (Click to Copy) នៅលើ Telegram ដោយស្វ័យប្រវត្តិ។</p>
+      </div>
+      <div class="px-4 py-3 border-t border-rh-border bg-rh-bg/60 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="closeTgQuickEditModal(); switchModule('webhook'); document.getElementById('cfg-tg-template')?.focus();" class="text-[11px] font-bold text-mg-purple hover:underline">
+          ⚙️ កែទម្រង់ Auto ទូទៅ
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeTgQuickEditModal()" class="rh-btn-outline px-3.5 py-2 text-xs font-bold">បោះបង់</button>
+          <button id="tg-quick-edit-send-btn" type="button" onclick="confirmSendTgQuickEdit()" class="mg-blue-cta px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            ផ្ញើ Telegram + PDF
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1547,23 +1835,33 @@
 
     const DEPARTMENTS = ['D2', 'D3', 'D4', 'D5', 'D1', 'IA', 'CH', 'DSG', 'PM/DPM'];
 
+    // ទម្រង់សារ Telegram ៣ បន្ទាត់ (បន្ទាត់ទី ៣ ជាកូដ File Name ចុច ១ ដងដើម្បីចម្លងលើ Telegram)
+    const LEGACY_SHORT_TG_TEMPLATE = '📅 {date} 🏢 {dept} 🔢 {letterNo} {status}\n📝 {subject}\n{filename}';
+    const DEFAULT_TG_TEMPLATE = '📅 {date}, 🏢 {dept}, 🔢 {letterNo}, {status}\n📝 {subject}\n{filename}';
+    const DETAILED_TG_TEMPLATE = '📅 កាលបរិច្ឆេទ៖ {date} ({time})\n🏢 នាយកដ្ឋាន៖ {dept}\n🔢 លេខលិខិត៖ {letterNo}\n📌 ស្ថានភាព៖ {status}\n📝 កម្មវត្ថុ៖ {subject}\n📎 កូដឯកសារ៖ {filename}';
+
     let trackingRecords = [];
     let appConfig = {
       ocrEngine: 'gemini',
       geminiKey: '',
-      tgToken: '',
-      tgChat: '',
-      sheetsUrl: ''
+      tgToken: '9025921649:AAH--8l1U10tXE8Agms-w19IFuYE1gXgKVc',
+      tgChat: '-4999397575',
+      sheetsUrl: '',
+      autoTelegram: true,
+      tgTemplate: DEFAULT_TG_TEMPLATE
     };
+    let tgMissingWarned = false;
+    let tgQuickEditContext = null;
 
     // Module 1 state
     let m1SelectedDepts = ['D1'];
     let m1FormStatus = 'នៅ F13';
-    let m1SummaryManual = false;
     let m1ImageObj = null;
     let m1Selection = null; // {x, y, w, h} in canvas coords
     let m1IsDragging = false;
     let m1DragStart = null;
+    let m1PendingPdfFile = null;
+    const m1RecordFiles = new Map(); // rec.id -> { file, filename }
     let currentStatusFilter = 'ALL';
     let isoMapViewMode = 'board';
     let isoCardCompact = true;
@@ -1574,6 +1872,10 @@
     let m2Queue = [];
     let m2SelectedId = null;
     let m2OutputDirHandle = null;
+    let m2PageImages = [null, null]; // Loaded Image objects for Page 1 & Page 2
+    let m2Selection = null; // { pageIndex: 0|1, nx, ny, nw, nh } normalized 0..1
+    let m2DragState = null; // { pageIndex, canvas, startNx, startNy }
+    let m2ZoomPageIndex = 0;
 
     // OCR Worker
     let tessWorker = null;
@@ -1639,33 +1941,6 @@
       return cleaned.replace(/\s+/g, ' ').trim();
     }
 
-    function summarizeSubjectSmart(rawText, maxLen = 72) {
-      let s = String(rawText || '').replace(/\s+/g, ' ').trim();
-      if (!s) return '';
-      s = s.replace(/^កម្មវត្ថុ\s*[:៖]?\s*/i, '').replace(/[។]+$/g, '').trim();
-      const replacements = [
-        [/^សំណើសុំគោលការណ៍ពិនិត្យ\s*និងសម្រេចអនុម័តលើ\s*/, 'សុំអនុម័ត '],
-        [/^សំណើសុំគោលការណ៍ពិនិត្យ\s*និងអនុម័ត\s*/, 'សុំអនុម័ត '],
-        [/^សំណើសុំគោលការណ៍អនុម័ត\s*/, 'សុំអនុម័ត '],
-        [/^សំណើសុំពិនិត្យ\s*និងសម្រេចលើ\s*/, 'សុំសម្រេច '],
-        [/^សំណើសុំពិនិត្យ\s*និងអនុម័ត\s*/, 'សុំអនុម័ត '],
-        [/^សំណើសុំគោលការណ៍\s*/, 'សុំគោលការណ៍ '],
-        [/^លិខិតអញ្ជើញកិច្ចប្រជុំ\s*/, 'អញ្ជើញប្រជុំ '],
-        [/^របាយការណ៍សង្ខេប\s*/, 'របាយការណ៍ '],
-        [/^គម្រោងធ្វើទំនើបកម្ម\s*/, 'ទំនើបកម្ម ']
-      ];
-      for (const [pattern, shortPrefix] of replacements) {
-        if (pattern.test(s)) {
-          s = s.replace(pattern, shortPrefix).trim();
-          break;
-        }
-      }
-      if (s.length > maxLen) {
-        s = s.slice(0, maxLen).trim() + '…';
-      }
-      return s;
-    }
-
     async function callGeminiTextWithBackoff(promptText, maxRetries = 3) {
       const apiKey = appConfig.geminiKey || '';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1693,13 +1968,6 @@
         }
       }
       throw lastErr || new Error('Gemini request failed');
-    }
-
-    async function callGeminiSubjectSummary(subjectText) {
-      if (!subjectText) return '';
-      return await callGeminiTextWithBackoff(
-        `សូមសង្ខេបកម្មវត្ថុឯកសាររដ្ឋបាលខាងក្រោមជាភាសាខ្មែរឱ្យខ្លី ច្បាស់ ត្រឹម ១ ឃ្លា (ប្រមាណ ៨ ទៅ ១៥ ពាក្យ) ដោយបង្ហាញតែអត្ថបទសង្ខេបប៉ុណ្ណោះ៖\n${subjectText}`
-      );
     }
 
     function translateKhmerSubjectLocal(text) {
@@ -1761,24 +2029,29 @@
     async function translateSubjectToEnglish(subjectText) {
       const text = String(subjectText || '').trim();
       if (!text) return '';
-      try {
-        const prompt = `Translate the following Cambodian administrative document subject into clear, concise, formal English. Return ONLY the translated English text without quotes, bullets, or explanation:\n${text}`;
-        const translated = await callGeminiTextWithBackoff(prompt, 2);
-        if (translated) return translated.replace(/^["']|["']$/g, '').trim();
-      } catch (e) {
-        // Fallback to local dictionary translator when offline or API unavailable
+      if (appConfig.geminiKey) {
+        try {
+          const prompt = `Translate the following Cambodian administrative document subject into clear, concise, formal English. Return ONLY the translated English text without quotes, bullets, or explanation:\n${text}`;
+          const translated = await callGeminiTextWithBackoff(prompt, 2);
+          if (translated) return translated.replace(/^["'`]+|["'`]+$/g, '').trim();
+        } catch (err) {
+          console.warn('Gemini translation fallback:', err);
+        }
       }
       return translateKhmerSubjectLocal(text);
     }
 
-    function getRecordSummary(rec) {
-      if (!rec) return '';
-      return (rec.summary && rec.summary.trim()) ? rec.summary.trim() : summarizeSubjectSmart(rec.subject || '');
+    function extractLetterNoFromFilename(filename) {
+      const base = String(filename || '').replace(/\.[^.]+$/, '');
+      const m = base.match(/(?:^|[^A-Za-z])c[\s._-]*([0-9០-៩]+)/i);
+      if (!m) return '';
+      const khDigits = '០១២៣៤៥៦៧៨៩';
+      return m[1].replace(/[០-៩]/g, ch => String(khDigits.indexOf(ch)));
     }
 
     function extractLetterNoSmart(rawText) {
       const text = String(rawText || '');
-      const m = text.match(/(?:លេខ|No\.?|c)\s*[:៖.]?\s*([0-9០-៩]{2,6})/i);
+      const m = text.match(/(?:លេខ|No\.?|(?:^|[^A-Za-z])c)\s*[:៖._-]?\s*([0-9០-៩]{1,8})/i);
       if (!m) return '';
       const khDigits = '០១២៣៤៥៦៧៨៩';
       return m[1].replace(/[០-៩]/g, ch => String(khDigits.indexOf(ch)));
@@ -1834,10 +2107,8 @@
       let head = '';
 
       if (docType === 'payslip') {
-        // PaySlip: DD-MM-YYYY_PaySlip_កម្មវត្ថុ (គ្មាន PaySlip_ ពីមុខកាលបរិច្ឆេទ)
         head = `${todayStr}_PaySlip`;
       } else {
-        // ឯកសារចេញ / ឯកសារចូល: DD-MM-YYYY_នាយកដ្ឋាន_លេខឯកសារ_កម្មវត្ថុ (គ្មាន OUT_ ឬ IN_ ពីមុខ)
         const dPart = formatDeptForFilename(depts);
         const lPart = sanitizeFilenamePart(letterNo).replace(/^c/i, '');
         const headParts = [todayStr, dPart];
@@ -1937,15 +2208,26 @@
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG) || '{}');
         appConfig = { ...appConfig, ...saved };
+        if (!appConfig.tgToken) appConfig.tgToken = '9025921649:AAH--8l1U10tXE8Agms-w19IFuYE1gXgKVc';
+        if (!appConfig.tgChat) appConfig.tgChat = '-4999397575';
+        if (typeof appConfig.autoTelegram !== 'boolean') appConfig.autoTelegram = true;
+        if (!appConfig.tgTemplate || !String(appConfig.tgTemplate).trim() || appConfig.tgTemplate.trim() === LEGACY_SHORT_TG_TEMPLATE) {
+          appConfig.tgTemplate = DEFAULT_TG_TEMPLATE;
+        }
       } catch (e) {}
       const kEl = document.getElementById('cfg-gemini-key');
       const tEl = document.getElementById('cfg-tg-token');
       const cEl = document.getElementById('cfg-tg-chat');
       const sEl = document.getElementById('cfg-sheets-url');
+      const autoEl = document.getElementById('cfg-auto-telegram');
+      const tplEl = document.getElementById('cfg-tg-template');
       if (kEl) kEl.value = appConfig.geminiKey || '';
       if (tEl) tEl.value = appConfig.tgToken || '';
       if (cEl) cEl.value = appConfig.tgChat || '';
       if (sEl) sEl.value = appConfig.sheetsUrl || '';
+      if (autoEl) autoEl.checked = appConfig.autoTelegram !== false;
+      if (tplEl) tplEl.value = appConfig.tgTemplate || DEFAULT_TG_TEMPLATE;
+      updateTgTemplatePreview();
       setOcrEngine(appConfig.ocrEngine || 'gemini', true);
     }
 
@@ -1954,13 +2236,21 @@
       appConfig.tgToken = (document.getElementById('cfg-tg-token')?.value || '').trim();
       appConfig.tgChat = (document.getElementById('cfg-tg-chat')?.value || '').trim();
       appConfig.sheetsUrl = (document.getElementById('cfg-sheets-url')?.value || '').trim();
+      const autoEl = document.getElementById('cfg-auto-telegram');
+      if (autoEl) appConfig.autoTelegram = !!autoEl.checked;
+      const tplEl = document.getElementById('cfg-tg-template');
+      if (tplEl) {
+        appConfig.tgTemplate = tplEl.value.trim() || DEFAULT_TG_TEMPLATE;
+      }
+      tgMissingWarned = false;
       try {
         localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
       } catch (e) {}
+      updateTgTemplatePreview();
       if (typeof updateAiAssistantModeLabel === 'function') {
         updateAiAssistantModeLabel();
       }
-      showToast('បានរក្សាទុកការកំណត់ AI & Webhook រួចរាល់!', 'success');
+      showToast('បានរក្សាទុកការកំណត់ AI, Webhook & ទម្រង់សារ Telegram រួចរាល់!', 'success');
     }
 
     function loadTrackingRecords() {
@@ -1986,7 +2276,6 @@
           letterNo: '1425',
           status: 'នៅ F13',
           subject: 'សំណើសុំគោលការណ៍អនុម័តផែនការបណ្តុះបណ្តាលមន្ត្រីរដ្ឋបាលប្រចាំត្រីមាសទី៤',
-          summary: 'សុំអនុម័តផែនការបណ្តុះបណ្តាលមន្ត្រីត្រីមាសទី៤',
           subjectEn: 'Request for approval of the Q4 administrative officer training plan',
           filename: `${today}_D2_D1_1425_សំណើសុំគោលការណ៍អនុម័តផែនការបណ្តុះបណ្តាលមន្ត្រីរដ្ឋបាលប្រចាំត្រីមាសទី៤`
         },
@@ -1998,7 +2287,6 @@
           letterNo: '1428',
           status: 'នៅ F13',
           subject: 'របាយការណ៍សង្ខេបចំណាយប្រតិបត្តិការ និងសំណើទូទាត់សម្ភារៈការិយាល័យ',
-          summary: 'របាយការណ៍ចំណាយ និងសុំទូទាត់សម្ភារៈការិយាល័យ',
           subjectEn: 'Summary report on operational expenses and payment request for office supplies',
           filename: `${today}_IA_1428_របាយការណ៍សង្ខេបចំណាយប្រតិបត្តិការ និងសំណើទូទាត់សម្ភារៈការិយាល័យ`
         },
@@ -2010,7 +2298,6 @@
           letterNo: '1419',
           status: 'នៅ F14',
           subject: 'សំណើសុំពិនិត្យ និងសម្រេចលើបញ្ជីតែងតាំង និងផ្លាស់ប្តូរភារកិច្ចបុគ្គលិកថ្មី',
-          summary: 'សុំសម្រេចបញ្ជីតែងតាំង និងផ្លាស់ប្តូរភារកិច្ចបុគ្គលិកថ្មី',
           subjectEn: 'Request for review and decision on the new staff appointment and reassignment list',
           filename: `${today}_DSG_D4_1419_សំណើសុំពិនិត្យ និងសម្រេចលើបញ្ជីតែងតាំង និងផ្លាស់ប្តូរភារកិច្ចបុគ្គលិកថ្មី`
         },
@@ -2022,7 +2309,6 @@
           letterNo: '1412',
           status: 'រួចរាល់',
           subject: 'គម្រោងធ្វើទំនើបកម្មប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថល និងប្រព័ន្ធសុវត្ថិភាពបណ្តាញ',
-          summary: 'ទំនើបកម្មប្រព័ន្ធឯកសារឌីជីថល និងសុវត្ថិភាពបណ្តាញ',
           subjectEn: 'Digital document management system modernization and network security project',
           filename: `${today}_PM-DPM_1412_គម្រោងធ្វើទំនើបកម្មប្រព័ន្ធគ្រប់គ្រងឯកសារឌីជីថល និងប្រព័ន្ធសុវត្ថិភាពបណ្តាញ`
         },
@@ -2034,7 +2320,6 @@
           letterNo: '1408',
           status: 'រួចរាល់',
           subject: 'លិខិតអញ្ជើញកិច្ចប្រជុំពិនិត្យវឌ្ឍនភាពការងារប្រចាំខែជាមួយនាយកដ្ឋានជំនាញ',
-          summary: 'អញ្ជើញប្រជុំពិនិត្យវឌ្ឍនភាពការងារប្រចាំខែ',
           subjectEn: 'Invitation letter for the monthly work progress review meeting with specialized departments',
           filename: `${today}_CH_D3_1408_លិខិតអញ្ជើញកិច្ចប្រជុំពិនិត្យវឌ្ឍនភាពការងារប្រចាំខែជាមួយនាយកដ្ឋានជំនាញ`
         }
@@ -2197,52 +2482,15 @@
       }
     }
 
-    function handleM1SubjectInput() {
-      updateM1FilenamePreview();
-      if (!m1SummaryManual) {
-        const subject = document.getElementById('m1-subject')?.value || '';
-        const sumEl = document.getElementById('m1-summary');
-        if (sumEl) sumEl.value = summarizeSubjectSmart(subject);
-      }
-    }
-
-    async function summarizeM1Subject() {
-      const subject = (document.getElementById('m1-subject')?.value || '').trim();
-      const sumEl = document.getElementById('m1-summary');
-      const btn = document.getElementById('m1-btn-summarize');
-      if (!subject) {
-        showToast('សូមបញ្ចូលកម្មវត្ថុជាមុនសិន!', 'error');
-        document.getElementById('m1-subject')?.focus();
-        return;
-      }
-      if (btn) btn.disabled = true;
-      try {
-        let summary = '';
-        showToast('កំពុងសង្ខេបកម្មវត្ថុដោយ AI...', 'info');
-        try {
-          summary = await callGeminiSubjectSummary(subject);
-        } catch (e) {
-          summary = summarizeSubjectSmart(subject);
-        }
-        if (sumEl) {
-          sumEl.value = summary;
-          m1SummaryManual = true;
-        }
-        showToast('បានសង្ខេបកម្មវត្ថុរួចរាល់!', 'success');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
     async function translateM1SubjectToEnglish() {
-      const subject = (document.getElementById('m1-subject')?.value || '').trim();
+      const subEl = document.getElementById('m1-subject');
       const enEl = document.getElementById('m1-subject-en');
-      const btn = document.getElementById('m1-btn-translate-en');
+      const subject = (subEl?.value || '').trim();
       if (!subject) {
-        showToast('សូមបញ្ចូលកម្មវត្ថុជាមុនសិន!', 'error');
-        document.getElementById('m1-subject')?.focus();
+        showToast('សូមបញ្ចូល ឬស្គេនកម្មវត្ថុជាមុនសិន!', 'error');
         return;
       }
+      const btn = document.getElementById('m1-btn-translate-en');
       if (btn) {
         btn.disabled = true;
         btn.classList.add('opacity-60');
@@ -2250,8 +2498,10 @@
       showToast('កំពុងបកប្រែកម្មវត្ថុជាភាសាអង់គ្លេស...', 'info');
       try {
         const translated = await translateSubjectToEnglish(subject);
-        if (enEl) enEl.value = translated;
-        showToast('បានបកប្រែកម្មវត្ថុជាភាសាអង់គ្លេសរួចរាល់!', 'success');
+        if (translated && enEl) {
+          enEl.value = translated;
+          showToast('បានបកប្រែកម្មវត្ថុជាភាសាអង់គ្លេសរួចរាល់!', 'success');
+        }
       } catch (e) {
         showToast('មិនអាចបកប្រែកម្មវត្ថុបានទេ', 'error');
       } finally {
@@ -2262,32 +2512,60 @@
       }
     }
 
-    async function translateRecordToEnglish(id) {
-      const rec = trackingRecords.find(r => r.id === id);
-      if (!rec || !rec.subject) return;
-      showToast('កំពុងបកប្រែកម្មវត្ថុជា English...', 'info');
-      try {
-        rec.subjectEn = await translateSubjectToEnglish(rec.subject);
-        saveTrackingRecords();
-        renderTrackingList();
-        showToast('បានបកប្រែកម្មវត្ថុជា English រួចរាល់!', 'success');
-      } catch (e) {
-        showToast('មិនអាចបកប្រែកម្មវត្ថុបានទេ', 'error');
+    function handleM1PdfAttach(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      m1PendingPdfFile = file;
+
+      const detected = detectDeptsFromText(file.name);
+      const fileLetterNo = extractLetterNoFromFilename(file.name);
+      if (detected.length) {
+        m1SelectedDepts = detected;
+        renderM1DeptChips();
+      }
+      const lEl = document.getElementById('m1-letter-no');
+      if (fileLetterNo && lEl && !lEl.value.trim()) {
+        lEl.value = fileLetterNo;
+      }
+      if (detected.length || fileLetterNo) {
+        updateM1FilenamePreview();
+      }
+      updateM1PdfAttachUI();
+      showToast(`បានភ្ជាប់ឯកសារ PDF «${file.name}» សម្រាប់ផ្ញើទៅ Telegram!`, 'success');
+      evt.target.value = '';
+    }
+
+    function clearM1PdfAttach() {
+      m1PendingPdfFile = null;
+      updateM1PdfAttachUI();
+    }
+
+    function updateM1PdfAttachUI() {
+      const nameEl = document.getElementById('m1-pdf-attach-name');
+      const clearBtn = document.getElementById('m1-pdf-clear-btn');
+      if (!nameEl) return;
+      if (m1PendingPdfFile) {
+        const mb = (m1PendingPdfFile.size / (1024 * 1024)).toFixed(2);
+        nameEl.textContent = `${m1PendingPdfFile.name} (${mb} MB)`;
+        nameEl.className = 'text-[10.5px] font-bold text-mg-blue block truncate';
+        clearBtn?.classList.remove('hidden');
+      } else {
+        nameEl.textContent = 'មិនទាន់ភ្ជាប់ឯកសារ PDF';
+        nameEl.className = 'text-[10.5px] text-rh-muted block truncate';
+        clearBtn?.classList.add('hidden');
       }
     }
 
     function resetM1Form() {
       m1SelectedDepts = ['D1'];
-      m1SummaryManual = false;
       setM1FormStatus('នៅ F13');
       const lEl = document.getElementById('m1-letter-no');
       const sEl = document.getElementById('m1-subject');
-      const sumEl = document.getElementById('m1-summary');
       const enEl = document.getElementById('m1-subject-en');
       if (lEl) lEl.value = '';
       if (sEl) sEl.value = '';
-      if (sumEl) sumEl.value = '';
       if (enEl) enEl.value = '';
+      clearM1PdfAttach();
       renderM1DeptChips();
       updateM1FilenamePreview();
       clearM1Selection();
@@ -2296,7 +2574,6 @@
     function saveM1Record() {
       const letterNo = (document.getElementById('m1-letter-no')?.value || '').trim();
       const subject = (document.getElementById('m1-subject')?.value || '').trim();
-      const customSummary = (document.getElementById('m1-summary')?.value || '').trim();
       const subjectEn = (document.getElementById('m1-subject-en')?.value || '').trim();
       if (!subject) {
         showToast('សូមបញ្ចូលកម្មវត្ថុ ឬស្គេន OCR ជាមុនសិន!', 'error');
@@ -2313,17 +2590,22 @@
         letterNo,
         status: m1FormStatus,
         subject,
-        summary: customSummary || summarizeSubjectSmart(subject),
         subjectEn,
         filename
       };
+      if (m1PendingPdfFile) {
+        const safePdfName = buildSafe255Filename('outgoing', dateStr, m1SelectedDepts, letterNo, subject, '.pdf');
+        m1RecordFiles.set(rec.id, { file: m1PendingPdfFile, filename: safePdfName });
+      }
       trackingRecords.unshift(rec);
       saveTrackingRecords();
       isoSpotlightId = rec.id;
       renderTrackingList();
 
       if (document.getElementById('m1-auto-webhook')?.checked) {
-        sendTrackingWebhookPayload(rec);
+        autoNotifyTelegram('create', rec, { syncSheets: true });
+      } else if (appConfig.autoTelegram) {
+        autoNotifyTelegram('create', rec);
       }
 
       showToast(`បានរក្សាទុកឯកសារចូល ${rec.status} រួចរាល់!`, 'success');
@@ -2336,9 +2618,16 @@
       const file = evt.target.files && evt.target.files[0];
       if (!file) return;
       const detected = detectDeptsFromText(file.name);
+      const fileLetterNo = extractLetterNoFromFilename(file.name);
       if (detected.length) {
         m1SelectedDepts = detected;
         renderM1DeptChips();
+      }
+      if (fileLetterNo) {
+        const lEl = document.getElementById('m1-letter-no');
+        if (lEl) lEl.value = fileLetterNo;
+      }
+      if (detected.length || fileLetterNo) {
         updateM1FilenamePreview();
       }
       const reader = new FileReader();
@@ -2351,7 +2640,12 @@
           document.getElementById('m1-canvas-placeholder')?.classList.add('hidden');
           document.getElementById('m1-canvas')?.classList.remove('hidden');
           updateM1RoiBadge();
-          showToast('បានផ្ទុករូបភាព! អ្នកអាចអូសគូសប្រអប់លើតំបន់កម្មវត្ថុ ឬចុចស្គេនភ្លាមៗ', 'info');
+          showToast(
+            fileLetterNo
+              ? `បានផ្ទុករូបភាព និងចាប់លេខលិខិត ${fileLetterNo} (ក្រោយអក្សរ c) ពីឈ្មោះឯកសារដើម!`
+              : 'បានផ្ទុករូបភាព! អ្នកអាចអូសគូសប្រអប់លើតំបន់កម្មវត្ថុ ឬចុចស្គេនភ្លាមៗ',
+            fileLetterNo ? 'success' : 'info'
+          );
         };
         img.src = e.target.result;
       };
@@ -2510,13 +2804,11 @@
 
         if (subject) {
           document.getElementById('m1-subject').value = subject;
-          const sumEl = document.getElementById('m1-summary');
-          if (sumEl) {
-            sumEl.value = summarizeSubjectSmart(subject);
-            m1SummaryManual = false;
-          }
         }
-        if (letterNo) document.getElementById('m1-letter-no').value = letterNo;
+        const m1LetterInput = document.getElementById('m1-letter-no');
+        if (letterNo && m1LetterInput && !m1LetterInput.value.trim()) {
+          m1LetterInput.value = letterNo;
+        }
         if (depts.length) {
           m1SelectedDepts = depts;
           renderM1DeptChips();
@@ -2636,11 +2928,15 @@
     function moveTrackingStatusTo(id, nextStatus) {
       const rec = trackingRecords.find(r => r.id === id);
       if (!rec) return;
+      const prevStatus = rec.status;
       rec.status = nextStatus;
       saveTrackingRecords();
       isoSpotlightId = id;
       renderTrackingList();
       showToast(`បានបញ្ជូនឯកសារទៅ "${nextStatus}" រួចរាល់!`, 'success');
+      if (prevStatus !== nextStatus) {
+        autoNotifyTelegram('status', rec, { prevStatus, syncSheets: true });
+      }
     }
 
     function copyTrackingFilename(id) {
@@ -2660,6 +2956,7 @@
           saveTrackingRecords();
           renderTrackingList();
           showToast('បានលុបឯកសាររួចរាល់!', 'info');
+          autoNotifyTelegram('delete', rec);
         }
       );
     }
@@ -2678,7 +2975,7 @@
         if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
         if (deptFilter !== 'ALL' && !(r.depts || []).includes(deptFilter)) return false;
         if (searchQ) {
-          const hay = `${r.subject} ${r.subjectEn || ''} ${getRecordSummary(r)} ${r.letterNo} ${r.filename} ${(r.depts || []).join(' ')}`.toLowerCase();
+          const hay = `${r.subject} ${r.subjectEn || ''} ${r.letterNo} ${r.filename} ${(r.depts || []).join(' ')}`.toLowerCase();
           if (!hay.includes(searchQ)) return false;
         }
         return true;
@@ -2951,9 +3248,9 @@
         showToast('មិនមានទិន្នន័យសម្រាប់នាំចេញទេ!', 'error');
         return;
       }
-      const header = ['កាលបរិច្ឆេទ', 'ម៉ោង', 'នាយកដ្ឋាន', 'លេខលិខិត', 'ស្ថានភាព', 'សង្ខេបកម្មវត្ថុ', 'កម្មវត្ថុពេញ', 'កម្មវត្ថុ (EN)', 'កូដឈ្មោះឯកសារ'];
+      const header = ['កាលបរិច្ឆេទ', 'ម៉ោង', 'នាយកដ្ឋាន', 'លេខលិខិត', 'ស្ថានភាព', 'កម្មវត្ថុពេញ', 'កម្មវត្ថុ (EN)', 'កូដឈ្មោះឯកសារ'];
       const rows = trackingRecords.map(r => [
-        r.date, r.createdAt || '', (r.depts || []).join(' '), r.letterNo || '', r.status, getRecordSummary(r), r.subject, r.subjectEn || '', r.filename
+        r.date, r.createdAt || '', (r.depts || []).join(' '), r.letterNo || '', r.status, r.subject, r.subjectEn || '', r.filename
       ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
       const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2976,7 +3273,7 @@
           : 'px-4 py-1.5 rounded-full text-rh-muted hover:text-mg-ink transition';
       });
       const lbl = document.getElementById('m2-subject-label');
-      if (lbl) lbl.textContent = type === 'payslip' ? 'កម្មវត្ថុ / ឈ្មោះបុគ្គលិក (PaySlip)' : 'កម្មវត្ថុឯកសារ';
+      if (lbl) lbl.textContent = type === 'payslip' ? 'កម្មវត្ថុ (PaySlip)' : 'កម្មវត្ថុ';
       const hint = document.getElementById('m2-format-hint');
       if (hint) {
         hint.textContent = type === 'payslip'
@@ -3047,12 +3344,12 @@
       const images = [];
       for (let p = 1; p <= totalPages; p++) {
         const page = await pdf.getPage(p);
-        const viewport = page.getViewport({ scale: 1.4 });
+        const viewport = page.getViewport({ scale: 1.8 });
         const canvas = document.createElement('canvas');
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-        images.push(canvas.toDataURL('image/jpeg', 0.85));
+        images.push(canvas.toDataURL('image/jpeg', 0.9));
       }
       return { images, totalPages: pdf.numPages };
     }
@@ -3072,7 +3369,7 @@
         const ext = extMatch ? extMatch[0].toLowerCase() : '.pdf';
         const baseName = file.name.replace(/\.[^.]+$/, '');
         const depts = detectDeptsFromText(baseName);
-        const letterNo = extractLetterNoSmart(baseName);
+        const letterNo = extractLetterNoFromFilename(baseName);
         const dateStr = getTodayDDMMYYYY();
         const item = {
           id: 'm2-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -3083,6 +3380,7 @@
           date: dateStr,
           depts: depts.length ? depts : ['D1'],
           letterNo,
+          letterNoFromFile: !!letterNo,
           subject: baseName,
           pages: [],
           totalPages: 1,
@@ -3122,15 +3420,22 @@
 
     function resetM2Editor() {
       const orig = document.getElementById('m2-selected-orig');
-      const p1 = document.getElementById('m2-preview-p1');
-      const p2 = document.getElementById('m2-preview-p2');
+      const p1Ph = document.getElementById('m2-p1-placeholder');
+      const p2Ph = document.getElementById('m2-p2-placeholder');
+      const c1 = document.getElementById('m2-canvas-p1');
+      const c2 = document.getElementById('m2-canvas-p2');
       const prev = document.getElementById('m2-new-name-preview');
       const badge = document.getElementById('m2-bytes-badge');
+      m2PageImages = [null, null];
+      m2Selection = null;
       if (orig) orig.textContent = 'សូមជ្រើសឯកសារពីបញ្ជីខាងឆ្វេង';
-      if (p1) p1.innerHTML = 'គ្មានរូបភាព';
-      if (p2) p2.innerHTML = 'សន្លឹកទី ២ (PDF ច្រើនទំព័រ)';
+      if (c1) c1.classList.add('hidden');
+      if (c2) c2.classList.add('hidden');
+      if (p1Ph) { p1Ph.textContent = 'គ្មានរូបភាព'; p1Ph.classList.remove('hidden'); }
+      if (p2Ph) { p2Ph.textContent = 'សន្លឹកទី ២ (PDF ច្រើនទំព័រ)'; p2Ph.classList.remove('hidden'); }
       if (prev) prev.textContent = '---';
       if (badge) badge.textContent = '0 / 255 bytes';
+      updateM2RoiBadge();
     }
 
     function renderM2DeptChips(selected = []) {
@@ -3191,11 +3496,15 @@
         const m1SyncedBadge = item.m1SyncedStatus === 'រួចរាល់'
           ? '<span class="px-2 py-0.5 rounded-full bg-mg-lime text-white text-[10px] font-bold">✓ M1 រួចរាល់</span>'
           : '';
+        const tgSentBadge = item.tgSent
+          ? `<span class="px-2 py-0.5 rounded-full bg-mg-blueSoft text-mg-blue text-[10px] font-bold">${item.tgSentFile ? '✈ Telegram + PDF' : '✈ Telegram'}</span>`
+          : '';
         return `
           <div onclick="selectM2Item('${escapeHtml(item.id)}')" class="cursor-pointer p-3.5 transition ${selected ? 'bg-mg-purpleSoft/55 border-l-4 border-mg-purple' : 'hover:bg-rh-bg'}">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-mg-ink truncate">${escapeHtml(item.origName)}</span>
               <div class="flex items-center gap-1 shrink-0">
+                ${tgSentBadge}
                 ${m1SyncedBadge}
                 ${statusBadge}
               </div>
@@ -3216,31 +3525,43 @@
       const item = m2Queue.find(x => x.id === id);
       if (!item) return;
 
-      document.getElementById('m2-selected-orig').textContent = `ឯកសារដើម៖ ${item.origName}`;
-      document.getElementById('m2-letter-no').value = item.letterNo || '';
-      document.getElementById('m2-doc-date').value = item.date || getTodayDDMMYYYY();
-      document.getElementById('m2-subject').value = item.subject || '';
+      const origEl = document.getElementById('m2-selected-orig');
+      const letterEl = document.getElementById('m2-letter-no');
+      const dateEl = document.getElementById('m2-doc-date');
+      const subEl = document.getElementById('m2-subject');
+      if (origEl) origEl.textContent = `ឯកសារដើម៖ ${item.origName}`;
+      if (letterEl) letterEl.value = item.letterNo || '';
+      if (dateEl) dateEl.value = item.date || getTodayDDMMYYYY();
+      if (subEl) subEl.value = item.subject || '';
       renderM2DeptChips(item.depts || ['D1']);
 
-      const p1 = document.getElementById('m2-preview-p1');
-      const p2 = document.getElementById('m2-preview-p2');
+      m2PageImages = [null, null];
+      m2Selection = null;
+      updateM2RoiBadge();
+
       const p1St = document.getElementById('m2-p1-status');
       const p2St = document.getElementById('m2-p2-status');
+      const p1Ph = document.getElementById('m2-p1-placeholder');
+      const p2Ph = document.getElementById('m2-p2-placeholder');
+      const c1 = document.getElementById('m2-canvas-p1');
+      const c2 = document.getElementById('m2-canvas-p2');
 
       if (item.pages[0]) {
-        p1.innerHTML = `<img src="${item.pages[0]}" alt="Page 1" class="w-full h-full object-contain" />`;
-        p1St.textContent = 'រួចរាល់';
+        if (p1St) p1St.textContent = 'រួចរាល់';
+        loadM2PageCanvas(0, item.pages[0], c1, p1Ph);
       } else {
-        p1.innerHTML = 'គ្មានរូបភាព';
-        p1St.textContent = '---';
+        if (c1) c1.classList.add('hidden');
+        if (p1Ph) { p1Ph.textContent = 'គ្មានរូបភាព'; p1Ph.classList.remove('hidden'); }
+        if (p1St) p1St.textContent = '---';
       }
 
       if (item.pages[1]) {
-        p2.innerHTML = `<img src="${item.pages[1]}" alt="Page 2" class="w-full h-full object-contain" />`;
-        p2St.textContent = `ទំព័រ ២ / ${item.totalPages}`;
+        if (p2St) p2St.textContent = `ទំព័រ ២ / ${item.totalPages}`;
+        loadM2PageCanvas(1, item.pages[1], c2, p2Ph);
       } else {
-        p2.innerHTML = 'ឯកសារនេះមានតែ ១ ទំព័រ';
-        p2St.textContent = '១ ទំព័រ';
+        if (c2) c2.classList.add('hidden');
+        if (p2Ph) { p2Ph.textContent = 'ឯកសារនេះមានតែ ១ ទំព័រ'; p2Ph.classList.remove('hidden'); }
+        if (p2St) p2St.textContent = '១ ទំព័រ';
       }
 
       updateM2PreviewBox(item);
@@ -3258,47 +3579,278 @@
       renderM2Queue();
     }
 
-    function summarizeM2Subject() {
-      const item = m2Queue.find(x => x.id === m2SelectedId);
-      const subEl = document.getElementById('m2-subject');
-      if (!item || !subEl) {
-        showToast('សូមជ្រើសឯកសារជាមុនសិន!', 'error');
-        return;
-      }
-      const raw = subEl.value.trim();
-      if (!raw) {
-        showToast('មិនមានកម្មវត្ថុសម្រាប់សង្ខេបទេ!', 'error');
-        return;
-      }
-      subEl.value = summarizeSubjectSmart(raw, 64);
-      updateSelectedM2FromForm();
-      showToast('បានសង្ខេបកម្មវត្ថុសម្រាប់ឈ្មោះឯកសារ ≤ 255B រួចរាល់!', 'success');
-    }
-
     async function translateM2SubjectToEnglish() {
       const item = m2Queue.find(x => x.id === m2SelectedId);
       const subEl = document.getElementById('m2-subject');
+      const subject = (subEl?.value || '').trim();
+      if (!subject) {
+        showToast('សូមបញ្ចូល ឬស្គេនកម្មវត្ថុជាមុនសិន!', 'error');
+        return;
+      }
       const btn = document.getElementById('m2-btn-translate-en');
-      if (!item || !subEl) {
-        showToast('សូមជ្រើសឯកសារជាមុនសិន!', 'error');
-        return;
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
       }
-      const raw = subEl.value.trim();
-      if (!raw) {
-        showToast('មិនមានកម្មវត្ថុសម្រាប់បកប្រែទេ!', 'error');
-        return;
-      }
-      if (btn) btn.disabled = true;
-      showToast('កំពុងបកប្រែកម្មវត្ថុជា English...', 'info');
+      showToast('កំពុងបកប្រែកម្មវត្ថុជាភាសាអង់គ្លេស...', 'info');
       try {
-        const translated = await translateSubjectToEnglish(raw);
-        subEl.value = translated;
-        updateSelectedM2FromForm();
-        showToast('បានបកប្រែកម្មវត្ថុជា English រួចរាល់!', 'success');
+        const translated = await translateSubjectToEnglish(subject);
+        if (translated && subEl) {
+          subEl.value = translated;
+          if (item) updateSelectedM2FromForm();
+          showToast('បានបកប្រែកម្មវត្ថុជាភាសាអង់គ្លេសរួចរាល់!', 'success');
+        }
       } catch (e) {
         showToast('មិនអាចបកប្រែកម្មវត្ថុបានទេ', 'error');
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+        }
+      }
+    }
+
+    function loadM2PageCanvas(pageIndex, dataUrl, canvas, placeholder) {
+      const img = new Image();
+      img.onload = () => {
+        m2PageImages[pageIndex] = img;
+        if (placeholder) placeholder.classList.add('hidden');
+        if (canvas) canvas.classList.remove('hidden');
+        drawM2PageCanvas(pageIndex);
+      };
+      img.src = dataUrl;
+    }
+
+    function drawM2SelectionOnCanvas(canvas, img, pageIndex, maxW) {
+      if (!canvas || !img) return;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      if (m2Selection && m2Selection.pageIndex === pageIndex && Math.abs(m2Selection.nw) > 0.01 && Math.abs(m2Selection.nh) > 0.01) {
+        const x = (m2Selection.nw < 0 ? m2Selection.nx + m2Selection.nw : m2Selection.nx) * canvas.width;
+        const y = (m2Selection.nh < 0 ? m2Selection.ny + m2Selection.nh : m2Selection.ny) * canvas.height;
+        const w = Math.abs(m2Selection.nw) * canvas.width;
+        const h = Math.abs(m2Selection.nh) * canvas.height;
+        ctx.fillStyle = 'rgba(94, 51, 199, 0.18)';
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#5E33C7';
+        ctx.lineWidth = Math.max(2, Math.round(canvas.width / 220));
+        ctx.setLineDash([7, 4]);
+        ctx.strokeRect(x, y, w, h);
+        ctx.setLineDash([]);
+      }
+    }
+
+    function drawM2PageCanvas(pageIndex) {
+      const canvas = document.getElementById(pageIndex === 0 ? 'm2-canvas-p1' : 'm2-canvas-p2');
+      drawM2SelectionOnCanvas(canvas, m2PageImages[pageIndex], pageIndex, 540);
+      const zoomModal = document.getElementById('m2-zoom-modal');
+      if (zoomModal && !zoomModal.classList.contains('hidden') && m2ZoomPageIndex === pageIndex) {
+        drawM2SelectionOnCanvas(document.getElementById('m2-zoom-canvas'), m2PageImages[pageIndex], pageIndex, 1100);
+      }
+    }
+
+    function redrawAllM2Canvases() {
+      if (m2PageImages[0]) drawM2PageCanvas(0);
+      if (m2PageImages[1]) drawM2PageCanvas(1);
+    }
+
+    function bindM2InteractiveCanvases() {
+      const bindOne = (canvasId, getPageIndex) => {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const getNorm = e => {
+          const rect = canvas.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          return {
+            nx: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+            ny: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+          };
+        };
+
+        const onDown = e => {
+          const pIdx = getPageIndex();
+          if (!m2PageImages[pIdx]) return;
+          e.preventDefault();
+          const pt = getNorm(e);
+          m2DragState = { pageIndex: pIdx, canvas, startNx: pt.nx, startNy: pt.ny };
+          m2Selection = { pageIndex: pIdx, nx: pt.nx, ny: pt.ny, nw: 0, nh: 0 };
+          redrawAllM2Canvases();
+        };
+
+        canvas.addEventListener('mousedown', onDown);
+        canvas.addEventListener('touchstart', onDown, { passive: false });
+      };
+
+      bindOne('m2-canvas-p1', () => 0);
+      bindOne('m2-canvas-p2', () => 1);
+      bindOne('m2-zoom-canvas', () => m2ZoomPageIndex);
+
+      const onMove = e => {
+        if (!m2DragState) return;
+        e.preventDefault();
+        const rect = m2DragState.canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        m2Selection = {
+          pageIndex: m2DragState.pageIndex,
+          nx: m2DragState.startNx,
+          ny: m2DragState.startNy,
+          nw: nx - m2DragState.startNx,
+          nh: ny - m2DragState.startNy
+        };
+        redrawAllM2Canvases();
+      };
+
+      const onUp = () => {
+        if (!m2DragState) return;
+        m2DragState = null;
+        if (m2Selection && (Math.abs(m2Selection.nw) < 0.015 || Math.abs(m2Selection.nh) < 0.015)) {
+          m2Selection = null;
+          redrawAllM2Canvases();
+        }
+        updateM2RoiBadge();
+      };
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    function clearM2Selection() {
+      m2Selection = null;
+      redrawAllM2Canvases();
+      updateM2RoiBadge();
+    }
+
+    function updateM2RoiBadge() {
+      const badge = document.getElementById('m2-roi-badge');
+      const zoomInfo = document.getElementById('m2-zoom-roi-info');
+      if (m2Selection && Math.abs(m2Selection.nw) > 0.015 && Math.abs(m2Selection.nh) > 0.015) {
+        const img = m2PageImages[m2Selection.pageIndex];
+        const pxW = img ? Math.round(Math.abs(m2Selection.nw) * img.width) : 0;
+        const pxH = img ? Math.round(Math.abs(m2Selection.nh) * img.height) : 0;
+        const text = `បានគូសតំបន់លើសន្លឹកទី ${m2Selection.pageIndex + 1} (${pxW}×${pxH}px) — ចុច «ចាប់ឃ្លា» ដើម្បីស្គេន`;
+        if (badge) badge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-mg-lime"></i> ${escapeHtml(text)}`;
+        if (zoomInfo) zoomInfo.textContent = text;
+      } else {
+        const defText = 'អូសគូសប្រអប់លើសន្លឹកទី ១ ឬ ទី ២ ដើម្បីចាប់យកឃ្លាដែលចង់បាន';
+        if (badge) badge.innerHTML = `<i data-lucide="crop" class="w-3.5 h-3.5"></i> ${defText}`;
+        if (zoomInfo) zoomInfo.textContent = 'អូសគូសលើរូបភាពខាងលើ ដើម្បីជ្រើសឃ្លាដែលចង់បាន...';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openM2ZoomModal(pageIndex) {
+      if (!m2PageImages[pageIndex]) {
+        showToast(`មិនមានរូបភាពសន្លឹកទី ${pageIndex + 1} សម្រាប់ពង្រីកទេ!`, 'info');
+        return;
+      }
+      m2ZoomPageIndex = pageIndex;
+      const modal = document.getElementById('m2-zoom-modal');
+      const title = document.getElementById('m2-zoom-title');
+      if (title) title.textContent = `ពង្រីកសន្លឹកទី ${pageIndex + 1} — អូសគូសចាប់ឃ្លាដែលចង់បាន`;
+      modal?.classList.remove('hidden');
+      drawM2PageCanvas(pageIndex);
+      updateM2RoiBadge();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeM2ZoomModal() {
+      document.getElementById('m2-zoom-modal')?.classList.add('hidden');
+      redrawAllM2Canvases();
+    }
+
+    function getM2CropDataUrl() {
+      if (!m2Selection || Math.abs(m2Selection.nw) < 0.015 || Math.abs(m2Selection.nh) < 0.015) return null;
+      const img = m2PageImages[m2Selection.pageIndex];
+      if (!img) return null;
+      const sx = (m2Selection.nw < 0 ? m2Selection.nx + m2Selection.nw : m2Selection.nx) * img.width;
+      const sy = (m2Selection.nh < 0 ? m2Selection.ny + m2Selection.nh : m2Selection.ny) * img.height;
+      const sw = Math.max(8, Math.abs(m2Selection.nw) * img.width);
+      const sh = Math.max(8, Math.abs(m2Selection.nh) * img.height);
+      const out = document.createElement('canvas');
+      out.width = Math.round(sw);
+      out.height = Math.round(sh);
+      out.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, out.width, out.height);
+      return out.toDataURL('image/jpeg', 0.94);
+    }
+
+    async function runM2RegionOCR(target = 'subject', closeZoomAfter = false) {
+      const item = m2Queue.find(x => x.id === m2SelectedId);
+      if (!item) {
+        showToast('សូមជ្រើសឯកសារ PDF ឬរូបភាពជាមុនសិន!', 'error');
+        return;
+      }
+      const cropUrl = getM2CropDataUrl();
+      if (!cropUrl) {
+        showToast('សូមអូសគូសប្រអប់លើឃ្លាដែលចង់បាននៅលើទំព័រ PDF ជាមុនសិន!', 'error');
+        return;
+      }
+
+      if (closeZoomAfter) closeM2ZoomModal();
+
+      const pWrap = document.getElementById('m2-roi-progress-wrap');
+      const pBar = document.getElementById('m2-roi-progress-bar');
+      const pPct = document.getElementById('m2-roi-progress-pct');
+      const pTxt = document.getElementById('m2-roi-progress-text');
+      pWrap?.classList.remove('hidden');
+      if (pBar) pBar.style.width = '20%';
+      if (pPct) pPct.textContent = '20%';
+      if (pTxt) pTxt.textContent = `កំពុងស្គេនតំបន់គូសលើសន្លឹកទី ${m2Selection.pageIndex + 1}...`;
+
+      try {
+        const rawText = await performUnifiedOCR([cropUrl], p => {
+          const val = Math.min(98, Math.max(20, Math.round(p * 100)));
+          if (pBar) pBar.style.width = `${val}%`;
+          if (pPct) pPct.textContent = `${val}%`;
+        });
+        const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim();
+        if (!cleaned) {
+          showToast('រកមិនឃើញអក្សរនៅក្នុងប្រអប់ដែលបានគូសទេ សូមគូសឱ្យធំបន្តិច!', 'error');
+          return;
+        }
+
+        if (target === 'letterNo') {
+          const digits = extractLetterNoSmart(cleaned) || sanitizeDigitsOnly(cleaned);
+          if (digits) {
+            document.getElementById('m2-letter-no').value = digits;
+            updateSelectedM2FromForm();
+            showToast(`បានចាប់លេខលិខិត «${digits}» ពីតំបន់ដែលបានគូស!`, 'success');
+          } else {
+            showToast('រកមិនឃើញលេខក្នុងតំបន់ដែលបានគូសទេ!', 'error');
+          }
+        } else if (target === 'append') {
+          const phrase = extractSubjectSmart(cleaned);
+          const subEl = document.getElementById('m2-subject');
+          const cur = (subEl?.value || '').trim();
+          if (subEl) subEl.value = cur ? `${cur} ${phrase}` : phrase;
+          updateSelectedM2FromForm();
+          showToast('បានបន្ថែមឃ្លាដែលគូសចូលកម្មវត្ថុរួចរាល់!', 'success');
+        } else {
+          const phrase = extractSubjectSmart(cleaned);
+          const subEl = document.getElementById('m2-subject');
+          if (subEl) subEl.value = phrase;
+          item.status = 'scanned';
+          updateSelectedM2FromForm();
+          showToast('បានចាប់ឃ្លាដែលគូសដាក់ចូលកម្មវត្ថុរួចរាល់!', 'success');
+        }
+
+        if (pBar) pBar.style.width = '100%';
+        if (pPct) pPct.textContent = '100%';
+        if (pTxt) pTxt.textContent = 'ចាប់ឃ្លាពីតំបន់គូសជោគជ័យ!';
+      } catch (err) {
+        showToast('មិនអាចស្គេនតំបន់គូសបានទេ៖ ' + (err.message || err), 'error');
+      } finally {
+        setTimeout(() => pWrap?.classList.add('hidden'), 1500);
       }
     }
 
@@ -3320,16 +3872,14 @@
       const depts = (item.depts && item.depts.length) ? [...item.depts] : ['D1'];
       const dateStr = item.date || getTodayDDMMYYYY();
       const subject = (item.subject || item.origName || '').trim();
-      const summary = summarizeSubjectSmart(subject);
       const fullFilename = buildUnlimitedTrackingFilename(dateStr, depts, item.letterNo, subject);
 
-      // 1) ឯកសារដែលមានលេខដូចគ្នាក្នុង Module 1 ➔ ប្តូរស្ថានភាពជា «រួចរាល់»
       if (normNo) {
         const matched = trackingRecords.filter(r => normalizeLetterNoForMatch(r.letterNo) === normNo);
         if (matched.length > 0) {
           matched.forEach(r => {
             r.status = 'រួចរាល់';
-            if (!r.summary && summary) r.summary = summary;
+            if (item.file) m1RecordFiles.set(r.id, { file: item.file, filename: item.newName });
           });
           item.m1SyncedId = matched[0].id;
           item.m1SyncedStatus = 'រួចរាល់';
@@ -3337,7 +3887,6 @@
         }
       }
 
-      // 2) បើឯកសារនេះធ្លាប់បានភ្ជាប់ចូល Module 1 រួចហើយ ➔ ធ្វើបច្ចុប្បន្នភាពជា «រួចរាល់» កុំឱ្យស្ទួន
       if (item.m1SyncedId) {
         const existing = trackingRecords.find(r => r.id === item.m1SyncedId);
         if (existing) {
@@ -3345,15 +3894,14 @@
           existing.depts = depts;
           existing.letterNo = item.letterNo || '';
           existing.subject = subject;
-          existing.summary = summary;
           existing.filename = fullFilename;
           existing.status = 'រួចរាល់';
+          if (item.file) m1RecordFiles.set(existing.id, { file: item.file, filename: item.newName });
           item.m1SyncedStatus = 'រួចរាល់';
           return { action: 'updated', count: 1 };
         }
       }
 
-      // 3) បើពុំទាន់មាននៅក្នុងបញ្ជី Module 1 ➔ បន្ថែមថ្មីជាស្ថានភាព «រួចរាល់»
       const newRec = {
         id: 'doc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
         date: dateStr,
@@ -3362,13 +3910,133 @@
         letterNo: item.letterNo || '',
         status: 'រួចរាល់',
         subject,
-        summary,
         filename: fullFilename
       };
       trackingRecords.unshift(newRec);
+      if (item.file) m1RecordFiles.set(newRec.id, { file: item.file, filename: item.newName });
       item.m1SyncedId = newRec.id;
       item.m1SyncedStatus = 'រួចរាល់';
       return { action: 'created', count: 1 };
+    }
+
+    async function sendTelegramMessageOrDocument({ htmlText, file = null, filename = '' }) {
+      const token = encodeURIComponent(appConfig.tgToken);
+      const chatId = appConfig.tgChat;
+      const MAX_TG_FILE_BYTES = 49 * 1024 * 1024;
+
+      if (file && file.size > 0 && file.size <= MAX_TG_FILE_BYTES) {
+        let attachName = String(filename || file.name || 'document.pdf')
+          .replace(/["\r\n]+/g, ' ')
+          .trim();
+        const isPdfFile = /\.pdf$/i.test(attachName) || file.type === 'application/pdf';
+        if (isPdfFile && !/\.pdf$/i.test(attachName)) {
+          attachName += '.pdf';
+        }
+        const mimeType = isPdfFile ? 'application/pdf' : (file.type || 'application/octet-stream');
+        const fileBuffer = await file.arrayBuffer();
+        const freshBlob = new Blob([fileBuffer], { type: mimeType });
+        const fitsInCaption = htmlText.length <= 980;
+
+        if (!fitsInCaption) {
+          const msgResp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: htmlText,
+              parse_mode: 'HTML',
+              disable_web_page_preview: true
+            })
+          });
+          const msgJson = await msgResp.json().catch(() => null);
+          if (!msgResp.ok || (msgJson && !msgJson.ok)) {
+            throw new Error(msgJson?.description || `Telegram sendMessage HTTP ${msgResp.status}`);
+          }
+        }
+
+        const uploadDoc = async (docName) => {
+          const fd = new FormData();
+          fd.append('chat_id', chatId);
+          fd.append('document', freshBlob, docName);
+          fd.append('caption', fitsInCaption ? htmlText : `📎 <code>${escapeTelegramHtml(attachName)}</code>`);
+          fd.append('parse_mode', 'HTML');
+          const resp = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+            method: 'POST',
+            body: fd
+          });
+          const json = await resp.json().catch(() => null);
+          return { ok: resp.ok && (!json || json.ok), status: resp.status, description: json?.description || '' };
+        };
+
+        let result = await uploadDoc(attachName);
+        if (!result.ok) {
+          // ប្រសិនបើឈ្មោះឯកសារមានតួអក្សរពិសេសមិនត្រូវ Telegram API នឹងសាកល្បងជាឈ្មោះ ASCII-safe ដោយស្វ័យប្រវត្តិ
+          const ext = (attachName.match(/\.[^.]+$/) || [isPdfFile ? '.pdf' : ''])[0];
+          const fallbackName = `AdminDoc_${getTodayDDMMYYYY()}_${Date.now()}${ext}`;
+          result = await uploadDoc(fallbackName);
+        }
+        if (!result.ok) {
+          throw new Error(result.description || `Telegram sendDocument HTTP ${result.status}`);
+        }
+        return { ok: true, attachedFile: true };
+      }
+
+      const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: htmlText,
+          parse_mode: 'HTML',
+          disable_web_page_preview: true
+        })
+      });
+      const json = await resp.json().catch(() => null);
+      if (!resp.ok || (json && !json.ok)) {
+        throw new Error(json?.description || `Telegram HTTP ${resp.status}`);
+      }
+      return { ok: true, attachedFile: false };
+    }
+
+    async function sendM2TelegramNotification(items) {
+      if (!items || !items.length) return;
+      const hasTg = !!(appConfig.tgToken && appConfig.tgChat);
+      if (!hasTg) {
+        showToast('សូមបញ្ចូល Telegram Bot Token និង Chat ID ក្នុង Module 3 ដើម្បី Auto ផ្ញើសារ + PDF ទៅ Telegram!', 'info');
+        return;
+      }
+
+      showToast(`កំពុងផ្ញើសារ + ភ្ជាប់ឯកសារ PDF (${items.length}) ទៅ Telegram...`, 'info');
+      let sentCount = 0;
+      let attachedCount = 0;
+      try {
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          const msg = buildM2TelegramHtml([it]);
+          const res = await sendTelegramMessageOrDocument({
+            htmlText: msg,
+            file: it.file || null,
+            filename: it.newName || it.origName
+          });
+          if (res.ok) {
+            it.tgSent = true;
+            it.tgSentFile = !!res.attachedFile;
+            sentCount++;
+            if (res.attachedFile) attachedCount++;
+          }
+          if (i < items.length - 1) {
+            await new Promise(r => setTimeout(r, 280));
+          }
+        }
+        renderM2Queue();
+        if (attachedCount > 0) {
+          showToast(`✈ បាន Auto ផ្ញើសារ + ឯកសារ PDF (${attachedCount}/${items.length}) ទៅ Telegram រួចរាល់!`, 'success');
+        } else if (sentCount > 0) {
+          showToast(`បាន Auto ផ្ញើសារជូនដំណឹង (${sentCount} ឯកសារ) ទៅ Telegram រួចរាល់!`, 'success');
+        }
+      } catch (err) {
+        showToast('មិនអាចផ្ញើសារ/PDF ទៅ Telegram បានទេ៖ ' + (err.message || err), 'error');
+      }
     }
 
     async function runM2SingleOCR() {
@@ -3379,9 +4047,7 @@
       }
       await scanM2Item(item);
       selectM2Item(item.id);
-      if (item.m1SyncedStatus === 'រួចរាល់') {
-        showToast('បានស្គេន និងដាក់ស្ថានភាព «រួចរាល់» ក្នុង Module 1 ស្វ័យប្រវត្តិ!', 'success');
-      }
+      showToast('ស្គេន OCR ឯកសារនេះរួចរាល់!', 'success');
     }
 
     async function runM2BatchOCR() {
@@ -3413,7 +4079,7 @@
         const lNo = extractLetterNoSmart(rawText);
         const depts = detectDeptsFromText(rawText);
         if (sub) item.subject = sub;
-        if (lNo) item.letterNo = lNo;
+        if (lNo && !item.letterNoFromFile && !item.letterNo) item.letterNo = lNo;
         if (depts.length) item.depts = depts;
         item.newName = buildSafe255Filename(m2DocType, item.date, item.depts, item.letterNo, item.subject, item.ext);
         item.status = 'scanned';
@@ -3435,7 +4101,42 @@
         showToast('សូមជ្រើសឯកសារជាមុនសិន!', 'error');
         return;
       }
-      await saveM2Items([item]);
+      updateSelectedM2FromForm();
+      const btn = document.getElementById('m2-btn-save-single');
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-70');
+      }
+      try {
+        await saveM2Items([item]);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-70');
+        }
+      }
+    }
+
+    async function sendSingleM2TelegramNow() {
+      const item = m2Queue.find(x => x.id === m2SelectedId);
+      if (!item) {
+        showToast('សូមជ្រើសឯកសារជាមុនសិន!', 'error');
+        return;
+      }
+      updateSelectedM2FromForm();
+      const btn = document.getElementById('m2-btn-tg-single');
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-70');
+      }
+      try {
+        await sendM2TelegramNotification([item]);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-70');
+        }
+      }
     }
 
     async function saveAllM2Renamed() {
@@ -3443,62 +4144,289 @@
         showToast('មិនមានឯកសារសម្រាប់រក្សាទុកទេ!', 'error');
         return;
       }
+      updateSelectedM2FromForm();
       await saveM2Items(m2Queue);
     }
 
     async function saveM2Items(items) {
+      if (!items || !items.length) return;
       const syncToM1 = !!document.getElementById('m2-sync-m1')?.checked;
+      const autoTelegram = !!document.getElementById('m2-auto-telegram')?.checked;
 
-      if (m2OutputDirHandle) {
-        for (const item of items) {
-          const handle = await m2OutputDirHandle.getFileHandle(item.newName, { create: true });
-          const writable = await handle.createWritable();
-          await writable.write(await item.file.arrayBuffer());
-          await writable.close();
+      // ធ្វើបច្ចុប្បន្នភាពឈ្មោះឯកសារថ្មីចុងក្រោយមុនពេលរក្សាទុក និងផ្ញើទៅ Telegram
+      items.forEach(item => {
+        item.newName = buildSafe255Filename(m2DocType, item.date, item.depts, item.letterNo, item.subject, item.ext);
+      });
+
+      try {
+        if (m2OutputDirHandle) {
+          for (const item of items) {
+            const handle = await m2OutputDirHandle.getFileHandle(item.newName, { create: true });
+            const writable = await handle.createWritable();
+            await writable.write(await item.file.arrayBuffer());
+            await writable.close();
+          }
+          showToast(`បានរក្សាទុក ${items.length} ឯកសារចូល Folder Rename រួចរាល់!`, 'success');
+        } else if (items.length === 1) {
+          const item = items[0];
+          const url = URL.createObjectURL(item.file);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = item.newName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast(`បានរក្សាទុកឯកសារ "${item.newName}" រួចរាល់!`, 'success');
+        } else if (window.JSZip) {
+          const zip = new JSZip();
+          for (const item of items) {
+            zip.file(item.newName, item.file);
+          }
+          const blob = await zip.generateAsync({ type: 'blob' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `AdminDoc_Renamed_${getTodayDDMMYYYY()}.zip`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast(`បានទាញយកឯកសារ ZIP (${items.length} ឯកសារ) រួចរាល់!`, 'success');
         }
-        showToast(`បានរក្សាទុក ${items.length} ឯកសារចូល Folder Rename រួចរាល់!`, 'success');
-      } else if (items.length === 1) {
-        const item = items[0];
-        const url = URL.createObjectURL(item.file);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = item.newName;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast(`បានទាញយកឯកសារ "${item.newName}" រួចរាល់!`, 'success');
-      } else if (window.JSZip) {
-        const zip = new JSZip();
-        for (const item of items) {
-          zip.file(item.newName, item.file);
-        }
-        const blob = await zip.generateAsync({ type: 'blob' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `AdminDoc_Renamed_${getTodayDDMMYYYY()}.zip`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast(`បានទាញយកឯកសារ ZIP (${items.length} ឯកសារ) រួចរាល់!`, 'success');
+      } catch (err) {
+        showToast('រក្សាទុកលើឧបករណ៍មានបញ្ហា៖ ' + (err.message || err) + ' — កំពុងបន្តផ្ញើទៅ Telegram...', 'info');
       }
 
       if (syncToM1) {
-        let updatedCount = 0;
-        let createdCount = 0;
-        items.forEach(item => {
-          const res = syncM2ItemToTrackingAsDone(item);
-          if (res.action === 'updated') updatedCount += res.count;
-          else if (res.action === 'created') createdCount += res.count;
-        });
+        items.forEach(item => syncM2ItemToTrackingAsDone(item));
         saveTrackingRecords();
         renderTrackingList();
         renderM2Queue();
-        if (updatedCount || createdCount) {
-          showToast(
-            `Module 1៖ បានប្តូរ «រួចរាល់» ${updatedCount} ឯកសារលេខដូចគ្នា និងបន្ថែមថ្មី ${createdCount} ឯកសារជា «រួចរាល់»!`,
-            'success'
-          );
+      }
+
+      if (autoTelegram) {
+        await sendM2TelegramNotification(items);
+      }
+    }
+
+    function escapeTelegramHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatTelegramStatusBadge(action, status) {
+      if (action === 'delete') return '🗑️ បានលុប';
+      if (status === 'រួចរាល់' || action === 'complete') return '🟢 រួចរាល់';
+      if (status === 'នៅ F14') return '🩷 នៅ F14';
+      return '🔵 នៅ F13';
+    }
+
+    // បំប្លែងទម្រង់សារ Telegram តាម Template (កូដ {filename} ដាក់ក្នុង <code> ដើម្បី Click-to-Copy លើ Telegram)
+    function renderTelegramTemplateHtml(templateStr, data, asPlainText = false) {
+      const tpl = String(templateStr || DEFAULT_TG_TEMPLATE).trim() || DEFAULT_TG_TEMPLATE;
+      const safeVal = (v) => asPlainText ? String(v ?? '') : escapeTelegramHtml(v);
+      const wrapCopyCode = (v) => {
+        const txt = String(v ?? '').trim();
+        if (!txt) return '—';
+        return asPlainText ? `\`${txt}\`` : `<code>${escapeTelegramHtml(txt)}</code>`;
+      };
+      const wrapBold = (v) => {
+        const txt = String(v ?? '').trim();
+        if (!txt) return '—';
+        return asPlainText ? txt : `<b>${escapeTelegramHtml(txt)}</b>`;
+      };
+
+      const tokens = {
+        '{date}': safeVal(data.date || getTodayDDMMYYYY()),
+        '{time}': safeVal(data.time || getCurrentTimeHHMM()),
+        '{dept}': safeVal(data.dept || '—'),
+        '{letterNo}': safeVal(data.letterNo || '—'),
+        '{status}': wrapBold(data.status || '🔵 នៅ F13'),
+        '{subject}': safeVal(data.subject || '—'),
+        '{subjectEn}': safeVal(data.subjectEn || '—'),
+        '{filename}': wrapCopyCode(data.filename || '—')
+      };
+
+      let out = asPlainText ? tpl : escapeTelegramHtml(tpl);
+      Object.entries(tokens).forEach(([k, val]) => {
+        out = out.split(k).join(val);
+      });
+      return out;
+    }
+
+    function insertTgTemplateToken(token) {
+      const ta = document.getElementById('cfg-tg-template');
+      if (!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const before = ta.value.slice(0, start);
+      const after = ta.value.slice(end);
+      const needsSpace = before.length > 0 && !/[\s\n]$/.test(before);
+      const insertStr = (needsSpace ? ' ' : '') + token;
+      ta.value = before + insertStr + after;
+      const pos = start + insertStr.length;
+      ta.focus();
+      ta.setSelectionRange(pos, pos);
+      updateTgTemplatePreview();
+    }
+
+    function applyTgTemplatePreset(preset) {
+      const ta = document.getElementById('cfg-tg-template');
+      if (!ta) return;
+      ta.value = preset === 'detailed' ? DETAILED_TG_TEMPLATE : DEFAULT_TG_TEMPLATE;
+      updateTgTemplatePreview();
+    }
+
+    function updateTgTemplatePreview() {
+      const ta = document.getElementById('cfg-tg-template');
+      const prev = document.getElementById('cfg-tg-preview');
+      if (!prev) return;
+      const tpl = (ta?.value || appConfig.tgTemplate || DEFAULT_TG_TEMPLATE).trim() || DEFAULT_TG_TEMPLATE;
+      const sample = {
+        date: getTodayDDMMYYYY(),
+        time: getCurrentTimeHHMM(),
+        dept: 'D2, D1',
+        letterNo: '1425',
+        status: '🔵 នៅ F13',
+        subject: 'សំណើសុំគោលការណ៍អនុម័តផែនការបណ្តុះបណ្តាលមន្ត្រីរដ្ឋបាល',
+        subjectEn: 'Request for approval of administrative officer training plan',
+        filename: `${getTodayDDMMYYYY()}_D2_D1_1425_សំណើសុំគោលការណ៍អនុម័ត.pdf`
+      };
+      const html = renderTelegramTemplateHtml(tpl, sample, false)
+        .replace(
+          /<code>/g,
+          '<code onclick="copyText(this.textContent, \'បានចម្លងកូដ File Name!\')" title="ចុច ១ ដងដើម្បីចម្លង" class="cursor-pointer inline-block px-2 py-0.5 rounded-lg bg-mg-purpleSoft/80 hover:bg-mg-purple hover:text-white text-mg-purple text-[11px] font-bold transition">'
+        );
+      prev.innerHTML = html;
+    }
+
+    // បំប្លែងអក្សរពីប្រអប់កែសារផ្ទាល់ទៅ HTML Telegram ដោយធានាថាជួរកូដ File Name អាច Click-to-Copy បាន
+    function formatCustomTgTextToHtml(rawText) {
+      const normalized = String(rawText || '').replace(/\r\n/g, '\n').trim();
+      if (normalized.includes('`')) {
+        return escapeTelegramHtml(normalized).replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      }
+      const lines = normalized.split('\n');
+      if (lines.length === 3 && lines[2].trim()) {
+        lines[2] = `<code>${escapeTelegramHtml(lines[2].trim())}</code>`;
+        return `${escapeTelegramHtml(lines[0])}\n${escapeTelegramHtml(lines[1])}\n${lines[2]}`;
+      }
+      return escapeTelegramHtml(normalized);
+    }
+
+    function openTgQuickEditForM2() {
+      const item = m2Queue.find(x => x.id === m2SelectedId);
+      if (!item) {
+        showToast('សូមជ្រើសឯកសារ PDF ឬរូបភាពជាមុនសិន!', 'error');
+        return;
+      }
+      updateSelectedM2FromForm();
+      const plainMsg = renderTelegramTemplateHtml(appConfig.tgTemplate, {
+        date: item.date || getTodayDDMMYYYY(),
+        time: getCurrentTimeHHMM(),
+        dept: (item.depts || []).join(', ') || '—',
+        letterNo: item.letterNo || '',
+        status: formatTelegramStatusBadge('complete', 'រួចរាល់'),
+        subject: item.subject || item.origName || '—',
+        subjectEn: item.subjectEn || '—',
+        filename: item.newName || item.origName || '—'
+      }, true);
+
+      tgQuickEditContext = { type: 'm2', item };
+      const ta = document.getElementById('tg-quick-edit-text');
+      const info = document.getElementById('tg-quick-edit-file-info');
+      if (ta) ta.value = plainMsg;
+      if (info) info.textContent = `📎 ភ្ជាប់ឯកសារ៖ ${item.newName || item.origName}`;
+      document.getElementById('tg-quick-edit-modal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => ta?.focus(), 80);
+    }
+
+    function closeTgQuickEditModal() {
+      document.getElementById('tg-quick-edit-modal')?.classList.add('hidden');
+      tgQuickEditContext = null;
+    }
+
+    async function confirmSendTgQuickEdit() {
+      if (!tgQuickEditContext) return;
+      const customText = (document.getElementById('tg-quick-edit-text')?.value || '').trim();
+      if (!customText) {
+        showToast('សូមបញ្ចូលខ្លឹមសារសារ Telegram!', 'error');
+        return;
+      }
+      if (!(appConfig.tgToken && appConfig.tgChat)) {
+        showToast('សូមបញ្ចូល Telegram Bot Token និង Chat ID ក្នុង Module 3 ជាមុនសិន!', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('tg-quick-edit-send-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-70');
+      }
+      try {
+        const { item } = tgQuickEditContext;
+        const res = await sendTelegramMessageOrDocument({
+          htmlText: formatCustomTgTextToHtml(customText),
+          file: item?.file || null,
+          filename: item?.newName || item?.origName || 'document.pdf'
+        });
+        if (res.ok && item) {
+          item.tgSent = true;
+          item.tgSentFile = !!res.attachedFile;
+          renderM2Queue();
+        }
+        closeTgQuickEditModal();
+        showToast(
+          res.attachedFile
+            ? '✈ បានផ្ញើសារដែលបានកែសម្រួល + ឯកសារ PDF ទៅ Telegram រួចរាល់!'
+            : '✈ បានផ្ញើសារដែលបានកែសម្រួលទៅ Telegram រួចរាល់!',
+          'success'
+        );
+      } catch (err) {
+        showToast('មិនអាចផ្ញើសារទៅ Telegram បានទេ៖ ' + (err.message || err), 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-70');
         }
       }
+    }
+
+    // បង្កើតសារ Telegram ពីទម្រង់ដែលអ្នកប្រើប្រាស់បានកែសម្រួល
+    function buildM1TelegramHtml(action, rec, options = {}) {
+      return renderTelegramTemplateHtml(appConfig.tgTemplate, {
+        date: rec.date || getTodayDDMMYYYY(),
+        time: rec.createdAt || getCurrentTimeHHMM(),
+        dept: (rec.depts || []).join(', ') || '—',
+        letterNo: rec.letterNo || '',
+        status: formatTelegramStatusBadge(action, rec.status || 'នៅ F13'),
+        subject: rec.subject || '—',
+        subjectEn: rec.subjectEn || '—',
+        filename: rec.filename || '—'
+      });
+    }
+
+    function buildM2TelegramHtml(items) {
+      const formatOne = (it) => renderTelegramTemplateHtml(appConfig.tgTemplate, {
+        date: it.date || getTodayDDMMYYYY(),
+        time: getCurrentTimeHHMM(),
+        dept: (it.depts || []).join(', ') || '—',
+        letterNo: it.letterNo || '',
+        status: formatTelegramStatusBadge('complete', 'រួចរាល់'),
+        subject: it.subject || it.origName || '—',
+        subjectEn: it.subjectEn || '—',
+        filename: it.newName || it.origName || '—'
+      });
+
+      if (items.length === 1) {
+        return formatOne(items[0]);
+      }
+
+      return items.map((it, idx) => `<b>${idx + 1}.</b> ${formatOne(it)}`).join('\n\n');
     }
 
     /* ==================== SECTION 8: UNIFIED OCR & WEBHOOK ENGINES ==================== */
@@ -3541,7 +4469,7 @@
           parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
         }
       });
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(appConfig.geminiKey || '')}`, {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(appConfig.geminiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts }] })
@@ -3591,38 +4519,74 @@
       return await callTesseractOCR(imageDataUrls, onProgress);
     }
 
-    async function sendTrackingWebhookPayload(rec) {
+    async function sendTrackingWebhookPayload(rec, options = {}) {
       const hasTg = !!(appConfig.tgToken && appConfig.tgChat);
       const hasSheets = !!appConfig.sheetsUrl;
+      const silentMissing = !!options.silentMissing;
       if (!hasTg && !hasSheets) {
-        showToast('សូមបញ្ចូល Telegram ឬ Google Sheets URL ក្នុង Module 3 ជាមុនសិន', 'info');
-        return;
+        if (!silentMissing) {
+          showToast('សូមបញ្ចូល Telegram ឬ Google Sheets URL ក្នុង Module 3 ជាមុនសិន', 'info');
+        }
+        return false;
       }
 
+      const action = options.action || 'update';
+      let tgOk = false;
+      let tgAttachedFile = false;
       if (hasTg) {
-        const enLine = rec.subjectEn ? `\n• English: ${rec.subjectEn}` : '';
-        const msg = `📄 *AdminDoc AI — បច្ចុប្បន្នភាពឯកសារ*\n• ស្ថានភាព: *${rec.status}*\n• នាយកដ្ឋាន: ${(rec.depts || []).join(', ')}\n• លេខលិខិត: ${rec.letterNo || 'គ្មាន'}\n• សង្ខេប: ${getRecordSummary(rec)}\n• កម្មវត្ថុ: ${rec.subject}${enLine}\n• កូដ: \`${rec.filename}\``;
+        const msg = buildM1TelegramHtml(action, rec, options);
+        const attached = options.fileObj || m1RecordFiles.get(rec.id) || null;
         try {
-          await fetch(`https://api.telegram.org/bot${encodeURIComponent(appConfig.tgToken)}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: appConfig.tgChat, text: msg, parse_mode: 'Markdown' })
+          const res = await sendTelegramMessageOrDocument({
+            htmlText: msg,
+            file: action === 'delete' ? null : (attached?.file || null),
+            filename: attached?.filename || `${rec.filename || 'document'}.pdf`
           });
-        } catch (e) {}
+          tgOk = res.ok;
+          tgAttachedFile = res.attachedFile;
+        } catch (e) {
+          if (!silentMissing) showToast('មិនអាចផ្ញើសារ/PDF ទៅ Telegram បានទេ៖ ' + (e.message || e), 'error');
+        }
       }
 
-      if (hasSheets) {
+      if (hasSheets && options.syncSheets !== false) {
         try {
           await fetch(appConfig.sheetsUrl, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...rec, summary: getRecordSummary(rec) })
+            body: JSON.stringify({ ...rec, action, prevStatus: options.prevStatus || '' })
           });
         } catch (e) {}
       }
 
-      showToast('បានបញ្ជូនទិន្នន័យទៅ Webhook រួចរាល់!', 'success');
+      if (tgOk) {
+        showToast(
+          tgAttachedFile
+            ? '✈ បាន Auto ផ្ញើសារ + ឯកសារ PDF ទៅ Telegram រួចរាល់!'
+            : '✈ បាន Auto ផ្ញើសារជូនដំណឹងទៅ Telegram រួចរាល់!',
+          'success'
+        );
+      } else if (hasSheets && !hasTg && !silentMissing) {
+        showToast('បានបញ្ជូនទិន្នន័យទៅ Google Sheets រួចរាល់!', 'success');
+      }
+      return tgOk;
+    }
+
+    async function autoNotifyTelegram(action, rec, meta = {}) {
+      if (appConfig.autoTelegram === false) return;
+      const hasTg = !!(appConfig.tgToken && appConfig.tgChat);
+      if (!hasTg) {
+        if (!tgMissingWarned) {
+          tgMissingWarned = true;
+          showToast('បញ្ចូល Telegram Bot Token & Chat ID ក្នុង Module 3 ដើម្បី Auto ផ្ញើសាររាល់ការធ្វើបច្ចុប្បន្នភាព!', 'info');
+        }
+        if (meta.syncSheets && appConfig.sheetsUrl) {
+          await sendTrackingWebhookPayload(rec, { ...meta, action, silentMissing: true });
+        }
+        return;
+      }
+      await sendTrackingWebhookPayload(rec, { ...meta, action, silentMissing: true });
     }
 
     async function testWebhookConnection() {
@@ -3630,11 +4594,10 @@
       await sendTrackingWebhookPayload({
         date: getTodayDDMMYYYY(),
         depts: ['D1'],
-        letterNo: 'TEST',
+        letterNo: '1425',
         status: 'នៅ F13',
-        summary: 'សាកល្បងតភ្ជាប់ Webhook',
-        subject: 'សាកល្បងការតភ្ជាប់ Webhook ពីប្រព័ន្ធ AdminDoc AI',
-        filename: `${getTodayDDMMYYYY()}_D1_TEST`
+        subject: 'សាកល្បងការតភ្ជាប់សារ Telegram ៣ បន្ទាត់ពី AdminDoc AI',
+        filename: `${getTodayDDMMYYYY()}_D1_1425_សាកល្បងការតភ្ជាប់_AdminDoc_AI.pdf`
       });
     }
 
@@ -3672,6 +4635,7 @@
         setM1FormStatus('នៅ F13');
         updateM1FilenamePreview();
         bindInteractiveCanvas();
+        bindM2InteractiveCanvases();
         renderTrackingList();
         initAiAssistant();
         if (window.lucide) lucide.createIcons();
@@ -3706,7 +4670,7 @@
       appendAiMessage(
         'ai',
         `<p class="font-bold text-mg-ink mb-1">សួស្តី! ខ្ញុំជាជំនួយការ AdminDoc AI 🤖</p>
-         <p class="text-rh-muted leading-relaxed">ខ្ញុំអាចជួយអ្នកសង្ខេបស្ថានភាព ៣ ការិយាល័យ, សង្ខេបកម្មវត្ថុ, ស្វែងរកឯកសារ, បញ្ជូនឯកសារឆ្លងការិយាល័យ, បន្ថែមឯកសារថ្មី ឬជួយព្រាងកម្មវត្ថុផ្លូវការ។</p>
+         <p class="text-rh-muted leading-relaxed">ខ្ញុំអាចជួយអ្នកសង្ខេបស្ថានភាព ៣ ការិយាល័យ, បកប្រែកម្មវត្ថុជា English, ស្វែងរកឯកសារ, បញ្ជូនឯកសារឆ្លងការិយាល័យ, បន្ថែមឯកសារថ្មី ឬជួយព្រាងកម្មវត្ថុផ្លូវការ។</p>
          <div class="mt-2 p-2 rounded-xl bg-mg-purpleSoft/60 text-[10.5px] text-mg-purple font-semibold">
            💡 ឧទាហរណ៍៖ «បញ្ជូន 1425 ទៅ 14F» ឬ «បន្ថែម IA 1505 សំណើសុំទិញម៉ាស៊ីនស្គេន»
          </div>`
@@ -3812,13 +4776,8 @@
       const subject = decodeURIComponent(encodedSubject);
       switchModule('tracking');
       const sEl = document.getElementById('m1-subject');
-      const sumEl = document.getElementById('m1-summary');
       const lEl = document.getElementById('m1-letter-no');
       if (sEl) sEl.value = subject;
-      if (sumEl) {
-        sumEl.value = summarizeSubjectSmart(subject);
-        m1SummaryManual = false;
-      }
       if (lEl && letterNo) lEl.value = letterNo;
       if (dept && DEPARTMENTS.includes(dept)) {
         m1SelectedDepts = [dept];
@@ -3835,7 +4794,6 @@
       const typing = appendAiTypingIndicator();
 
       try {
-        // Handle English translation requests directly (async)
         const lowerQ = query.trim().toLowerCase();
         if (lowerQ.includes('បកប្រែ') || lowerQ.includes('translate') || lowerQ.includes('english')) {
           const numMatch = query.match(/([0-9]{2,6})/);
@@ -3942,7 +4900,6 @@
       const listDone = trackingRecords.filter(r => r.status === 'រួចរាល់');
       const pct = total ? Math.round((listDone.length / total) * 100) : 0;
 
-      // Intent 1: Export CSV
       if (lower.includes('csv') || lower.includes('នាំចេញ')) {
         exportTrackingCSV();
         return {
@@ -3951,7 +4908,6 @@
         };
       }
 
-      // Intent 2: Move document status by letter number (e.g., "បញ្ជូន 1425 ទៅ 14F" or "អនុម័ត 1419")
       const moveMatch = q.match(/(?:បញ្ជូន|រុញ|ប្តូរ|អនុម័ត|រួចរាល់|move)\s*(?:លេខ\s*)?([0-9]{2,6})/i);
       if (moveMatch) {
         const num = moveMatch[1];
@@ -3977,7 +4933,6 @@
         };
       }
 
-      // Intent 3: Quick add document (e.g., "បន្ថែម IA 1505 សំណើសុំទិញកុំព្យូទ័រ")
       if (lower.startsWith('បន្ថែម') || lower.startsWith('add ')) {
         const rest = q.replace(/^(?:បន្ថែម(?:ឯកសារ)?|add)\s*/i, '').trim();
         if (rest.length >= 4) {
@@ -3999,7 +4954,6 @@
             letterNo,
             status: 'នៅ F13',
             subject,
-            summary: summarizeSubjectSmart(subject),
             filename: buildUnlimitedTrackingFilename(dateStr, finalDepts, letterNo, subject)
           };
           trackingRecords.unshift(rec);
@@ -4007,6 +4961,7 @@
           isoSpotlightId = rec.id;
           switchModule('tracking');
           renderTrackingList();
+          autoNotifyTelegram('create', rec, { syncSheets: true });
           return {
             handled: true,
             html: `<p class="font-bold text-rh-greenDark">✓ បានបន្ថែមឯកសារថ្មីចូលការិយាល័យ 13F រួចរាល់!</p>
@@ -4020,7 +4975,6 @@
         }
       }
 
-      // Intent 4: Draft formal Khmer subject
       if (lower.includes('ព្រាង') || lower.includes('draft') || lower.includes('សំណើ')) {
         const topic = q.replace(/(?:ជួយ)?ព្រាង(?:កម្មវត្ថុ)?/gi, '').trim();
         const draftText = topic && topic.length > 5
@@ -4037,38 +4991,6 @@
         };
       }
 
-      // Intent 5: Summarize all document subjects
-      if (lower.includes('សង្ខេបកម្មវត្ថុ') || lower.includes('summarize subject')) {
-        if (!trackingRecords.length) {
-          return { handled: true, html: '<p class="text-rh-muted">មិនទាន់មានឯកសារសម្រាប់សង្ខេបកម្មវត្ថុទេ។</p>' };
-        }
-        const renderGroup = (title, colorCls, items) => {
-          if (!items.length) return '';
-          return `
-            <div class="mt-2">
-              <p class="text-[10.5px] font-bold ${colorCls} mb-1">${title} (${items.length})</p>
-              <ul class="space-y-1 text-[11px]">
-                ${items.map(r => `<li class="p-1.5 rounded-lg bg-rh-bg border border-rh-border"><b>[${escapeHtml((r.depts || []).join(','))}${r.letterNo ? ' #' + escapeHtml(r.letterNo) : ''}]</b> ${escapeHtml(getRecordSummary(r))}</li>`).join('')}
-              </ul>
-            </div>
-          `;
-        };
-        const plainReport = trackingRecords.map(r => `• [${r.status}] ${(r.depts || []).join(',')} ${r.letterNo ? '#' + r.letterNo : ''}: ${getRecordSummary(r)}`).join('\n');
-        return {
-          handled: true,
-          html: `
-            <p class="font-bold text-mg-purple">📝 សង្ខេបកម្មវត្ថុឯកសារទាំងអស់ (${total})</p>
-            ${renderGroup('① ការិយាល័យ 13F', 'text-mg-blue', listF13)}
-            ${renderGroup('② ការិយាល័យ 14F', 'text-mg-pink', listF14)}
-            ${renderGroup('③ អគ្គលេខាធិការ (រួចរាល់)', 'text-rh-greenDark', listDone)}
-          `,
-          actions: [
-            { label: '📋 ចម្លងសង្ខេបទាំងអស់', onclick: `copyText(decodeURIComponent('${encodeURIComponent(plainReport)}'), 'បានចម្លងបញ្ជីសង្ខេបកម្មវត្ថុ!')`, cls: 'bg-mg-purple text-white hover:opacity-90' }
-          ]
-        };
-      }
-
-      // Intent 6: Summary / Statistics
       if (lower.includes('សង្ខេប') || lower.includes('ស្ថានភាព') || lower.includes('របាយការណ៍') || lower.includes('summary') || lower.includes('សរុប')) {
         return {
           handled: true,
@@ -4090,10 +5012,9 @@
         };
       }
 
-      // Intent 7: List by office (13F / 14F / Done)
       if (lower.includes('13f') || lower.includes('f13')) {
         const itemsHtml = listF13.length
-          ? listF13.slice(0, 5).map(r => `<li class="py-1 border-b border-rh-border/60 last:border-0"><b>${escapeHtml(r.letterNo ? '#' + r.letterNo : '•')}</b> [${escapeHtml((r.depts || []).join(','))}] ${escapeHtml(getRecordSummary(r))}</li>`).join('')
+          ? listF13.slice(0, 5).map(r => `<li class="py-1 border-b border-rh-border/60 last:border-0"><b>${escapeHtml(r.letterNo ? '#' + r.letterNo : '•')}</b> [${escapeHtml((r.depts || []).join(','))}] ${escapeHtml(r.subject)}</li>`).join('')
           : '<li class="text-rh-muted">មិនមានឯកសារនៅការិយាល័យ 13F ទេ</li>';
         return {
           handled: true,
@@ -4104,7 +5025,7 @@
 
       if (lower.includes('14f') || lower.includes('f14')) {
         const itemsHtml = listF14.length
-          ? listF14.slice(0, 5).map(r => `<li class="py-1 border-b border-rh-border/60 last:border-0"><b>${escapeHtml(r.letterNo ? '#' + r.letterNo : '•')}</b> [${escapeHtml((r.depts || []).join(','))}] ${escapeHtml(getRecordSummary(r))}</li>`).join('')
+          ? listF14.slice(0, 5).map(r => `<li class="py-1 border-b border-rh-border/60 last:border-0"><b>${escapeHtml(r.letterNo ? '#' + r.letterNo : '•')}</b> [${escapeHtml((r.depts || []).join(','))}] ${escapeHtml(r.subject)}</li>`).join('')
           : '<li class="text-rh-muted">មិនមានឯកសារនៅការិយាល័យ 14F ទេ</li>';
         return {
           handled: true,
@@ -4115,7 +5036,7 @@
 
       if (lower.includes('អគ្គលេខា') || lower.includes('រួចរាល់')) {
         const itemsHtml = listDone.length
-          ? listDone.slice(0, 5).map(r => `<li class="py-1 border-b border-rh-border/60 last:border-0"><b>${escapeHtml(r.letterNo ? '#' + r.letterNo : '✓')}</b> [${escapeHtml((r.depts || []).join(','))}] ${escapeHtml(getRecordSummary(r))}</li>`).join('')
+          ? listDone.slice(0, 5).map(r => `<li class="py-1 border-b border-rh-border/60 last:border-0"><b>${escapeHtml(r.letterNo ? '#' + r.letterNo : '✓')}</b> [${escapeHtml((r.depts || []).join(','))}] ${escapeHtml(r.subject)}</li>`).join('')
           : '<li class="text-rh-muted">មិនទាន់មានឯកសារអនុម័តរួចរាល់ទេ</li>';
         return {
           handled: true,
@@ -4124,9 +5045,8 @@
         };
       }
 
-      // Intent 8: Search matching records by keyword or department
       const matched = trackingRecords.filter(r => {
-        const hay = `${r.subject} ${getRecordSummary(r)} ${r.letterNo} ${(r.depts || []).join(' ')} ${r.status}`.toLowerCase();
+        const hay = `${r.subject} ${r.letterNo} ${(r.depts || []).join(' ')} ${r.status}`.toLowerCase();
         return hay.includes(lower);
       });
       if (matched.length > 0 && lower.length >= 2) {
@@ -4136,7 +5056,7 @@
               <span class="text-mg-purple">${escapeHtml((r.depts || []).join(', '))} ${r.letterNo ? '• #' + escapeHtml(r.letterNo) : ''}</span>
               <span class="text-mg-blue">${escapeHtml(r.status)}</span>
             </div>
-            <p class="text-[11px] font-semibold text-mg-ink mt-0.5">${escapeHtml(getRecordSummary(r))}</p>
+            <p class="text-[11px] font-semibold text-mg-ink mt-0.5">${escapeHtml(r.subject)}</p>
           </div>
         `).join('');
         return {
@@ -4146,13 +5066,12 @@
         };
       }
 
-      // Default fallback (if no Gemini Key)
       return {
         handled: false,
         html: `<p class="font-bold text-mg-ink mb-1">ខ្ញុំអាចជួយការងារទាំងនេះបានភ្លាមៗ៖</p>
                <ul class="text-[11px] text-rh-muted space-y-1 list-disc pl-4">
                  <li><b>សង្ខេបស្ថានភាពឯកសារ</b> (13F / 14F / អគ្គលេខាធិការ)</li>
-                 <li><b>សង្ខេបកម្មវត្ថុទាំងអស់</b></li>
+                 <li><b>បកប្រែកម្មវត្ថុទាំងអស់ជា English</b></li>
                  <li><b>បញ្ជូន 1425 ទៅ 14F</b> ឬ <b>អនុម័ត 1419</b></li>
                  <li><b>បន្ថែម IA 1505 សំណើសុំ...</b> ដើម្បីបង្កើតឯកសារថ្មី</li>
                  <li><b>ព្រាងកម្មវត្ថុ...</b> ដើម្បីបំពេញចូលទម្រង់ M1 ស្វ័យប្រវត្តិ</li>
@@ -4170,7 +5089,6 @@
         dept: (r.depts || []).join(','),
         no: r.letterNo || '',
         status: r.status,
-        summary: getRecordSummary(r),
         subject: r.subject
       }));
       const systemPrompt = `អ្នកជាជំនួយការ AI រដ្ឋបាលកម្ពុជាឈ្មោះ AdminDoc AI។ សូមឆ្លើយជាភាសាខ្មែរឱ្យខ្លី ច្បាស់ និងមានប្រយោជន៍។ ទិន្នន័យឯកសារបច្ចុប្បន្នក្នុងប្រព័ន្ធ ៣ ការិយាល័យ (13F -> 14F -> អគ្គលេខាធិការ)៖ ${JSON.stringify(compactDocs)}`;
