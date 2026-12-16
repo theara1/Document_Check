@@ -3315,6 +3315,9 @@
     // =========================================================================
     // TAB 3: RULES, DEPARTMENTS & SETTINGS BACKUP
     // =========================================================================
+    let editingExtractRuleId = null;
+    let editingReplaceRuleId = null;
+
     function saveGeminiKey(silent = false) {
       state.geminiApiKey = document.getElementById('setting-gemini-key').value.trim();
       saveState();
@@ -3324,26 +3327,60 @@
     function renderRulesUI() {
       const exList = document.getElementById('extract-rules-list');
       if (exList) {
-        exList.innerHTML = state.extractRules.map(r => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--tile-bg)] text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleExtractRule('${r.id}')" class="accent-[#1545EB]" />
-              <span class="truncate">ចន្លោះ <b>«${escapeHtml(r.start)}»</b> → <b>«${escapeHtml(r.end || 'ចុងឃ្លា')}»</b></span>
-            </div>
-            <button onclick="deleteExtractRule('${r.id}')" class="text-red-600 font-bold px-2">&times;</button>
-          </div>`).join('');
+        exList.innerHTML = state.extractRules.map(r => {
+          if (editingExtractRuleId === r.id) {
+            return `
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 p-2 rounded-xl bg-[var(--card-bg)] border border-[#1545EB] text-xs shadow-xs">
+                <input id="edit-ex-start-${r.id}" type="text" value="${escapeHtml(r.start)}" onkeydown="handleRuleEditKey(event, 'extract', '${r.id}')" placeholder="ពាក្យចាប់ផ្តើម" class="flex-1 min-w-[90px] rounded-lg bg-[var(--tile-bg)] border border-[var(--rule-color)] focus:border-[#1545EB] px-2.5 py-1.5 text-xs outline-none" />
+                <span class="text-[var(--text-muted)] font-bold">→</span>
+                <input id="edit-ex-end-${r.id}" type="text" value="${escapeHtml(r.end || '')}" onkeydown="handleRuleEditKey(event, 'extract', '${r.id}')" placeholder="ពាក្យបញ្ចប់ (ទំនេរ=ចុងឃ្លា)" class="flex-1 min-w-[90px] rounded-lg bg-[var(--tile-bg)] border border-[var(--rule-color)] focus:border-[#1545EB] px-2.5 py-1.5 text-xs outline-none" />
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="saveExtractRuleEdit('${r.id}')" class="px-2.5 py-1.5 rounded-lg ed-btn-primary text-[11px]">រក្សាទុក</button>
+                  <button type="button" onclick="cancelExtractRuleEdit()" class="px-2 py-1.5 rounded-lg border border-[var(--rule-color)] text-[11px] font-bold hover:opacity-80">បោះបង់</button>
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--tile-bg)] hover:ring-1 hover:ring-[#1545EB]/50 transition text-xs">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleExtractRule('${r.id}')" class="accent-[#1545EB] shrink-0 cursor-pointer" />
+                <span onclick="startEditExtractRule('${r.id}')" title="ចុចដើម្បីកែសម្រួល" class="truncate flex-1 cursor-pointer hover:text-[#1545EB] transition">ចន្លោះ <b>«${escapeHtml(r.start)}»</b> → <b>«${escapeHtml(r.end || 'ចុងឃ្លា')}»</b></span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="startEditExtractRule('${r.id}')" title="កែសម្រួល" class="p-1 rounded-lg text-[var(--text-muted)] hover:text-[#1545EB] hover:bg-[var(--card-bg)] transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="deleteExtractRule('${r.id}')" title="លុប" class="text-red-600 font-bold px-1.5 hover:bg-red-500/10 rounded-lg">&times;</button>
+              </div>
+            </div>`;
+        }).join('');
       }
 
       const rpList = document.getElementById('replace-rules-list');
       if (rpList) {
-        rpList.innerHTML = state.replaceRules.map(r => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--tile-bg)] text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleReplaceRule('${r.id}')" class="accent-[#1545EB]" />
-              <span class="truncate"><b>«${escapeHtml(r.from)}»</b> → <b>«${escapeHtml(r.to || 'លុបចោល')}»</b></span>
-            </div>
-            <button onclick="deleteReplaceRule('${r.id}')" class="text-red-600 font-bold px-2">&times;</button>
-          </div>`).join('');
+        rpList.innerHTML = state.replaceRules.map(r => {
+          if (editingReplaceRuleId === r.id) {
+            return `
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 p-2 rounded-xl bg-[var(--card-bg)] border border-[#1545EB] text-xs shadow-xs">
+                <input id="edit-rp-from-${r.id}" type="text" value="${escapeHtml(r.from)}" onkeydown="handleRuleEditKey(event, 'replace', '${r.id}')" placeholder="ពាក្យដើម" class="flex-1 min-w-[90px] rounded-lg bg-[var(--tile-bg)] border border-[var(--rule-color)] focus:border-[#1545EB] px-2.5 py-1.5 text-xs outline-none" />
+                <span class="text-[var(--text-muted)] font-bold">→</span>
+                <input id="edit-rp-to-${r.id}" type="text" value="${escapeHtml(r.to || '')}" onkeydown="handleRuleEditKey(event, 'replace', '${r.id}')" placeholder="ប្តូរទៅជា (ទំនេរ=លុប)" class="flex-1 min-w-[90px] rounded-lg bg-[var(--tile-bg)] border border-[var(--rule-color)] focus:border-[#1545EB] px-2.5 py-1.5 text-xs outline-none" />
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="saveReplaceRuleEdit('${r.id}')" class="px-2.5 py-1.5 rounded-lg ed-btn-primary text-[11px]">រក្សាទុក</button>
+                  <button type="button" onclick="cancelReplaceRuleEdit()" class="px-2 py-1.5 rounded-lg border border-[var(--rule-color)] text-[11px] font-bold hover:opacity-80">បោះបង់</button>
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--tile-bg)] hover:ring-1 hover:ring-[#1545EB]/50 transition text-xs">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleReplaceRule('${r.id}')" class="accent-[#1545EB] shrink-0 cursor-pointer" />
+                <span onclick="startEditReplaceRule('${r.id}')" title="ចុចដើម្បីកែសម្រួល" class="truncate flex-1 cursor-pointer hover:text-[#1545EB] transition"><b>«${escapeHtml(r.from)}»</b> → <b>«${escapeHtml(r.to || 'លុបចោល')}»</b></span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="startEditReplaceRule('${r.id}')" title="កែសម្រួល" class="p-1 rounded-lg text-[var(--text-muted)] hover:text-[#1545EB] hover:bg-[var(--card-bg)] transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="deleteReplaceRule('${r.id}')" title="លុប" class="text-red-600 font-bold px-1.5 hover:bg-red-500/10 rounded-lg">&times;</button>
+              </div>
+            </div>`;
+        }).join('');
       }
 
       const deptList = document.getElementById('dept-manager-list');
@@ -3354,6 +3391,83 @@
             <button onclick="removeDepartment('${escapeHtml(d)}')" class="text-red-600 hover:opacity-75 font-bold">&times;</button>
           </span>`).join('');
       }
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function handleRuleEditKey(e, kind, id) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (kind === 'replace') saveReplaceRuleEdit(id);
+        else saveExtractRuleEdit(id);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        if (kind === 'replace') cancelReplaceRuleEdit();
+        else cancelExtractRuleEdit();
+      }
+    }
+
+    function startEditExtractRule(id) {
+      editingExtractRuleId = id;
+      renderRulesUI();
+      setTimeout(() => {
+        const input = document.getElementById(`edit-ex-start-${id}`);
+        if (input) { input.focus(); input.select(); }
+      }, 0);
+    }
+
+    function cancelExtractRuleEdit() {
+      editingExtractRuleId = null;
+      renderRulesUI();
+    }
+
+    function saveExtractRuleEdit(id) {
+      const r = state.extractRules.find(x => x.id === id);
+      if (!r) return;
+      const start = (document.getElementById(`edit-ex-start-${id}`)?.value || '').trim();
+      const end = (document.getElementById(`edit-ex-end-${id}`)?.value || '').trim();
+      if (!start) {
+        showToast('សូមបញ្ចូលពាក្យចាប់ផ្តើម', '', 'warning');
+        return;
+      }
+      r.start = start;
+      r.end = end;
+      editingExtractRuleId = null;
+      saveState();
+      renderRulesUI();
+      showToast('បានកែសម្រួលលក្ខខណ្ឌចាប់យកកម្មវត្ថុ!');
+    }
+
+    function startEditReplaceRule(id) {
+      editingReplaceRuleId = id;
+      renderRulesUI();
+      setTimeout(() => {
+        const input = document.getElementById(`edit-rp-from-${id}`);
+        if (input) { input.focus(); input.select(); }
+      }, 0);
+    }
+
+    function cancelReplaceRuleEdit() {
+      editingReplaceRuleId = null;
+      renderRulesUI();
+    }
+
+    function saveReplaceRuleEdit(id) {
+      const r = state.replaceRules.find(x => x.id === id);
+      if (!r) return;
+      const from = (document.getElementById(`edit-rp-from-${id}`)?.value || '').trim();
+      const to = (document.getElementById(`edit-rp-to-${id}`)?.value || '').trim();
+      if (!from) {
+        showToast('សូមបញ្ចូលពាក្យដើម', '', 'warning');
+        return;
+      }
+      r.from = from;
+      r.to = to;
+      editingReplaceRuleId = null;
+      saveState();
+      renderRulesUI();
+      refreshBatchFilenamesFromRules();
+      showToast('បានកែសម្រួលលក្ខខណ្ឌប្តូរពាក្យ!', `«${from}» → «${to || 'លុបចោល'}»`);
     }
 
     function addExtractRule() {
@@ -3374,6 +3488,7 @@
     }
 
     function deleteExtractRule(id) {
+      if (editingExtractRuleId === id) editingExtractRuleId = null;
       state.extractRules = state.extractRules.filter(x => x.id !== id);
       saveState();
       renderRulesUI();
@@ -3399,22 +3514,11 @@
     }
 
     function deleteReplaceRule(id) {
+      if (editingReplaceRuleId === id) editingReplaceRuleId = null;
       state.replaceRules = state.replaceRules.filter(x => x.id !== id);
       saveState();
       renderRulesUI();
       refreshBatchFilenamesFromRules();
-    }
-
-    function toggleReplaceRule(id) {
-      const r = state.replaceRules.find(x => x.id === id);
-      if (r) r.active = !r.active;
-      saveState();
-    }
-
-    function deleteReplaceRule(id) {
-      state.replaceRules = state.replaceRules.filter(x => x.id !== id);
-      saveState();
-      renderRulesUI();
     }
 
     function addCustomDepartment() {
