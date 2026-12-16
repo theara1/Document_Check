@@ -818,8 +818,8 @@
               <!-- Full Subject -->
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-bold text-[var(--text-muted)]">កម្មវត្ថុពេញ (រក្សាទុកក្នុង Excel / Google Sheets)</label>
-                  <button onclick="reapplyRulesToInspector()" class="text-[11px] font-bold text-[#1545EB] hover:underline">អនុវត្តលក្ខខណ្ឌប្តូរពាក្យឡើងវិញ</button>
+                  <label class="text-xs font-bold text-[var(--text-muted)]">កម្មវត្ថុពេញ (រក្សាទុកដូចដើមក្នុង Excel / Google Sheets)</label>
+                  <button onclick="reapplyRulesToInspector()" class="text-[11px] font-bold text-[#1545EB] hover:underline">បង្កើតឈ្មោះ File តាមលក្ខខណ្ឌប្តូរពាក្យ</button>
                 </div>
                 <textarea id="ins-subject" rows="2" oninput="updateSelectedItemFromForm()" class="w-full rounded-xl bg-[var(--tile-bg)] border border-[var(--rule-color)] focus:border-[#1545EB] px-3.5 py-2 text-xs outline-none"></textarea>
               </div>
@@ -950,8 +950,8 @@
         <!-- Auto Replace Words -->
         <div class="ed-card p-5 space-y-4">
           <div>
-            <h3 class="text-base font-bold">២. លក្ខខណ្ឌប្តូរពាក្យស្វ័យប្រវត្តិក្នុងកម្មវត្ថុ</h3>
-            <p class="text-xs text-[var(--text-muted)]">ប្តូរពាក្យវែងៗទៅជាពាក្យខ្លី ឬលុបពាក្យមិនចាំបាច់ពេលបង្កើតឈ្មោះ File</p>
+            <h3 class="text-base font-bold">២. លក្ខខណ្ឌប្តូរពាក្យស្វ័យប្រវត្តិ (សម្រាប់តែឈ្មោះ File PDF)</h3>
+            <p class="text-xs text-[var(--text-muted)]">ប្តូរពាក្យវែងៗទៅជាពាក្យខ្លី ឬលុបពាក្យមិនចាំបាច់ <b>សម្រាប់តែឈ្មោះ File PDF ថ្មីប៉ុណ្ណោះ</b> (កម្មវត្ថុពេញក្នុង Excel / Google Sheets ពុំប្តូរទេ)</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="new-rp-from" type="text" placeholder="ពាក្យដើម (ឧ. សំណើសុំ)" class="sm:col-span-5 rounded-xl bg-[var(--tile-bg)] border border-[var(--rule-color)] px-3.5 py-2 text-xs outline-none" />
@@ -1842,7 +1842,8 @@
           const endIdx = sub.indexOf(r.end);
           if (endIdx !== -1) sub = sub.slice(0, endIdx);
         }
-        const cleaned = applyReplaceRules(sub);
+        // រក្សាកម្មវត្ថុពេញដូចដើម (ពុំប្តូរតាម replaceRules ឡើយ)
+        const cleaned = normalizeKhmerUnicode(sub).replace(/\s+/g, ' ').trim();
         if (cleaned.length >= 2) return cleaned;
       }
 
@@ -1852,7 +1853,7 @@
         .filter(Boolean)
         .slice(0, 3)
         .join(' ');
-      return applyReplaceRules(firstLines);
+      return normalizeKhmerUnicode(firstLines).replace(/\s+/g, ' ').trim();
     }
 
     function detectDocTypeFromFilename(filename) {
@@ -2071,9 +2072,11 @@
         const rawText = await performOcrOnDataUrl(targetDataUrl);
         m1RawOcrText = rawText;
 
+        // កម្មវត្ថុពេញរក្សាទុកដូចដើម មិនប្តូរតាមលក្ខខណ្ឌប្តូរពាក្យស្វ័យប្រវត្តិឡើយ
+        const cleanedRaw = normalizeKhmerUnicode(rawText).replace(/\s+/g, ' ').trim();
         const subject = useSelection
-          ? applyReplaceRules(rawText)
-          : (applyExtractRules(rawText) || applyReplaceRules(rawText));
+          ? cleanedRaw
+          : (applyExtractRules(rawText) || cleanedRaw);
 
         if (subject) {
           document.getElementById('m1-subject').value = subject;
@@ -2646,7 +2649,10 @@
       const datePart = sanitizeFilePart(item.date || getTodayDDMMYY());
       const deptPart = sanitizeFilePart((item.departments || []).join('+'));
       const docPart = item.docNo ? sanitizeFilePart(`C${item.docNo}`) : '';
-      const subjPart = sanitizeFilePart(item.subject || item.origName.replace(/\.pdf$/i, ''));
+      // អនុវត្តលក្ខខណ្ឌប្តូរពាក្យស្វ័យប្រវត្តិ សម្រាប់តែឈ្មោះ File PDF ប៉ុណ្ណោះ (ពុំប៉ះពាល់កម្មវត្ថុពេញទេ)
+      const rawSubj = item.subject || item.origName.replace(/\.pdf$/i, '');
+      const replacedSubj = applyReplaceRules(rawSubj) || rawSubj;
+      const subjPart = sanitizeFilePart(replacedSubj);
 
       const prefixParts = [datePart, deptPart, docPart].filter(Boolean);
       const prefix = prefixParts.join('_');
@@ -2898,18 +2904,28 @@
     function reapplyRulesToInspector() {
       const item = getSelectedBatchItem();
       if (!item) return;
-      item.subject = applyReplaceRules(item.subject);
+      // ពុំប្តូរ item.subject (កម្មវត្ថុពេញ) ឡើយ — បង្កើតតែឈ្មោះ File ថ្មីតាមលក្ខខណ្ឌប្តូរពាក្យ
       item.manualFilename = false;
       item.filename = computeBatchItemFilename(item);
       renderInspector();
       renderBatchQueueUI();
-      showToast('បានអនុវត្តលក្ខខណ្ឌប្តូរពាក្យ!');
+      showToast('បានបង្កើតឈ្មោះ File តាមលក្ខខណ្ឌប្តូរពាក្យ! (កម្មវត្ថុពេញរក្សាដូចដើម)');
     }
 
     function copySelectedFilename() {
       const item = getSelectedBatchItem();
-      if (!item) return;
+      if (!item || !item.filename) return;
       copyToClipboardSafe(item.filename);
+    }
+
+    function refreshBatchFilenamesFromRules() {
+      batchQueue.forEach(item => {
+        if (!item.manualFilename) {
+          item.filename = computeBatchItemFilename(item);
+        }
+      });
+      renderBatchQueueUI();
+      renderInspector();
     }
 
     // =========================================================================
@@ -3372,6 +3388,21 @@
       document.getElementById('new-rp-to').value = '';
       saveState();
       renderRulesUI();
+      refreshBatchFilenamesFromRules();
+    }
+
+    function toggleReplaceRule(id) {
+      const r = state.replaceRules.find(x => x.id === id);
+      if (r) r.active = !r.active;
+      saveState();
+      refreshBatchFilenamesFromRules();
+    }
+
+    function deleteReplaceRule(id) {
+      state.replaceRules = state.replaceRules.filter(x => x.id !== id);
+      saveState();
+      renderRulesUI();
+      refreshBatchFilenamesFromRules();
     }
 
     function toggleReplaceRule(id) {
