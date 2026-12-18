@@ -209,6 +209,33 @@
   </div>
 
   <!-- ========================================================================= -->
+  <!-- TELEGRAM SENDING LOADING OVERLAY                                          -->
+  <!-- ========================================================================= -->
+  <div id="tg-loading-overlay" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+    <div class="ed-card max-w-sm w-full p-6 shadow-2xl text-center space-y-4 border border-[#1545EB]/30">
+      <div class="relative w-16 h-16 mx-auto flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border-4 border-[#1545EB]/20 border-t-[#1545EB] animate-spin"></div>
+        <div class="w-11 h-11 rounded-full bg-[#1545EB] text-white flex items-center justify-center shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 translate-x-[-1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2L11 13"></path>
+            <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+          </svg>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <h3 id="tg-loading-title" class="text-sm font-bold text-[var(--text-main)]">កំពុងផ្ញើទៅ Telegram...</h3>
+        <p id="tg-loading-detail" class="text-xs text-[var(--text-muted)] break-all line-clamp-2">សូមរង់ចាំបន្តិច...</p>
+      </div>
+      <div id="tg-loading-progress-wrap" class="hidden space-y-1.5">
+        <div class="w-full h-2 rounded-full bg-[var(--tile-bg)] overflow-hidden">
+          <div id="tg-loading-progress-bar" class="h-full bg-[#1545EB] transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="tg-loading-progress-text" class="text-[11px] font-bold text-[#1545EB]">0 / 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
   <!-- CONFIRMATION MODAL (No native alert/confirm)                              -->
   <!-- ========================================================================= -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
@@ -2664,8 +2691,6 @@
       let prefix = '';
       if (item.type === 'PaySlip') {
         prefix = [datePart, 'PaySlip', deptPart, docNoPart].filter(Boolean).join('_');
-      } else if (item.type === 'ឯកសារចេញ') {
-        prefix = [datePart, 'Out', deptPart, docNoPart].filter(Boolean).join('_');
       } else {
         prefix = [datePart, deptPart, docNoPart].filter(Boolean).join('_');
       }
@@ -3217,29 +3242,41 @@
 
     async function batchSaveAllToSystem() {
       if (!batchQueue.length) return;
+      const shouldAutoTg = state.folders.autoSendTelegramOnSave !== false && state.telegram.token && state.telegram.chatId;
       let count = 0;
-      for (const item of batchQueue) {
-        const pdfBytes = new Uint8Array(await item.file.arrayBuffer());
-        if (outputFolderHandle) {
-          try {
-            const savedName = await writePdfToOutputFolder(item, pdfBytes);
-            if (savedName) item.filename = savedName;
-          } catch (err) {
-            console.warn('Batch write folder error:', err);
+      try {
+        for (let i = 0; i < batchQueue.length; i++) {
+          const item = batchQueue[i];
+          const pdfBytes = new Uint8Array(await item.file.arrayBuffer());
+          if (outputFolderHandle) {
+            try {
+              const savedName = await writePdfToOutputFolder(item, pdfBytes);
+              if (savedName) item.filename = savedName;
+            } catch (err) {
+              console.warn('Batch write folder error:', err);
+            }
+          }
+          const docRecord = syncBatchItemToModule1(item);
+          sessionPdfCache.set(docRecord.id, { bytes: pdfBytes, filename: docRecord.filename, origName: item.origName });
+          item.saved = true;
+          persistAllData('pdf_renamed', docRecord);
+          count++;
+
+          if (shouldAutoTg) {
+            const topicIds = (item.tgTopicIds && item.tgTopicIds.length)
+              ? item.tgTopicIds
+              : [getRouteTopicForDoc(docRecord, false)?.id].filter(Boolean);
+            showTelegramLoading(
+              `កំពុងផ្ញើទៅ Telegram (${i + 1}/${batchQueue.length})...`,
+              `📎 ${item.origName || docRecord.filename}`,
+              i + 1,
+              batchQueue.length
+            );
+            await sendDocToTelegramTopics(docRecord, topicIds, { bytes: pdfBytes, filename: docRecord.filename, origName: item.origName }, true, { manageLoading: false });
           }
         }
-        const docRecord = syncBatchItemToModule1(item);
-        sessionPdfCache.set(docRecord.id, { bytes: pdfBytes, filename: docRecord.filename, origName: item.origName });
-        item.saved = true;
-        persistAllData('pdf_renamed', docRecord);
-        count++;
-
-        if (state.folders.autoSendTelegramOnSave !== false && state.telegram.token && state.telegram.chatId) {
-          const topicIds = (item.tgTopicIds && item.tgTopicIds.length)
-            ? item.tgTopicIds
-            : [getRouteTopicForDoc(docRecord, false)?.id].filter(Boolean);
-          await sendDocToTelegramTopics(docRecord, topicIds, { bytes: pdfBytes, filename: docRecord.filename, origName: item.origName });
-        }
+      } finally {
+        if (shouldAutoTg) hideTelegramLoading();
       }
       renderBatchQueueUI();
       if (selectedBatchId) renderInspectorForSelected();
@@ -3840,47 +3877,103 @@
 
     async function batchSendAllTelegram() {
       if (!batchQueue.length) return;
+      if (!state.telegram.token || !state.telegram.chatId) {
+        showToast('សូមភ្ជាប់ Telegram Bot Token & Group Chat ID ក្នុង Tab ៤ ជាមុន', '', 'warning');
+        return;
+      }
       let sent = 0;
-      for (const item of batchQueue) {
-        const pdfBytes = new Uint8Array(await item.file.arrayBuffer());
-        const doc = {
-          date: item.date,
-          type: item.type,
-          department: (item.depts || []).join('+'),
-          doc_no: item.docNo,
-          subject: item.subject || item.origName,
-          filename: item.filename,
-          origFilename: item.origName,
-          status: 'រួចរាល់'
-        };
-        const topicIds = (item.tgTopicIds && item.tgTopicIds.length)
-          ? item.tgTopicIds
-          : [getRouteTopicForDoc(doc, false)?.id].filter(Boolean);
-        const ok = await sendDocToTelegramTopics(doc, topicIds, { bytes: pdfBytes, filename: item.filename, origName: item.origName }, true);
-        if (ok) sent++;
+      try {
+        for (let i = 0; i < batchQueue.length; i++) {
+          const item = batchQueue[i];
+          showTelegramLoading(
+            `កំពុងផ្ញើ PDF ទៅ Telegram (${i + 1}/${batchQueue.length})...`,
+            `📎 ${item.origName || item.filename}`,
+            i + 1,
+            batchQueue.length
+          );
+          const pdfBytes = new Uint8Array(await item.file.arrayBuffer());
+          const doc = {
+            date: item.date,
+            type: item.type,
+            department: (item.depts || []).join('+'),
+            doc_no: item.docNo,
+            subject: item.subject || item.origName,
+            filename: item.filename,
+            origFilename: item.origName,
+            status: 'រួចរាល់'
+          };
+          const topicIds = (item.tgTopicIds && item.tgTopicIds.length)
+            ? item.tgTopicIds
+            : [getRouteTopicForDoc(doc, false)?.id].filter(Boolean);
+          const ok = await sendDocToTelegramTopics(doc, topicIds, { bytes: pdfBytes, filename: item.filename, origName: item.origName }, true, { manageLoading: false });
+          if (ok) sent++;
+        }
+      } finally {
+        hideTelegramLoading();
       }
       showToast(`បានផ្ញើ ${sent}/${batchQueue.length} ឯកសារទៅ Telegram!`);
     }
 
+    function showTelegramLoading(title, detail = '', current = null, total = null) {
+      const overlay = document.getElementById('tg-loading-overlay');
+      if (!overlay) return;
+      document.getElementById('tg-loading-title').textContent = title || 'កំពុងផ្ញើទៅ Telegram...';
+      document.getElementById('tg-loading-detail').textContent = detail || 'សូមរង់ចាំបន្តិច...';
+
+      const progWrap = document.getElementById('tg-loading-progress-wrap');
+      const progBar = document.getElementById('tg-loading-progress-bar');
+      const progTxt = document.getElementById('tg-loading-progress-text');
+      if (progWrap && typeof current === 'number' && typeof total === 'number' && total > 1) {
+        const pct = Math.min(100, Math.round((current / total) * 100));
+        progWrap.classList.remove('hidden');
+        if (progBar) progBar.style.width = `${pct}%`;
+        if (progTxt) progTxt.textContent = `${current} / ${total} (${pct}%)`;
+      } else if (progWrap) {
+        progWrap.classList.add('hidden');
+      }
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function hideTelegramLoading() {
+      const overlay = document.getElementById('tg-loading-overlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
     function buildTelegramCaption(doc) {
-      const tpl = state.telegram.template || '📄 <b>{type}</b>\n📝 {subject}\n<code>{filename}</code>';
-      const repl = {
+      const tpl = state.telegram.template || '📄 <b>ឯកសារថ្មី ({type})</b>\n📅 កាលបរិច្ឆេទ: {date}\n🏢 នាយកដ្ឋាន: {dept}\n🔢 លេខលិខិត: {doc_no}\n📝 កម្មវត្ថុ: {subject}\n✅ ស្ថានភាព: {status}\n📎 ឈ្មោះ File:\n<code>{filename}</code>';
+      const replacements = {
         '{type}': escapeHtml(doc.type || 'ឯកសារតាមដាន'),
         '{date}': escapeHtml(doc.date || getTodayDDMMYY()),
         '{dept}': escapeHtml(doc.department || '—'),
         '{doc_no}': escapeHtml(doc.doc_no || '—'),
         '{subject}': escapeHtml(doc.subject || '—'),
-        '{status}': escapeHtml(doc.status || '—'),
-        '{filename}': escapeHtml(doc.filename || doc.origFilename || '—')
+        '{status}': escapeHtml(doc.status || '13F'),
+        '{filename}': escapeHtml(doc.filename || '—')
       };
       let out = tpl;
-      for (const [k, v] of Object.entries(repl)) {
-        out = out.split(k).join(v);
+      for (const [key, val] of Object.entries(replacements)) {
+        out = out.split(key).join(val);
       }
       return out;
     }
 
-    async function sendDocToTelegramTopics(doc, topicIds, pdfAttachment = null, silent = false) {
+    function safeTruncateTelegramHtml(htmlStr, maxLen = 1020) {
+      if (!htmlStr || htmlStr.length <= maxLen) return htmlStr || '';
+      let sliced = htmlStr.slice(0, maxLen).replace(/<[^>]*$/, '');
+      const openCode = (sliced.match(/<code>/g) || []).length;
+      const closeCode = (sliced.match(/<\/code>/g) || []).length;
+      if (openCode > closeCode) sliced += '</code>';
+      const openB = (sliced.match(/<b>/g) || []).length;
+      const closeB = (sliced.match(/<\/b>/g) || []).length;
+      if (openB > closeB) sliced += '</b>';
+      return sliced;
+    }
+
+    async function sendDocToTelegramTopics(doc, topicIds, pdfAttachment = null, silent = false, opts = {}) {
       const { token, chatId } = state.telegram;
       if (!token || !chatId) {
         if (!silent) showToast('សូមភ្ជាប់ Telegram Bot Token & Group Chat ID ក្នុង Tab ៤ ជាមុន', '', 'warning');
@@ -3892,49 +3985,68 @@
         .filter(Boolean);
       if (!targets.length && state.telegram.topics[0]) targets.push(state.telegram.topics[0]);
 
+      const manageLoading = opts.manageLoading !== false;
       const caption = buildTelegramCaption(doc);
       let allOk = true;
 
-      for (const tp of targets) {
-        try {
-          let res;
-          if (pdfAttachment && pdfAttachment.bytes) {
-            const useOrig = state.telegram.useOriginalFilenameForAttachment !== false;
-            const attachName = (useOrig && (pdfAttachment.origName || doc.origFilename))
-              ? (pdfAttachment.origName || doc.origFilename)
-              : buildTelegramSafePdfFilename(pdfAttachment.filename || doc.filename || 'document.pdf');
-
-            const pdfFile = new File([pdfAttachment.bytes], attachName, { type: 'application/pdf' });
-            const fd = new FormData();
-            fd.append('chat_id', chatId);
-            if (tp.threadId) fd.append('message_thread_id', String(tp.threadId));
-            fd.append('document', pdfFile, attachName);
-            fd.append('caption', caption.length <= 1024 ? caption : caption.slice(0, 1020));
-            fd.append('parse_mode', 'HTML');
-
-            res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendDocument`, {
-              method: 'POST',
-              body: fd
-            });
-          } else {
-            const payload = {
-              chat_id: chatId,
-              text: caption,
-              parse_mode: 'HTML'
-            };
-            if (tp.threadId) payload.message_thread_id = Number(tp.threadId);
-            res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
+      try {
+        for (let idx = 0; idx < targets.length; idx++) {
+          const tp = targets[idx];
+          if (manageLoading) {
+            const hasPdf = !!(pdfAttachment && pdfAttachment.bytes);
+            const detailName = hasPdf
+              ? `Topic: ${tp.name} • 📎 ${pdfAttachment.origName || doc.origFilename || doc.filename || 'PDF'}`
+              : `Topic: ${tp.name} • ${doc.doc_no || doc.subject || 'សារជូនដំណឹង'}`;
+            showTelegramLoading(
+              hasPdf ? 'កំពុងផ្ញើសារ និងភ្ជាប់ File PDF ទៅ Telegram...' : 'កំពុងផ្ញើសារជូនដំណឹងទៅ Telegram...',
+              detailName,
+              targets.length > 1 ? idx + 1 : null,
+              targets.length > 1 ? targets.length : null
+            );
           }
-          const data = await res.json();
-          if (!data.ok) throw new Error(data.description || 'Telegram send error');
-        } catch (err) {
-          allOk = false;
-          if (!silent) showToast(`ផ្ញើទៅ Topic «${tp.name}» បរាជ័យ`, err.message, 'error');
+
+          try {
+            let res;
+            if (pdfAttachment && pdfAttachment.bytes) {
+              const useOrig = state.telegram.useOriginalFilenameForAttachment !== false;
+              const attachName = (useOrig && (pdfAttachment.origName || doc.origFilename))
+                ? (pdfAttachment.origName || doc.origFilename)
+                : buildTelegramSafePdfFilename(pdfAttachment.filename || doc.filename || 'document.pdf');
+
+              const pdfFile = new File([pdfAttachment.bytes], attachName, { type: 'application/pdf' });
+              const fd = new FormData();
+              fd.append('chat_id', chatId);
+              if (tp.threadId) fd.append('message_thread_id', String(tp.threadId));
+              fd.append('document', pdfFile, attachName);
+              fd.append('caption', safeTruncateTelegramHtml(caption, 1020));
+              fd.append('parse_mode', 'HTML');
+
+              res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendDocument`, {
+                method: 'POST',
+                body: fd
+              });
+            } else {
+              const payload = {
+                chat_id: chatId,
+                text: caption,
+                parse_mode: 'HTML'
+              };
+              if (tp.threadId) payload.message_thread_id = Number(tp.threadId);
+              res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+            }
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.description || 'Telegram send error');
+          } catch (err) {
+            allOk = false;
+            if (!silent) showToast(`ផ្ញើទៅ Topic «${tp.name}» បរាជ័យ`, err.message, 'error');
+          }
         }
+      } finally {
+        if (manageLoading) hideTelegramLoading();
       }
 
       if (allOk && !silent) {
